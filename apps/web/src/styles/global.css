@@ -67,11 +67,19 @@ h3 {
 }
 
 .site-header {
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 20;
+  /* Floats over the top of the page so the rounded corners show what is behind it. */
+  margin-bottom: -1.5rem;
+  background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%);
+  border-radius: 0 0 1.5rem 1.5rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -3px 0 rgba(30, 120, 210, 0.1),
+    0 2px 3px rgba(13, 47, 107, 0.12),
+    0 10px 22px -6px rgba(13, 47, 107, 0.3),
+    0 24px 40px -20px rgba(13, 47, 107, 0.3);
 }
 
 .site-header .wrap {
@@ -80,7 +88,7 @@ h3 {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1.25rem;
-  padding-block: 0.6rem;
+  padding-block: 0.6rem 0.8rem;
 }
 
 .brand {
@@ -119,23 +127,96 @@ h3 {
   border-bottom-color: var(--green);
 }
 
-.header-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-inline-start: auto;
-}
-
-.addiction-select,
-.language-select {
+.addiction-select {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  order: 3;
+  margin-inline-start: auto;
 }
 
-.language-select svg {
+.language-menu {
+  order: 4;
+  position: relative;
+}
+
+.language-menu summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.language-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.language-menu summary:hover,
+.language-menu details[open] summary {
+  border-color: var(--blue);
+}
+
+.language-menu .chevron {
   color: var(--muted);
+  transition: transform 0.15s;
+}
+
+.language-menu details[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.flag {
+  display: block;
+  width: 1.375rem;
+  height: 1rem;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(13, 47, 107, 0.2);
   flex: none;
+}
+
+.language-menu ul {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 30;
+  min-width: 100%;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -8px rgba(13, 47, 107, 0.35);
+}
+
+.language-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.language-menu button:hover {
+  background: #eaf3ff;
+}
+
+.language-menu button[aria-current="true"] {
+  font-weight: 700;
+  background: #f1f8ee;
 }
 
 .visually-hidden {
@@ -195,7 +276,7 @@ button:hover {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 2.3 / 1;
+  aspect-ratio: 2.4 / 1;
   object-fit: cover;
   object-position: 50% 70%;
 }
@@ -203,7 +284,7 @@ button:hover {
 .hero-text {
   position: absolute;
   z-index: 1;
-  top: clamp(0.5rem, 6%, 3rem);
+  top: calc(clamp(0.5rem, 6%, 3rem) + 1.5rem);
   inset-inline: 0;
   padding-inline: 1rem;
   text-align: center;
@@ -237,7 +318,7 @@ button:hover {
 @media (min-width: 40rem) {
   .hero img {
     aspect-ratio: auto;
-    height: min(30vw, 46vh, 26rem);
+    height: min(25vw, 38vh, 21rem);
   }
 }
 
@@ -252,7 +333,7 @@ button:hover {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
   gap: 1rem;
   margin-block: 1.5rem 3rem;
 }
@@ -280,7 +361,7 @@ button:hover {
 }
 
 .page {
-  padding-block: 2rem 3rem;
+  padding-block: 3.5rem 3rem;
   max-width: 46rem;
 }
 
@@ -306,16 +387,26 @@ button:hover {
   margin-inline-start: 0.35em;
 }
 
-/* Below desktop width the menus move to their own row under the logo and navigation. */
+/* Below desktop width: logo and language menu on the first row, navigation next, topic menu last. */
 @media (max-width: 64rem) {
-  .header-controls {
-    order: 4;
+  .brand {
+    order: 1;
+    flex: 1;
+  }
+
+  .language-menu {
+    order: 2;
+  }
+
+  .site-nav {
+    order: 3;
     flex: 1 0 100%;
-    margin-inline-start: 0;
   }
 
   .addiction-select {
-    flex: 1;
+    order: 4;
+    flex: 1 0 100%;
+    margin-inline-start: 0;
   }
 
   .addiction-select select {
@@ -327,11 +418,10 @@ button:hover {
 @media (max-width: 40rem) {
   .site-header {
     position: static;
+    margin-bottom: -1rem;
   }
 
   .site-nav {
-    order: 3;
-    flex: 1 0 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 1.1rem;

@@ -1,36 +1,86 @@
 ---
-import { LOCALES, getMessages, splitLocale } from "../i18n/index.ts";
+import {
+  LOCALES,
+  getMessages,
+  localeFlag,
+  splitLocale,
+} from "../i18n/index.ts";
 
 const locale = Astro.locals.locale;
 const messages = getMessages(locale);
+const current = LOCALES.find((l) => l.code === locale)!;
 const next = splitLocale(Astro.url.pathname).path + Astro.url.search;
 ---
 
-<form class="language-select" method="post" action="/preferences/language">
+<form class="language-menu" method="post" action="/preferences/language">
   <input type="hidden" name="next" value={next} />
-  <svg
-    viewBox="0 0 24 24"
-    width="18"
-    height="18"
-    aria-hidden="true"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.6"
-  >
-    <circle cx="12" cy="12" r="9"></circle>
-    <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"></path>
-  </svg>
-  <label class="visually-hidden" for="lang">
-    {messages.selectors.languageLabel}
-  </label>
-  <select id="lang" name="lang" data-auto-submit>
-    {LOCALES.map((l) => (
-      <option value={l.code} lang={l.code} selected={l.code === locale}>
-        {l.nativeName}
-      </option>
-    ))}
-  </select>
-  <noscript>
-    <button type="submit">{messages.selectors.apply}</button>
-  </noscript>
+  <details>
+    <summary
+      aria-label={`${messages.selectors.languageLabel}: ${current.nativeName}`}
+    >
+      <img
+        class="flag"
+        src={localeFlag(locale)}
+        alt=""
+        width="22"
+        height="16"
+      />
+      <span>{current.nativeName}</span>
+      <svg
+        class="chevron"
+        viewBox="0 0 12 8"
+        width="10"
+        height="7"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+      >
+        <path d="M1 1.5l5 5 5-5"></path>
+      </svg>
+    </summary>
+    <ul>
+      {LOCALES.map((l) => (
+        <li>
+          <button
+            type="submit"
+            name="lang"
+            value={l.code}
+            lang={l.code}
+            aria-current={l.code === locale ? "true" : undefined}
+          >
+            <img
+              class="flag"
+              src={localeFlag(l.code)}
+              alt=""
+              width="22"
+              height="16"
+            />
+            <span>{l.nativeName}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </details>
 </form>
+
+<script>
+  const menus = () =>
+    document.querySelectorAll<HTMLDetailsElement>(".language-menu details");
+
+  document.addEventListener("click", (event) => {
+    menus().forEach((menu) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    menus().forEach((menu) => {
+      if (menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  });
+</script>

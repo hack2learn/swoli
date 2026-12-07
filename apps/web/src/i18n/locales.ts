@@ -1,7 +1,8 @@
-// Add a language: create messages/<code>.ts (copy en.ts), then add one entry here.
+// Add a language: create messages/<code>.ts (copy en.ts), add a flag file at
+// public/images/flags/<flag>.svg, then add one entry here. `flag` is a country code.
 export const LOCALES = [
-  { code: "en", nativeName: "English", dir: "ltr" },
-  { code: "es", nativeName: "Español", dir: "ltr" },
+  { code: "en", nativeName: "English", dir: "ltr", flag: "us" },
+  { code: "es", nativeName: "Español", dir: "ltr", flag: "es" },
 ] as const;
 
 export type Locale = (typeof LOCALES)[number]["code"];
@@ -12,6 +13,10 @@ export const LANG_COOKIE = "swoli_lang";
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && LOCALES.some((l) => l.code === value);
+}
+
+export function localeFlag(locale: Locale): string {
+  return `/images/flags/${LOCALES.find((l) => l.code === locale)?.flag}.svg`;
 }
 
 export function localeDirection(locale: Locale): Direction {

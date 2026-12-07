@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  LOCALES,
   localePath,
   negotiateLocale,
   parseAcceptLanguage,
@@ -72,5 +74,17 @@ describe("splitLocale / localePath", () => {
     expect(localePath("es", "/about")).toBe("/es/about");
     expect(localePath("en", "/")).toBe("/en/");
     expect(localePath("es", "meetings")).toBe("/es/meetings");
+  });
+});
+
+describe("flags", () => {
+  it("has a flag file for every language", () => {
+    for (const l of LOCALES) {
+      expect(
+        existsSync(
+          new URL(`../../public/images/flags/${l.flag}.svg`, import.meta.url),
+        ),
+      ).toBe(true);
+    }
   });
 });
