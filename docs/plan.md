@@ -19,19 +19,19 @@ A global, privacy-first recovery site at `soberwayoflife.org`:
 
 ## Decisions
 
-| Topic | Decision |
-|---|---|
-| Front end | Astro + React (React only for interactive parts), TypeScript strict, pnpm workspace |
-| Hosting | AWS-native, managed with OpenTofu |
-| Database | Small RDS PostgreSQL (`db.t4g.micro`) with PostGIS, in a private VPC, one instance per environment |
-| Auth | Amazon Cognito. Username plus passkey or password. No real name or email required |
-| Account recovery | 10 one-time recovery codes (stored hashed with argon2id) plus an optional, verified recovery email |
-| Moderation | A user's first 2 posts need moderator approval; after that they publish immediately. 3 reports from different users auto-hide content pending review |
-| Staging | `staging.soberwayoflife.org`, **password only**, `noindex`, its own AWS resources and data |
-| Maps | MapLibre with self-hosted PMTiles on S3, no third-party map provider |
-| Geocoding | Amazon Location Service |
-| Scrapers | Lambdas triggered by EventBridge Scheduler |
-| Email | Amazon SES from `no-reply@soberwayoflife.org` |
+| Topic            | Decision                                                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Front end        | Astro + React (React only for interactive parts), TypeScript strict, pnpm workspace                                                                  |
+| Hosting          | AWS-native, managed with OpenTofu                                                                                                                    |
+| Database         | Small RDS PostgreSQL (`db.t4g.micro`) with PostGIS, in a private VPC, one instance per environment                                                   |
+| Auth             | Amazon Cognito. Username plus passkey or password. No real name or email required                                                                    |
+| Account recovery | 10 one-time recovery codes (stored hashed with argon2id) plus an optional, verified recovery email                                                   |
+| Moderation       | A user's first 2 posts need moderator approval; after that they publish immediately. 3 reports from different users auto-hide content pending review |
+| Staging          | `staging.soberwayoflife.org`, **password only**, `noindex`, its own AWS resources and data                                                           |
+| Maps             | MapLibre with self-hosted PMTiles on S3, no third-party map provider                                                                                 |
+| Geocoding        | Amazon Location Service                                                                                                                              |
+| Scrapers         | Lambdas triggered by EventBridge Scheduler                                                                                                           |
+| Email            | Amazon SES from `no-reply@soberwayoflife.org`                                                                                                        |
 
 ## Architecture
 
@@ -106,18 +106,19 @@ Hand-edited pages stay as Markdown/MDX in the repo. User-created and scraped con
 
 ## CI/CD
 
-| Trigger | Action |
-|---|---|
-| Pull request | Install, lint, type-check, build; post `tofu plan` as a comment. No deploy |
-| Merge to `main` | Build and deploy to staging |
-| Manual "promote" | Deploy the same build to prod |
-| Infra changes | `apply` stays manual for now |
+| Trigger          | Action                                                                     |
+| ---------------- | -------------------------------------------------------------------------- |
+| Pull request     | Install, lint, type-check, build; post `tofu plan` as a comment. No deploy |
+| Merge to `main`  | Build and deploy to staging                                                |
+| Manual "promote" | Deploy the same build to prod                                              |
+| Infra changes    | `apply` stays manual for now                                               |
 
 GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The repo is public, so the deploy role trusts only `refs/heads/main` of this repo.
 
 ## Phases
 
 **Phase 0: Foundation** (in progress)
+
 1. Local tools: Node 22 LTS and pnpm.
 2. Restructure infra into `infra/`. Prod and the domain keep their state through `tofu state mv`. Before applying, the plan must show no resources created or destroyed.
 3. Staging environment: certificate, bucket, CloudFront, DNS, password (kept in a CloudFront KeyValueStore, set by script and never in git or state), `noindex`.
