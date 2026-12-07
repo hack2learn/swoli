@@ -9,11 +9,3 @@ output "name_servers" {
 output "expiration_date" {
   value = aws_route53domains_domain.this.expiration_date
 }
-
-output "site_url" {
-  value = "https://${var.domain_name}"
-}
-
-output "cloudfront_distribution_id" {
-  value = aws_cloudfront_distribution.site.id
-}

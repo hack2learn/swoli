@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import BuildInfo from "../components/BuildInfo";
+
+const commit = (process.env.GITHUB_SHA ?? "local").slice(0, 7);
+---
+
+<Base title="Sober Way of Life (staging)">
+  <main>
+    <h1>Sober Way of Life</h1>
+    <p>Staging environment.</p>
+    <BuildInfo client:load commit={commit} />
+  </main>
+</Base>

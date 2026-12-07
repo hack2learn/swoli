@@ -1,0 +1,48 @@
+%{ if basic_auth ~}
+import cf from "cloudfront";
+
+const kvs = cf.kvs();
+
+%{ endif ~}
+%{ if basic_auth ~}async %{ endif ~}function handler(event) {
+  var request = event.request;
+  var host = request.headers.host.value;
+%{~ if www_redirect }
+  if (host === "${www_host}") {
+    return {
+      statusCode: 301,
+      statusDescription: "Moved Permanently",
+      headers: { location: { value: "https://${domain_name}" + request.uri } }
+    };
+  }
+%{~ endif }
+%{~ if basic_auth }
+  var expected = null;
+  try {
+    expected = await kvs.get("auth");
+  } catch (e) {
+    expected = null;
+  }
+  var auth = request.headers.authorization;
+  if (!expected || !auth || auth.value !== expected) {
+    return {
+      statusCode: 401,
+      statusDescription: "Unauthorized",
+      headers: {
+        "www-authenticate": { value: "Basic realm=\"Restricted\", charset=\"UTF-8\"" },
+        "cache-control": { value: "no-store" },
+        "x-robots-tag": { value: "noindex, nofollow" }
+      }
+    };
+  }
+%{~ endif }
+%{~ if clean_urls }
+  var uri = request.uri;
+  if (uri.endsWith("/")) {
+    request.uri = uri + "index.html";
+  } else if (uri.split("/").pop().indexOf(".") === -1) {
+    request.uri = uri + "/index.html";
+  }
+%{~ endif }
+  return request;
+}

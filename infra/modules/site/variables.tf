@@ -1,0 +1,67 @@
+variable "name" {
+  description = "Base name for the bucket (suffixed with the account ID) and origin access control."
+  type        = string
+}
+
+variable "function_name" {
+  description = "Name of the CloudFront viewer-request function."
+  type        = string
+}
+
+variable "domain_name" {
+  description = "Primary hostname, for example soberwayoflife.org."
+  type        = string
+}
+
+variable "alternate_names" {
+  description = "Additional hostnames served by the same distribution and certificate."
+  type        = list(string)
+  default     = []
+}
+
+variable "zone_id" {
+  description = "Route 53 hosted zone that contains all hostnames."
+  type        = string
+}
+
+variable "content_dir" {
+  description = "If set, OpenTofu uploads every file in this directory to the bucket. Leave null when CI deploys the content."
+  type        = string
+  default     = null
+}
+
+variable "www_redirect" {
+  description = "Redirect www.<domain_name> to <domain_name>."
+  type        = bool
+  default     = false
+}
+
+variable "basic_auth" {
+  description = "Require HTTP Basic Auth. The credential is the \"auth\" key in the key-value store and is set with scripts/set-staging-password.sh."
+  type        = bool
+  default     = false
+}
+
+variable "noindex" {
+  description = "Send X-Robots-Tag: noindex, nofollow on every response."
+  type        = bool
+  default     = false
+}
+
+variable "clean_urls" {
+  description = "Serve /about as /about/index.html (static site output)."
+  type        = bool
+  default     = false
+}
+
+variable "custom_404" {
+  description = "Serve /404.html with a 404 status for missing pages."
+  type        = bool
+  default     = false
+}
+
+variable "cache_policy_name" {
+  description = "Name of the managed CloudFront cache policy."
+  type        = string
+  default     = "Managed-CachingOptimized"
+}
