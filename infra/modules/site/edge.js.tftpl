@@ -36,6 +36,9 @@ const kvs = cf.kvs();
     };
   }
 %{~ endif }
+%{~ if forward_host }
+  request.headers["x-forwarded-host"] = { value: host };
+%{~ endif }
 %{~ if clean_urls }
   var uri = request.uri;
   if (uri.endsWith("/")) {

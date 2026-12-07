@@ -30,19 +30,36 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: pnpm bundle
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.STAGING_ROLE_ARN }}
           aws-region: us-east-1
 
+      - name: Update database (migrations run inside the VPC)
+        run: |
+          aws lambda update-function-code --function-name "${{ vars.STAGING_MIGRATE_FUNCTION }}" \
+            --zip-file fileb://packages/db/dist/migrate.zip >/dev/null
+          aws lambda wait function-updated --function-name "${{ vars.STAGING_MIGRATE_FUNCTION }}"
+          aws lambda invoke --function-name "${{ vars.STAGING_MIGRATE_FUNCTION }}" \
+            --cli-binary-format raw-in-base64-out --payload '{}' migrate-result.json >/dev/null
+          cat migrate-result.json
+          if grep -q errorMessage migrate-result.json; then echo "Migration failed"; exit 1; fi
+
+      - name: Deploy the web function
+        run: |
+          aws lambda update-function-code --function-name "${{ vars.STAGING_WEB_FUNCTION }}" \
+            --zip-file fileb://apps/web/dist/web.zip >/dev/null
+          aws lambda wait function-updated --function-name "${{ vars.STAGING_WEB_FUNCTION }}"
+
       - name: Upload fingerprinted assets (long cache)
         run: |
-          aws s3 sync apps/web/dist/_astro "s3://${{ vars.STAGING_BUCKET }}/_astro" \
+          aws s3 sync apps/web/dist/client/_astro "s3://${{ vars.STAGING_BUCKET }}/_astro" \
             --cache-control "public,max-age=31536000,immutable" --delete
-      - name: Upload everything else (always revalidate)
+      - name: Upload other static files (always revalidate)
         run: |
-          aws s3 sync apps/web/dist "s3://${{ vars.STAGING_BUCKET }}" \
+          aws s3 sync apps/web/dist/client "s3://${{ vars.STAGING_BUCKET }}" \
             --exclude "_astro/*" --cache-control "no-cache" --delete
       - name: Clear CDN cache
         run: |

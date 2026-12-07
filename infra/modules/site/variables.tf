@@ -65,3 +65,22 @@ variable "cache_policy_name" {
   type        = string
   default     = "Managed-CachingOptimized"
 }
+
+variable "lambda_function_url" {
+  description = "If set, requests are served by this Lambda function URL (server-rendered app). Only static_path_patterns are served from S3."
+  type        = string
+  default     = null
+}
+
+variable "origin_secret" {
+  description = "Secret sent to the Lambda origin in the x-origin-verify header."
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
+variable "static_path_patterns" {
+  description = "Paths served from S3 when lambda_function_url is set."
+  type        = list(string)
+  default     = ["/_astro/*", "/favicon.*", "/robots.txt", "/images/*"]
+}

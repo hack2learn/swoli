@@ -1,5 +1,8 @@
 locals {
-  repo = "hack2learn/swoli"
+  # This repo uses GitHub's immutable subject claims (owner and repo IDs), which survive renames
+  # and cannot be claimed by a recreated repo with the same name.
+  # See: gh api repos/hack2learn/swoli/actions/oidc/customization/sub
+  repo_sub = "repo:hack2learn@822679/swoli@1486221364"
 }
 
 data "aws_caller_identity" "current" {}
@@ -39,7 +42,7 @@ data "aws_iam_policy_document" "staging_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.repo}:ref:refs/heads/main"]
+      values   = ["${local.repo_sub}:ref:refs/heads/main"]
     }
   }
 }
@@ -59,6 +62,19 @@ data "aws_iam_policy_document" "deploy_staging" {
   statement {
     actions   = ["s3:PutObject", "s3:DeleteObject", "s3:GetObject"]
     resources = ["arn:aws:s3:::${data.terraform_remote_state.staging.outputs.bucket}/*"]
+  }
+
+  statement {
+    actions = ["lambda:UpdateFunctionCode", "lambda:GetFunction", "lambda:GetFunctionConfiguration"]
+    resources = [
+      data.terraform_remote_state.staging.outputs.web_function_arn,
+      data.terraform_remote_state.staging.outputs.migrate_function_arn,
+    ]
+  }
+
+  statement {
+    actions   = ["lambda:InvokeFunction"]
+    resources = [data.terraform_remote_state.staging.outputs.migrate_function_arn]
   }
 
   statement {

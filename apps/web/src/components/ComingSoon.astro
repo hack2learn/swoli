@@ -1,0 +1,23 @@
+---
+import { getAddictions } from "../lib/addictions.ts";
+
+interface Props {
+  title: string;
+  summary: string;
+}
+
+const { title, summary } = Astro.props;
+const addictions = await getAddictions();
+const selected = addictions.find((a) => a.slug === Astro.locals.addiction);
+---
+
+<div class="wrap page">
+  <h1>{title}</h1>
+  <p>{summary}</p>
+  <p>
+    <span class="badge">Coming soon</span>
+    {selected
+      ? ` You will see ${selected.name.toLowerCase()} content here.`
+      : " Choose a topic above to focus this page."}
+  </p>
+</div>

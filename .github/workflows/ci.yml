@@ -22,7 +22,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm check
+      - run: pnpm test
       - run: pnpm build
+      - run: pnpm bundle
 
   infra:
     runs-on: ubuntu-latest

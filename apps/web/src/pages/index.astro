@@ -1,14 +1,78 @@
 ---
 import Base from "../layouts/Base.astro";
-import BuildInfo from "../components/BuildInfo";
+import { getAddictions } from "../lib/addictions.ts";
 
-const commit = (process.env.GITHUB_SHA ?? "local").slice(0, 7);
+const addictions = await getAddictions();
+const selected = addictions.find((a) => a.slug === Astro.locals.addiction);
+
+const sections = [
+  {
+    href: "/meetings",
+    title: "Find a meeting",
+    text: "In-person and online meetings, anywhere in the world.",
+  },
+  {
+    href: "/resources",
+    title: "Resources",
+    text: "Trusted articles, tools and helplines.",
+  },
+  {
+    href: "/activities",
+    title: "Sober activities",
+    text: "Things to do that do not revolve around drinking or using.",
+  },
+  {
+    href: "/events",
+    title: "Events",
+    text: "Gatherings, workshops and celebrations near you or online.",
+  },
+  {
+    href: "/stories",
+    title: "Stories",
+    text: "Real experiences from people on the same road.",
+  },
+];
 ---
 
-<Base title="Sober Way of Life (staging)">
-  <main>
-    <h1>Sober Way of Life</h1>
-    <p>Staging environment.</p>
-    <BuildInfo client:load commit={commit} />
-  </main>
+<Base title="Sober Way of Life">
+  <section class="hero">
+    <div class="wrap">
+      <img
+        src="/images/logo-320.webp"
+        alt="Sober Way of Life logo"
+        width="320"
+        height="213"
+      />
+      <h1>Sober Way of Life</h1>
+      <p>
+        Meetings, resources and community for a sober way of life, wherever you
+        are.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="filter-banner">
+      {selected ? (
+        <p>
+          <strong>Showing content for {selected.name}.</strong> Change it any
+          time with the menu at the top.
+        </p>
+      ) : (
+        <p>
+          <strong>Showing all topics.</strong> Choose one in the menu at the top
+          to see content for your situation. Your choice stays in your browser.
+        </p>
+      )}
+    </div>
+
+    <div class="cards">
+      {sections.map((s) => (
+        <a class="card" href={s.href}>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </a>
+      ))}
+    </div>
+  </div>
 </Base>

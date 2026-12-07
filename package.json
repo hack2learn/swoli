@@ -8,15 +8,18 @@
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
-    "check": "pnpm --filter web check",
+    "check": "pnpm -r --if-present check",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "pnpm -r --if-present test",
+    "bundle": "pnpm --filter web bundle && pnpm --filter @swoli/db bundle"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "typescript-eslint": "^8.74.0"

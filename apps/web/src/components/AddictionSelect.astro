@@ -1,0 +1,33 @@
+---
+import { getAddictions } from "../lib/addictions.ts";
+
+const addictions = await getAddictions();
+const current = Astro.locals.addiction ?? "";
+const next = Astro.url.pathname + Astro.url.search;
+---
+
+<form class="addiction-select" method="post" action="/preferences/addiction">
+  <input type="hidden" name="next" value={next} />
+  <label for="addiction">Show content for</label>
+  <select id="addiction" name="addiction" data-auto-submit>
+    <option value="" selected={current === ""}>
+      All topics
+    </option>
+    {addictions.map((a) => (
+      <option value={a.slug} selected={a.slug === current}>
+        {a.name}
+      </option>
+    ))}
+  </select>
+  <noscript>
+    <button type="submit">Apply</button>
+  </noscript>
+</form>
+
+<script>
+  document
+    .querySelectorAll<HTMLSelectElement>("select[data-auto-submit]")
+    .forEach((select) => {
+      select.addEventListener("change", () => select.form?.requestSubmit());
+    });
+</script>

@@ -1,6 +1,6 @@
 # Sober Way of Life: platform plan
 
-Status: agreed, Phase 0 in progress. Last updated 2026-12-07.
+Status: agreed. Phase 0 done, Phase 1 in progress. Last updated 2026-12-07.
 
 ## Goals
 
@@ -117,7 +117,7 @@ GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The rep
 
 ## Phases
 
-**Phase 0: Foundation** (in progress)
+**Phase 0: Foundation** (done)
 
 1. Local tools: Node 22 LTS and pnpm.
 2. Restructure infra into `infra/`. Prod and the domain keep their state through `tofu state mv`. Before applying, the plan must show no resources created or destroyed.
@@ -125,7 +125,7 @@ GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The rep
 4. GitHub OIDC roles and workflows.
 5. pnpm workspace and an Astro skeleton, deployed to staging by CI.
 
-**Phase 1: App skeleton**: layout and brand design (colors from the banner), header with addiction selector, Home/About/404, VPC and RDS, migrations, addiction list, SSR Lambda.
+**Phase 1: App skeleton** (in progress): layout and brand design (colors from the banner), header with addiction selector, Home/About/404, VPC and RDS, migrations, addiction list, SSR Lambda.
 
 **Phase 2: Meeting Finder and Resources**: first scrapers, PostGIS "near me" and place search, map plus list, filters (day, time, online/in-person, fellowship, addiction), resources list.
 
