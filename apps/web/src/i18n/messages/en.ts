@@ -142,6 +142,12 @@ export const en: Messages = {
       "Just go to the address below. You don't need to sign up or tell anyone you're coming.",
     howToJoinFamily:
       "Anyone worried about someone else's drinking or drug use is welcome, whether or not that person is getting help.",
+    languageFilter: "Language",
+    languageAny: "Any language (mine first)",
+    languageMine: "Only my languages",
+    languageNote:
+      '"Only my languages" also keeps meetings that don\'t say which language they use.',
+    yourLanguagesAre: (names) => `Your languages: ${names}.`,
     languageTitle: "Language spoken at this meeting",
     yourLanguage: "In a language you use",
     directions: "Directions",

@@ -145,6 +145,12 @@ export const es: Messages = {
       "Solo ve a la dirección de abajo. No necesitas inscribirte ni avisar que vas.",
     howToJoinFamily:
       "Cualquier persona preocupada por el consumo de otra es bienvenida, reciba o no ayuda esa persona.",
+    languageFilter: "Idioma",
+    languageAny: "Cualquier idioma (los míos primero)",
+    languageMine: "Solo mis idiomas",
+    languageNote:
+      '"Solo mis idiomas" también incluye reuniones que no indican su idioma.',
+    yourLanguagesAre: (names) => `Tus idiomas: ${names}.`,
     languageTitle: "Idioma que se habla en esta reunión",
     yourLanguage: "En un idioma que usas",
     directions: "Cómo llegar",

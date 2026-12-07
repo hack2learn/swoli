@@ -82,6 +82,11 @@ export interface Messages {
     howToJoinOnline: string;
     howToJoinInPerson: string;
     howToJoinFamily: string;
+    languageFilter: string;
+    languageAny: string;
+    languageMine: string;
+    languageNote: string;
+    yourLanguagesAre: (names: string) => string;
     languageTitle: string;
     yourLanguage: string;
     directions: string;

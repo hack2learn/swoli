@@ -50,6 +50,12 @@ export interface MeetingSearch {
   formats?: MeetingFormat[];
   /** Meetings for people in recovery, or for their friends and family. */
   audience?: MeetingAudience;
+  /** Only meetings held in one of these languages (ISO codes). */
+  languages?: string[];
+  /** With `languages`: also keep meetings that do not say which language they are in. */
+  includeUnknownLanguage?: boolean;
+  /** Put meetings in these languages first (most preferred first), then meetings with no language listed, then the rest. */
+  preferLanguages?: string[];
   /** Addiction topic slug, or null/undefined for all topics. */
   addiction?: string | null;
   limit?: number;
@@ -195,6 +201,14 @@ export function buildSearchSql(params: MeetingSearch): SQL {
   if (params.formats?.length)
     where.push(sql`m.formats @> ${pgArray(params.formats, "text")}`);
   if (params.audience) where.push(sql`f.audience = ${params.audience}`);
+  if (params.languages?.length) {
+    const wanted = sql`m.languages && ${pgArray(params.languages, "text")}`;
+    where.push(
+      params.includeUnknownLanguage
+        ? sql`(${wanted} OR cardinality(m.languages) = 0)`
+        : wanted,
+    );
+  }
   if (params.addiction)
     where.push(sql`${params.addiction} = ANY(f.addictions)`);
 
@@ -205,10 +219,15 @@ export function buildSearchSql(params: MeetingSearch): SQL {
     point && !onlineOnly
       ? sql`, ST_Distance(m.geo, ${point}) AS distance_m`
       : sql``;
+  // Rank by the visitor's language preference (the first language listed is the one they prefer most),
+  // then meetings that do not list a language, then everything else.
+  const tier = params.preferLanguages?.length
+    ? sql`COALESCE((SELECT min(p.i) FROM unnest(${pgArray(params.preferLanguages, "text")}) WITH ORDINALITY AS p(code, i) WHERE p.code = ANY(m.languages)), CASE WHEN cardinality(m.languages) = 0 THEN 1000 ELSE 2000 END), `
+    : sql``;
   const order =
     point && !onlineOnly
-      ? sql`ORDER BY m.geo <-> ${point}, m.weekday, m.start_time`
-      : sql`ORDER BY m.weekday, m.start_time, m.name`;
+      ? sql`ORDER BY ${tier}m.geo <-> ${point}, m.weekday, m.start_time`
+      : sql`ORDER BY ${tier}m.weekday, m.start_time, m.name`;
 
   return sql`SELECT ${COLUMNS}${distance} FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit}`;
 }
@@ -219,6 +238,22 @@ export async function searchMeetings(
 ): Promise<MeetingSummary[]> {
   const result = await getDb().execute(buildSearchSql(params));
   return (result.rows as Row[]).map(toSummary);
+}
+
+export interface LanguageOption {
+  code: string;
+  count: number;
+}
+
+/** Languages that have meetings, most common first. */
+export async function listMeetingLanguages(): Promise<LanguageOption[]> {
+  const result = await getDb().execute(
+    sql`SELECT code, count(*)::int AS n FROM meetings, unnest(languages) AS code GROUP BY code ORDER BY n DESC, code LIMIT 60`,
+  );
+  return (result.rows as Row[]).map((r) => ({
+    code: String(r.code),
+    count: Number(r.n),
+  }));
 }
 
 export async function getMeeting(id: number): Promise<MeetingDetail | null> {

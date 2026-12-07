@@ -76,6 +76,40 @@ describe("who the meetings are for", () => {
   });
 });
 
+describe("language choice", () => {
+  it("reads any language, my languages, or one language", () => {
+    expect(parse("").language).toBe("");
+    expect(parse("lang=mine").language).toBe("mine");
+    expect(parse("lang=ES").language).toBe("es");
+    expect(parse("lang=<script>").language).toBe("");
+    expect(parse("lang=klingon").language).toBe("");
+  });
+
+  it("puts the visitor's languages first when no language is chosen", () => {
+    const s = toSearch(parse("lat=1&lng=2"), null, ["es", "en"]);
+    expect(s.preferLanguages).toEqual(["es", "en"]);
+    expect(s.languages).toBeUndefined();
+  });
+
+  it("limits to the visitor's languages, including meetings that list none", () => {
+    const s = toSearch(parse("lat=1&lng=2&lang=mine"), null, ["es"]);
+    expect(s.languages).toEqual(["es"]);
+    expect(s.includeUnknownLanguage).toBe(true);
+    expect(s.preferLanguages).toEqual(["es"]);
+  });
+
+  it("limits to one chosen language, excluding unknown ones", () => {
+    const s = toSearch(parse("lat=1&lng=2&lang=de"), null, ["es"]);
+    expect(s.languages).toEqual(["de"]);
+    expect(s.includeUnknownLanguage).toBeUndefined();
+  });
+
+  it("is kept in links", () => {
+    expect(finderParams({ language: "de" }).toString()).toBe("lang=de");
+    expect(finderParams({ language: "" }).toString()).toBe("");
+  });
+});
+
 describe("toSearch", () => {
   it("builds the database search", () => {
     const s = toSearch(

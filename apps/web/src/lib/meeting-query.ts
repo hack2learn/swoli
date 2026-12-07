@@ -71,6 +71,8 @@ export interface FinderQuery {
   formats: MeetingFormat[];
   /** Meetings for people in recovery (the default) or for their friends and family. */
   audience: MeetingAudience;
+  /** "" = any language (the visitor's languages first), "mine" = only the visitor's languages, or one ISO code. */
+  language: string;
 }
 
 /** About 1 km. Exact positions are never needed, kept or put in a URL. */
@@ -82,6 +84,11 @@ function number(value: string | null, min: number, max: number): number | null {
   if (value == null || value.trim() === "") return null;
   const n = Number(value);
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
+}
+
+function parseLanguage(value: string | null): string {
+  const v = value?.trim().toLowerCase() ?? "";
+  return v === "mine" || /^[a-z]{2,3}$/.test(v) ? v : "";
 }
 
 /** Reads the finder options from a URL. Anything unexpected is ignored, never trusted. */
@@ -112,6 +119,7 @@ export function parseFinderQuery(params: URLSearchParams): FinderQuery {
       ? (venue as Venue)
       : "any",
     audience: params.get("for") === "family" ? "family" : "recovery",
+    language: parseLanguage(params.get("lang")),
     formats: [...new Set(params.getAll("fmt"))].filter(
       (f): f is MeetingFormat =>
         (MEETING_FORMATS as readonly string[]).includes(f),
@@ -123,8 +131,13 @@ export function parseFinderQuery(params: URLSearchParams): FinderQuery {
 export function toSearch(
   query: FinderQuery,
   addiction: string | null,
+  /** The languages the visitor uses (the site's language plus their browser's). */
+  visitorLanguages: string[] = [],
 ): MeetingSearch {
   const range = query.when ? TIME_RANGES[query.when] : null;
+  const mine = query.language === "mine" && visitorLanguages.length > 0;
+  const chosen =
+    query.language && query.language !== "mine" ? query.language : null;
 
   return {
     lat: query.lat ?? undefined,
@@ -141,6 +154,12 @@ export function toSearch(
           : [query.venue],
     formats: query.formats.length ? query.formats : undefined,
     audience: query.audience,
+    // "Only my languages" keeps meetings that do not list a language; a chosen language does not.
+    languages: chosen ? [chosen] : mine ? visitorLanguages : undefined,
+    includeUnknownLanguage: mine || undefined,
+    // Unless one language was chosen, the visitor's languages come first, most preferred first.
+    preferLanguages:
+      !chosen && visitorLanguages.length ? visitorLanguages : undefined,
     addiction,
     limit: MAX_RESULTS,
   };
@@ -161,5 +180,6 @@ export function finderParams(query: Partial<FinderQuery>): URLSearchParams {
   if (query.venue && query.venue !== "any") p.set("venue", query.venue);
   query.formats?.forEach((f) => p.append("fmt", f));
   if (query.audience === "family") p.set("for", "family");
+  if (query.language) p.set("lang", query.language);
   return p;
 }

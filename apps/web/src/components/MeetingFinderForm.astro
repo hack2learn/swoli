@@ -8,12 +8,22 @@ import {
   type FinderQuery,
 } from "../lib/meeting-query.ts";
 
+export interface LanguageChoice {
+  code: string;
+  name: string;
+  /** One of the languages the visitor uses. */
+  mine: boolean;
+}
+
 interface Props {
   query: FinderQuery;
   unit: "mi" | "km";
+  /** Languages that have meetings, with the visitor's own first. */
+  languages: LanguageChoice[];
 }
 
-const { query, unit } = Astro.props;
+const { query, unit, languages } = Astro.props;
+const myLanguageNames = languages.filter((l) => l.mine).map((l) => l.name);
 const locale = Astro.locals.locale as Locale;
 const f = getMessages(locale).finder;
 
@@ -34,7 +44,8 @@ const hasFilters =
   query.when ||
   query.venue !== "any" ||
   query.formats.length > 0 ||
-  query.radiusKm !== 25;
+  query.radiusKm !== 25 ||
+  query.language !== "";
 ---
 
 <form
@@ -114,6 +125,22 @@ const hasFilters =
         </select>
       </label>
       <label>
+        <span>{f.languageFilter}</span>
+        <select name="lang">
+          <option value="" selected={query.language === ""}>
+            {f.languageAny}
+          </option>
+          <option value="mine" selected={query.language === "mine"}>
+            {f.languageMine}
+          </option>
+          {languages.map((l) => (
+            <option value={l.code} selected={query.language === l.code}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
         <span>{f.timeLabel}</span>
         <select name="when">
           <option value="" selected={!query.when}>
@@ -127,6 +154,11 @@ const hasFilters =
         </select>
       </label>
     </div>
+    <p class="muted small">
+      {myLanguageNames.length > 0 &&
+        `${f.yourLanguagesAre(myLanguageNames.join(", "))} `}
+      {f.languageNote}
+    </p>
     <fieldset>
       <legend>{f.daysLabel}</legend>
       {[0, 1, 2, 3, 4, 5, 6].map((d) => (

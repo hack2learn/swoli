@@ -57,6 +57,36 @@ describe("buildSearchSql", () => {
     expect(sql).toMatch(/ORDER BY m\.weekday/);
   });
 
+  it("filters by language, optionally keeping meetings with no language listed", () => {
+    const strict = build({ languages: ["es"] });
+    expect(strict.sql).toMatch(/m\.languages && ARRAY\[\$\d+\]::text\[\]/);
+    expect(strict.sql).not.toContain("cardinality");
+
+    const lenient = build({
+      languages: ["es", "en"],
+      includeUnknownLanguage: true,
+    });
+    expect(lenient.sql).toMatch(
+      /\(m\.languages && ARRAY\[\$\d+, \$\d+\]::text\[\] OR cardinality\(m\.languages\) = 0\)/,
+    );
+  });
+
+  it("can put meetings in the visitor's languages first, most preferred first", () => {
+    const { sql, params } = build({
+      lat: 1,
+      lng: 2,
+      radiusKm: 5,
+      preferLanguages: ["es", "en"],
+    });
+    expect(sql).toMatch(
+      /ORDER BY COALESCE\(\(SELECT min\(p\.i\) FROM unnest\(ARRAY\[\$\d+, \$\d+\]::text\[\]\) WITH ORDINALITY AS p\(code, i\) WHERE p\.code = ANY\(m\.languages\)\), CASE WHEN cardinality\(m\.languages\) = 0 THEN 1000 ELSE 2000 END\), m\.geo <->/,
+    );
+    expect(params).toEqual(expect.arrayContaining(["es", "en"]));
+    expect(build({ lat: 1, lng: 2, radiusKm: 5 }).sql).not.toContain(
+      "ORDINALITY",
+    );
+  });
+
   it("limits the number of results", () => {
     expect(build({ limit: 9999 }).params).toContain(300);
     expect(build({ limit: 0 }).params).toContain(1);
