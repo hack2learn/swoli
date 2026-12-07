@@ -36,13 +36,21 @@ const sections = [
 
 <Base title="Sober Way of Life">
   <section class="hero">
-    <div class="wrap">
-      <img
-        src="/images/logo-320.webp"
-        alt="Sober Way of Life logo"
-        width="320"
-        height="213"
+    <picture>
+      <source
+        type="image/webp"
+        srcset="/images/hero-768.webp 768w, /images/hero-1280.webp 1280w, /images/hero-1536.webp 1536w"
+        sizes="100vw"
       />
+      <img
+        src="/images/hero-1536.webp"
+        width="1536"
+        height="644"
+        alt="Sunrise over green hills with a path winding toward the light"
+        fetchpriority="high"
+      />
+    </picture>
+    <div class="hero-text">
       <h1>Sober Way of Life</h1>
       <p>
         Meetings, resources and community for a sober way of life, wherever you
