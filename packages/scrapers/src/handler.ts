@@ -5,6 +5,8 @@ interface ImportEvent {
   sources?: SourceName[];
   /** Which Reachout fellowships to read (for example ["AL-ANON"]). Defaults to all. */
   fellowships?: string[];
+  /** Reachout fellowships to leave out (for example ["AA"], which has its own scheduled run). */
+  skip?: string[];
 }
 
 export async function handler(
@@ -16,6 +18,7 @@ export async function handler(
   const summary = await importAll({
     sources: event.sources,
     fellowships: event.fellowships,
+    skipFellowships: event.skip,
     reachoutApiKey: process.env.REACHOUT_API_KEY,
     deadline: Date.now() + Math.max(remaining - 60_000, 30_000),
   });

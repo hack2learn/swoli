@@ -9,6 +9,7 @@ import {
   type FormatIndex,
 } from "./formats.ts";
 import { listingLanguage } from "./languages.ts";
+import { deriveSignals } from "./signals.ts";
 import {
   stripControl,
   cleanPhone,
@@ -211,7 +212,7 @@ export function normalizeBmltMeeting(
     longitude: hasPoint ? longitude : null,
     onlineUrl,
     onlinePhone,
-    formats,
+    formats: deriveSignals(name, notes, formats),
     sourceFormats: sourceFormats.slice(0, 20),
     languages: languagesOf(raw, formatIndex),
     notes: notes ? notes.slice(0, 900) : null,

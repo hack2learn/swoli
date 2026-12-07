@@ -332,7 +332,26 @@ resource "aws_scheduler_schedule" "importer" {
   target {
     arn      = aws_lambda_function.importer.arn
     role_arn = aws_iam_role.scheduler.arn
-    input    = "{}"
+    input    = jsonencode({ skip = ["AA"] })
+
+    retry_policy {
+      maximum_retry_attempts = 0
+    }
+  }
+}
+
+resource "aws_scheduler_schedule" "importer_large" {
+  name                = "${var.name}-import-large-fellowships"
+  schedule_expression = var.large_import_schedule
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_lambda_function.importer.arn
+    role_arn = aws_iam_role.scheduler.arn
+    input    = jsonencode({ sources = ["reachout"], fellowships = ["AA"] })
 
     retry_policy {
       maximum_retry_attempts = 0

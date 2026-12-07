@@ -35,7 +35,7 @@ const timeLabels = {
 };
 // Open and closed say who can come, so the filter spells it out.
 const formatLabel = (fmt: keyof typeof f.formats) =>
-  fmt === "open" || fmt === "closed" ? f.formatHints[fmt] : f.formats[fmt];
+  f.formatHints[fmt] ?? f.formats[fmt];
 // When a place was typed, it is looked up again on submit. When the position came from the device,
 // it is carried along so changing a filter does not lose it.
 const keepPoint = !query.place && query.lat != null && query.lng != null;

@@ -15,7 +15,14 @@ import {
 import { getMeetingLanguages } from "../../../lib/languages.ts";
 import { geocodePlace } from "../../../lib/geocode.ts";
 import {
-  MAX_RESULTS,
+  PAGE_SIZES,
+  pageCount,
+  pageHref,
+  pageRange,
+  pageWindow,
+  parsePaging,
+} from "../../../lib/paging.ts";
+import {
   RADII_KM,
   finderParams,
   parseFinderQuery,
@@ -24,7 +31,9 @@ import {
 import {
   databaseConfigured,
   describeDbError,
+  searchMeetingPoints,
   searchMeetings,
+  type MeetingPoint,
   type MeetingSummary,
 } from "@swoli/db";
 
@@ -69,20 +78,49 @@ const topicName = topic
   ? addictionName(messages, topic.slug, topic.name)
   : null;
 
+const paging = parsePaging(Astro.url.searchParams);
+const mapKey = process.env.MAP_API_KEY ?? "";
+const showMap =
+  Boolean(mapKey) && query.lat != null && query.venue !== "online";
+
 let results: MeetingSummary[] = [];
+let mapPoints: MeetingPoint[] = [];
+let total = 0;
 let unavailable = false;
 if (wantsResults) {
   if (!databaseConfigured()) {
     unavailable = true;
   } else {
     try {
-      results = await searchMeetings(toSearch(query, topicSlug, visitor));
+      const search = toSearch(query, topicSlug, visitor);
+      const [page, pointRows] = await Promise.all([
+        searchMeetings({
+          ...search,
+          limit: paging.size,
+          offset: (paging.page - 1) * paging.size,
+        }),
+        // The map shows every match (up to a few hundred), not just the page being read.
+        showMap ? searchMeetingPoints(search) : Promise.resolve([]),
+      ]);
+      results = page.meetings;
+      total = page.total;
+      mapPoints = pointRows;
     } catch (error) {
       console.error("Meeting search failed", describeDbError(error));
       unavailable = true;
     }
   }
 }
+
+const pages = pageCount(total, paging.size);
+// A page number past the end (an old link, or fewer matches than before) goes to the last page.
+if (total > 0 && results.length === 0 && paging.page > pages) {
+  return Astro.redirect(pageHref(Astro.url, pages), 302);
+}
+const range = pageRange(paging.page, paging.size, total);
+const hiddenParams = [...Astro.url.searchParams].filter(
+  ([key]) => key !== "n" && key !== "page",
+);
 
 const heading =
   query.venue === "online"
@@ -91,22 +129,15 @@ const heading =
       ? f.resultsNear(query.place)
       : f.resultsNearYou;
 
-const points: MapPoint[] = results
-  .filter(
-    (m) => m.latitude != null && m.longitude != null && m.venue !== "online",
-  )
-  .map((m) => ({
-    id: m.id,
-    name: m.name,
-    lng: m.longitude as number,
-    lat: m.latitude as number,
-    when: `${weekdayName(locale, m.weekday)}, ${formatTime(locale, m.startTime)}`,
-    href: localePath(locale, `/meetings/${m.id}`),
-  }));
+const points: MapPoint[] = mapPoints.map((m) => ({
+  id: m.id,
+  name: m.name,
+  lng: m.longitude,
+  lat: m.latitude,
+  when: `${weekdayName(locale, m.weekday)}, ${formatTime(locale, m.startTime)}`,
+  href: localePath(locale, `/meetings/${m.id}`),
+}));
 
-const mapKey = process.env.MAP_API_KEY ?? "";
-const showMap =
-  Boolean(mapKey) && query.lat != null && query.venue !== "online";
 const center: [number, number] | null =
   query.lat != null && query.lng != null ? [query.lng, query.lat] : null;
 const onlineHref = `${basePath}?${finderParams({ venue: "online" })}`;
@@ -148,13 +179,30 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
         aria-labelledby="results-heading"
       >
         <div class="results-list">
-          <h2 id="results-heading">{heading}</h2>
-          <p class="muted">
-            {f.resultsCount(results.length)}
-            {results.length >= MAX_RESULTS && (
-              <span> · {f.resultsTruncated(MAX_RESULTS)}</span>
-            )}
-          </p>
+          <div class="results-head">
+            <div>
+              <h2 id="results-heading">{heading}</h2>
+              <p class="muted">{f.showingRange(range.from, range.to, total)}</p>
+            </div>
+            <form class="page-size" method="get" action={Astro.url.pathname}>
+              {hiddenParams.map(([key, value]) => (
+                <input type="hidden" name={key} value={value} />
+              ))}
+              <label>
+                <span>{f.perPage}</span>
+                <select name="n" data-auto-submit>
+                  {PAGE_SIZES.map((size) => (
+                    <option value={size} selected={size === paging.size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <noscript>
+                <button type="submit">{f.perPage}</button>
+              </noscript>
+            </form>
+          </div>
 
           {results.length === 0 && (
             <div class="notice">
@@ -184,6 +232,45 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
               <MeetingCard meeting={meeting} unit={unit} />
             ))}
           </ul>
+
+          {pages > 1 && (
+            <nav class="pagination" aria-label={f.paginationLabel}>
+              {paging.page > 1 && (
+                <a
+                  class="page-link"
+                  href={`${pageHref(Astro.url, paging.page - 1)}#results-heading`}
+                  rel="prev"
+                >
+                  ← {f.previousPage}
+                </a>
+              )}
+              {pageWindow(paging.page, pages).map((p) =>
+                p === "…" ? (
+                  <span class="page-gap" aria-hidden="true">
+                    …
+                  </span>
+                ) : (
+                  <a
+                    class:list={["page-link", { current: p === paging.page }]}
+                    href={`${pageHref(Astro.url, p)}#results-heading`}
+                    aria-current={p === paging.page ? "page" : undefined}
+                    aria-label={f.pageLabel(p)}
+                  >
+                    {p}
+                  </a>
+                ),
+              )}
+              {paging.page < pages && (
+                <a
+                  class="page-link"
+                  href={`${pageHref(Astro.url, paging.page + 1)}#results-heading`}
+                  rel="next"
+                >
+                  {f.nextPage} →
+                </a>
+              )}
+            </nav>
+          )}
         </div>
 
         {showMap && (

@@ -1,6 +1,7 @@
 ---
 import { addictionName, getMessages, type Locale } from "../i18n/index.ts";
 import { languageName, visitorLanguages } from "../lib/format.ts";
+import { valueLabels } from "../lib/labels.ts";
 import type { MeetingSummary } from "@swoli/db";
 
 interface Props {
@@ -18,6 +19,9 @@ const languages = meeting.languages.slice(0, 3).map((code) => ({
   name: languageName(locale, code),
   mine: mine.has(code),
 }));
+// Programs for any addiction (SMART Recovery, Recovery Dharma...) are not labelled with just one topic.
+const coversAll = meeting.addictions.length >= 5;
+const values = valueLabels(meeting.formats);
 const topics = meeting.addictions.map((slug) =>
   addictionName(messages, slug, slug),
 );
@@ -26,13 +30,21 @@ const topics = meeting.addictions.map((slug) =>
 <p class="labels">
   {topics.length > 0 && (
     <span class="label label-topic" title={topics.join(", ")}>
-      {topics[0]}
+      {coversAll ? messages.finder.allAddictions : topics[0]}
     </span>
   )}
   <span class="label label-fellowship">{meeting.fellowshipName}</span>
   {meeting.audience === "family" && (
     <span class="label label-family">{messages.finder.audienceFamily}</span>
   )}
+  {values.map((v) => (
+    <span
+      class={`label label-value label-${v}`}
+      title={messages.finder.formatTitles[v]}
+    >
+      {messages.finder.formats[v]}
+    </span>
+  ))}
   {languages.map((l) => (
     <span
       class:list={["label", "label-language", { mine: l.mine }]}

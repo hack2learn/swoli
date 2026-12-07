@@ -30,4 +30,6 @@ export interface ReachoutMeeting {
   fellowship?: string;
   /** The original list. */
   source?: string;
+  /** Reachout's estimate of how secular-friendly it looks, 0-5 (5 = listed as secular). */
+  secular_score?: number;
 }

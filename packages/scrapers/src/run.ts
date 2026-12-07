@@ -3,6 +3,7 @@ import {
   fetchServerList,
   fetchServerMeetings,
 } from "./client.ts";
+import { REACHOUT_CODES } from "@swoli/db";
 import { buildFormatIndex } from "./formats.ts";
 import {
   normalizeBmltMeeting,
@@ -10,7 +11,7 @@ import {
   type NormalizedMeeting,
 } from "./normalize.ts";
 import {
-  fetchFellowshipMeetings,
+  streamFellowshipMeetings,
   type ReachoutOptions,
 } from "./reachout/client.ts";
 import { normalizeReachoutMeeting } from "./reachout/normalize.ts";
@@ -27,12 +28,8 @@ export interface ImportResult {
 
 export type SourceName = "bmlt" | "reachout";
 
-/** Fellowships read from Reachout. (Narcotics Anonymous comes straight from its own servers instead.) */
-export const REACHOUT_FELLOWSHIPS = [
-  "AL-ANON",
-  "NAR-ANON",
-  "GAM-ANON",
-] as const;
+/** Without an API key Reachout allows 10 requests a minute, so only these small fellowships are read. */
+export const FREE_TIER_FELLOWSHIPS = ["AL-ANON", "NAR-ANON", "GAM-ANON"];
 
 /** A short reason for a failure. Database errors carry the whole query and its data, so only the database's own message is kept. */
 export function failureReason(error: unknown): string {
@@ -101,30 +98,51 @@ async function importBmltServer(
   return store(`bmlt:${server.id}`, server.name, raw.length, rows, runStart);
 }
 
+/**
+ * Reads one fellowship page by page and stores each page as it arrives, so even the biggest ones (AA has
+ * hundreds of thousands of meetings) never sit in memory. What the fellowship no longer lists is removed
+ * only after every page has been read without error.
+ */
 async function importReachoutFellowship(
   code: string,
   options: ReachoutOptions,
   runStart: Date,
 ): Promise<ImportResult> {
-  const raw = await fetchFellowshipMeetings(code, options);
-  const rows = dedupe(
-    raw
-      .map(normalizeReachoutMeeting)
-      .filter((r): r is NormalizedMeeting => r !== null),
-  );
-  return store(
-    `reachout:${code.toLowerCase()}`,
-    `Reachout: ${code}`,
-    raw.length,
-    rows,
-    runStart,
-  );
+  const source = `reachout:${code.toLowerCase()}`;
+  const previous = await countBySource(source);
+  const seen = new Set<string>();
+  let fetched = 0;
+
+  for await (const page of streamFellowshipMeetings(code, options)) {
+    fetched += page.length;
+    const rows = dedupe(
+      page
+        .map(normalizeReachoutMeeting)
+        .filter((r): r is NormalizedMeeting => r !== null),
+    ).filter((r) => !seen.has(r.sourceId));
+    for (const r of rows) seen.add(r.sourceId);
+    if (rows.length) await upsertMeetings(rows);
+  }
+
+  const result: ImportResult = {
+    source: `Reachout: ${code}`,
+    fetched,
+    stored: seen.size,
+  };
+  if (seen.size > 0 && shouldRemoveStale(previous, seen.size)) {
+    result.removed = await removeStale(source, runStart);
+  } else {
+    result.skippedRemoval = true;
+  }
+  return result;
 }
 
 export interface ImportOptions {
   sources?: SourceName[];
-  /** Reachout fellowship codes to read (defaults to all of REACHOUT_FELLOWSHIPS). */
+  /** Reachout fellowship codes to read. Defaults to every fellowship (with an API key) or the small ones (without). */
   fellowships?: string[];
+  /** Reachout fellowship codes to leave out of this run. */
+  skipFellowships?: string[];
   reachoutApiKey?: string;
   /** Stop starting new work after this time (epoch milliseconds). */
   deadline: number;
@@ -165,7 +183,11 @@ export async function importAll(
       apiKey: options.reachoutApiKey || undefined,
       deadline: options.deadline,
     };
-    for (const code of options.fellowships ?? REACHOUT_FELLOWSHIPS) {
+    const defaults = reachout.apiKey ? REACHOUT_CODES : FREE_TIER_FELLOWSHIPS;
+    const skip = new Set(options.skipFellowships ?? []);
+    for (const code of (options.fellowships ?? defaults).filter(
+      (c) => !skip.has(c),
+    )) {
       await run(`Reachout: ${code}`, () =>
         importReachoutFellowship(code, reachout, runStart),
       );

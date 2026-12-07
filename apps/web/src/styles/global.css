@@ -837,3 +837,112 @@ button.secondary:hover {
   border-color: var(--blue);
   box-shadow: 0 3px 8px rgba(30, 120, 210, 0.25);
 }
+
+/* Highlighted labels */
+.label-value {
+  border: 1px solid transparent;
+}
+
+.label-secular {
+  background: #d9f2ee;
+  color: #0b5d54;
+}
+
+.label-secular_friendly {
+  background: #eefaf8;
+  color: #0b5d54;
+  border-color: #b5e3dc;
+}
+
+.label-lgbtq {
+  background: #efe3fb;
+  color: #54238a;
+}
+
+.label-lgbtq_friendly {
+  background: #f6eefd;
+  color: #54238a;
+  border-color: #dcc3f3;
+}
+
+.label-lgbtq_likely {
+  background: #fff;
+  color: #6b3f9c;
+  border: 1px dashed #bda0dc;
+}
+
+.label-children_welcome {
+  background: #fff1d6;
+  color: #7a4b00;
+}
+
+/* Page size and pagination */
+.results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.results-head h2,
+.results-head p {
+  margin-block: 0;
+}
+
+.page-size label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.page-size select {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+}
+
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.page-link:hover,
+.page-link:focus-visible {
+  border-color: var(--blue);
+}
+
+.page-link.current {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.page-gap {
+  color: var(--muted);
+  padding: 0 0.2rem;
+}

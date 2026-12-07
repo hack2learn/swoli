@@ -91,25 +91,16 @@ export async function fetchCountries(
   return [...countries].sort();
 }
 
-/** Every meeting of one fellowship: each country's listings plus the online ones. Throws if any part fails. */
-export async function fetchFellowshipMeetings(
+/**
+ * The meetings of one fellowship, a page at a time: each country's listings, then the online ones.
+ * Throws if any part fails, so a caller never mistakes a partial fetch for a complete one.
+ */
+export async function* streamFellowshipMeetings(
   code: string,
   options: ReachoutOptions,
-): Promise<ReachoutMeeting[]> {
-  const all: ReachoutMeeting[] = [];
+): AsyncGenerator<ReachoutMeeting[]> {
   for (const country of await fetchCountries(code, options)) {
-    for await (const page of pages(
-      "/meetings",
-      { country, fellowship: code },
-      options,
-    ))
-      all.push(...page);
+    yield* pages("/meetings", { country, fellowship: code }, options);
   }
-  for await (const page of pages(
-    "/online",
-    { fellowship: code, include_hybrid: "1" },
-    options,
-  ))
-    all.push(...page);
-  return all;
+  yield* pages("/online", { fellowship: code, include_hybrid: "1" }, options);
 }

@@ -16,7 +16,6 @@ export const TIMES_OF_DAY = [
   "overnight",
 ] as const;
 export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
-export const MAX_RESULTS = 120;
 
 /** How the meeting types are grouped in the filter. */
 export const FORMAT_GROUPS = [
@@ -29,9 +28,18 @@ export const FORMAT_GROUPS = [
       "men",
       "lgbtq",
       "young_people",
+      "seniors",
+      "people_of_color",
+      "native_american",
+      "professionals",
+      "dual_diagnosis",
       "beginners",
       "children_welcome",
     ],
+  },
+  {
+    key: "groupWelcome",
+    formats: ["lgbtq_friendly", "lgbtq_likely", "secular", "secular_friendly"],
   },
   {
     key: "groupFormat",
@@ -46,7 +54,17 @@ export const FORMAT_GROUPS = [
       "candlelight",
     ],
   },
-  { key: "groupAccess", formats: ["wheelchair", "non_smoking"] },
+  {
+    key: "groupAccess",
+    formats: [
+      "wheelchair",
+      "non_smoking",
+      "fragrance_free",
+      "deaf",
+      "blind",
+      "outdoor",
+    ],
+  },
 ] as const satisfies readonly {
   key: string;
   formats: readonly MeetingFormat[];
@@ -161,7 +179,6 @@ export function toSearch(
     preferLanguages:
       !chosen && visitorLanguages.length ? visitorLanguages : undefined,
     addiction,
-    limit: MAX_RESULTS,
   };
 }
 

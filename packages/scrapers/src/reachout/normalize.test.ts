@@ -84,7 +84,7 @@ describe("normalizeReachoutMeeting", () => {
     expect(m.notes).toContain("Passcode secular");
     expect(m.notes).not.toContain("@");
     expect(m.country).toBeNull();
-    expect(m.formats).toEqual(["open"]);
+    expect(m.formats.sort()).toEqual(["open", "secular", "secular_friendly"]);
   });
 
   it("finds a time zone from the coordinates when there is none", () => {
@@ -154,6 +154,70 @@ describe("normalizeReachoutMeeting", () => {
     expect(m.notes).toContain("passcode 1234");
   });
 
+  it("maps the extra Meeting Guide types and the secular score", () => {
+    const m = normalizeReachoutMeeting({
+      ...inPerson,
+      types: [
+        "O",
+        "POC",
+        "SEN",
+        "N",
+        "P",
+        "DD",
+        "FF",
+        "OUT",
+        "BA",
+        "ASL",
+        "BV-I",
+      ],
+      secular_score: 4,
+    })!;
+    expect(m.formats.sort()).toEqual(
+      [
+        "blind",
+        "children_welcome",
+        "deaf",
+        "dual_diagnosis",
+        "fragrance_free",
+        "native_american",
+        "open",
+        "outdoor",
+        "people_of_color",
+        "professionals",
+        "secular_friendly",
+        "seniors",
+      ].sort(),
+    );
+  });
+
+  it("labels secular meetings, by type or by score", () => {
+    expect(
+      normalizeReachoutMeeting({ ...inPerson, types: ["O", "A"] })!.formats,
+    ).toEqual(expect.arrayContaining(["secular", "secular_friendly"]));
+    expect(
+      normalizeReachoutMeeting({ ...inPerson, secular_score: 5 })!.formats,
+    ).toEqual(expect.arrayContaining(["secular", "secular_friendly"]));
+    expect(
+      normalizeReachoutMeeting({ ...inPerson, secular_score: 2 })!.formats,
+    ).not.toContain("secular_friendly");
+  });
+
+  it("separates stated from likely LGBTQ+ friendliness", () => {
+    expect(
+      normalizeReachoutMeeting({ ...inPerson, notes: "LGBTQ+ friendly group" })!
+        .formats,
+    ).toContain("lgbtq_friendly");
+    const likely = normalizeReachoutMeeting({
+      ...inPerson,
+      name: "Rainbow Room",
+    })!;
+    expect(likely.formats).toContain("lgbtq_likely");
+    expect(likely.formats).not.toContain("lgbtq_friendly");
+    expect(
+      normalizeReachoutMeeting({ ...inPerson, types: ["C", "LGBTQ"] })!.formats,
+    ).toEqual(expect.arrayContaining(["lgbtq", "lgbtq_friendly"]));
+  });
+
   it("removes phone numbers from in-person notes", () => {
     const m = normalizeReachoutMeeting({
       ...inPerson,
@@ -184,6 +248,7 @@ describe("normalizeReachoutMeeting", () => {
       "candlelight",
       "discussion",
       "lgbtq",
+      "lgbtq_friendly",
       "meditation",
       "open",
       "speaker",

@@ -62,9 +62,15 @@ variable "importer_db_user" {
 }
 
 variable "import_schedule" {
-  description = "How often meetings are refreshed from their sources."
+  description = "When meetings are refreshed from their sources (UTC), everything except the very large fellowships."
   type        = string
-  default     = "rate(12 hours)"
+  default     = "cron(0 4,16 * * ? *)"
+}
+
+variable "large_import_schedule" {
+  description = "When the very large fellowships (AA) are refreshed, separately so they never delay the rest."
+  type        = string
+  default     = "cron(0 10,22 * * ? *)"
 }
 
 variable "map_api_key" {

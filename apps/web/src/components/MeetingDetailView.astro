@@ -1,4 +1,5 @@
 ---
+import { plainTags } from "../lib/labels.ts";
 import MeetingAccess from "./MeetingAccess.astro";
 import MeetingLabels from "./MeetingLabels.astro";
 import MeetingMap from "./MeetingMap.tsx";
@@ -20,7 +21,7 @@ const venueLabel = {
   online: f.online,
   hybrid: f.hybrid,
 }[meeting.venue];
-const tags = meeting.formats
+const tags = plainTags(meeting.formats)
   .map((fmt) => f.formats[fmt as keyof typeof f.formats])
   .filter(Boolean);
 const mapKey = process.env.MAP_API_KEY ?? "";

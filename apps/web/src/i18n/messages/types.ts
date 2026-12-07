@@ -67,8 +67,11 @@ export interface Messages {
     /** Short names, used on cards and detail pages. */
     formats: Record<MeetingFormat, string>;
     /** Longer names for "open" and "closed", used in the filter so people know who can come. */
-    formatHints: { open: string; closed: string };
+    formatHints: Partial<Record<MeetingFormat, string>>;
+    /** Explains labels that are estimates, shown as a tooltip. */
+    formatTitles: Partial<Record<MeetingFormat, string>>;
     groupWho: string;
+    groupWelcome: string;
     groupFormat: string;
     groupAccess: string;
     filters: string;
@@ -100,7 +103,12 @@ export interface Messages {
     resultsNearYou: string;
     resultsOnline: string;
     resultsCount: (count: number) => string;
-    resultsTruncated: (count: number) => string;
+    perPage: string;
+    showingRange: (from: number, to: number, total: number) => string;
+    previousPage: string;
+    nextPage: string;
+    pageLabel: (page: number) => string;
+    paginationLabel: string;
     noResults: string;
     noResultsTopic: (topic: string) => string;
     showAllTopics: string;

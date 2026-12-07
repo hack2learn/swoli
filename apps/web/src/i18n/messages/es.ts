@@ -112,7 +112,7 @@ export const es: Messages = {
       lgbtq: "LGBTQIA+",
       young_people: "Jóvenes",
       beginners: "Principiantes",
-      children_welcome: "Se admiten niños",
+      children_welcome: "Apto para familias",
       speaker: "Orador",
       discussion: "Discusión",
       step_study: "Estudio de pasos",
@@ -123,12 +123,40 @@ export const es: Messages = {
       candlelight: "A la luz de las velas",
       wheelchair: "Acceso para sillas de ruedas",
       non_smoking: "Sin humo",
+      secular: "Secular",
+      secular_friendly: "Amigable con lo secular",
+      lgbtq_friendly: "Amigable con LGBTQ+",
+      lgbtq_likely: "Probablemente amigable con LGBTQ+",
+      seniors: "Personas mayores",
+      people_of_color: "Personas de color",
+      native_american: "Pueblos originarios",
+      professionals: "Profesionales",
+      dual_diagnosis: "Diagnóstico dual",
+      fragrance_free: "Sin fragancias",
+      deaf: "Sordos / con dificultad auditiva",
+      blind: "Ciegos / baja visión",
+      outdoor: "Al aire libre",
     },
     formatHints: {
       open: "Abierta (amigos y familiares bienvenidos)",
       closed: "Cerrada (para personas en recuperación)",
+      secular: "Secular (indicada como secular)",
+      secular_friendly: "Amigable con lo secular (indicada o estimada)",
+      lgbtq_friendly: "Amigable con LGBTQ+ (lo indica el listado)",
+      lgbtq_likely:
+        "Probablemente amigable con LGBTQ+ (por el nombre o las notas)",
+      children_welcome: "Apta para familias (se admiten niños)",
+    },
+    formatTitles: {
+      secular_friendly:
+        "Indicada como secular o estimada a partir del listado.",
+      lgbtq_friendly:
+        "El listado dice que esta reunión es amigable con LGBTQ+.",
+      lgbtq_likely:
+        "Sugerido por el nombre o las notas de la reunión. El grupo no lo ha dicho expresamente.",
     },
     groupWho: "Para quién es",
+    groupWelcome: "Ambiente y enfoque",
     groupFormat: "Formato de la reunión",
     groupAccess: "Accesibilidad",
     filters: "Filtros",
@@ -167,8 +195,13 @@ export const es: Messages = {
     resultsOnline: "Reuniones en línea",
     resultsCount: (count) =>
       count === 1 ? "1 reunión encontrada" : `${count} reuniones encontradas`,
-    resultsTruncated: (count) =>
-      `Mostrando las ${count} más cercanas. Acota la búsqueda para ver otras.`,
+    perPage: "Mostrar",
+    showingRange: (from, to, total) =>
+      `Mostrando ${from.toLocaleString("es")}–${to.toLocaleString("es")} de ${total.toLocaleString("es")} reuniones`,
+    previousPage: "Anterior",
+    nextPage: "Siguiente",
+    pageLabel: (page) => `Página ${page}`,
+    paginationLabel: "Páginas de resultados",
     noResults:
       "No se encontraron reuniones. Prueba con una distancia mayor o menos filtros.",
     noResultsTopic: (topic) =>
@@ -227,7 +260,7 @@ export const es: Messages = {
       "Los listados de reuniones provienen de listas públicas publicadas por las agrupaciones y sus oficinas regionales de servicio. Cada reunión enlaza a su lista original.",
     sources: [
       "Las reuniones de Narcóticos Anónimos se leen directamente de los servidores BMLT que operan las regiones de NA en todo el mundo.",
-      "Las reuniones de Al-Anon, Nar-Anon y Gam-Anon (para amigos y familiares) las recopila Reachout (reachout.kurtrasmussen.com) a partir de las listas originales.",
+      "Las reuniones de Alcohólicos Anónimos y de otras agrupaciones, y las de Al-Anon, Nar-Anon y Gam-Anon para amigos y familiares, las recopila Reachout (reachout.kurtrasmussen.com) a partir de las listas originales.",
       "Los datos cambian, así que confirma con el grupo antes de ir.",
     ],
     independence:

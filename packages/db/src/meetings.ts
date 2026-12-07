@@ -29,8 +29,21 @@ export const MEETING_FORMATS = [
   "traditions",
   "meditation",
   "candlelight",
+  "secular",
+  "secular_friendly",
+  "lgbtq_friendly",
+  "lgbtq_likely",
+  "seniors",
+  "people_of_color",
+  "native_american",
+  "professionals",
+  "dual_diagnosis",
   "wheelchair",
   "non_smoking",
+  "fragrance_free",
+  "deaf",
+  "blind",
+  "outdoor",
 ] as const;
 export type MeetingFormat = (typeof MEETING_FORMATS)[number];
 
@@ -58,7 +71,9 @@ export interface MeetingSearch {
   preferLanguages?: string[];
   /** Addiction topic slug, or null/undefined for all topics. */
   addiction?: string | null;
+  /** How many to return (1-100) and how many to skip, for paging. */
   limit?: number;
+  offset?: number;
 }
 
 export interface MeetingSummary {
@@ -96,6 +111,22 @@ export interface MeetingSummary {
   sourceUrl: string | null;
   /** How the listing reached us, for credit: "bmlt" or "reachout". */
   via: string;
+}
+
+export interface MeetingPage {
+  meetings: MeetingSummary[];
+  /** How many meetings match in all, across every page. */
+  total: number;
+}
+
+/** What the map needs for each point. */
+export interface MeetingPoint {
+  id: number;
+  name: string;
+  weekday: number;
+  startTime: string;
+  latitude: number;
+  longitude: number;
 }
 
 export interface MeetingDetail extends MeetingSummary {
@@ -166,9 +197,8 @@ function toSummary(row: Row): MeetingSummary {
   };
 }
 
-/** Builds the search query. All values are bound parameters, never concatenated into the text. */
-export function buildSearchSql(params: MeetingSearch): SQL {
-  const limit = Math.min(Math.max(params.limit ?? 100, 1), 300);
+/** The place and filters of a search, shared by the list and the map. */
+function buildFilters(params: MeetingSearch) {
   const hasPoint = params.lat != null && params.lng != null;
   const point = hasPoint
     ? sql`ST_SetSRID(ST_MakePoint(${params.lng}, ${params.lat}), 4326)::geography`
@@ -215,29 +245,69 @@ export function buildSearchSql(params: MeetingSearch): SQL {
   const whereSql = where.length
     ? sql`WHERE ${sql.join(where, sql` AND `)}`
     : sql``;
-  const distance =
-    point && !onlineOnly
-      ? sql`, ST_Distance(m.geo, ${point}) AS distance_m`
-      : sql``;
+  return { point: onlineOnly ? null : point, whereSql };
+}
+
+/** Builds the search query. All values are bound parameters, never concatenated into the text. */
+export function buildSearchSql(params: MeetingSearch): SQL {
+  const limit = Math.min(Math.max(params.limit ?? 25, 1), 100);
+  const offset = Math.max(params.offset ?? 0, 0);
+  const { point, whereSql } = buildFilters(params);
+
+  const distance = point
+    ? sql`, ST_Distance(m.geo, ${point}) AS distance_m`
+    : sql``;
   // Rank by the visitor's language preference (the first language listed is the one they prefer most),
   // then meetings that do not list a language, then everything else.
   const tier = params.preferLanguages?.length
     ? sql`COALESCE((SELECT min(p.i) FROM unnest(${pgArray(params.preferLanguages, "text")}) WITH ORDINALITY AS p(code, i) WHERE p.code = ANY(m.languages)), CASE WHEN cardinality(m.languages) = 0 THEN 1000 ELSE 2000 END), `
     : sql``;
-  const order =
-    point && !onlineOnly
-      ? sql`ORDER BY ${tier}m.geo <-> ${point}, m.weekday, m.start_time`
-      : sql`ORDER BY ${tier}m.weekday, m.start_time, m.name`;
+  const order = point
+    ? sql`ORDER BY ${tier}m.geo <-> ${point}, m.weekday, m.start_time, m.id`
+    : sql`ORDER BY ${tier}m.weekday, m.start_time, m.name, m.id`;
 
-  return sql`SELECT ${COLUMNS}${distance} FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit}`;
+  return sql`SELECT ${COLUMNS}${distance}, count(*) OVER() AS total FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit} OFFSET ${offset}`;
 }
 
-/** Finds meetings by place and filters. */
+/** The points for the map: every matching in-person meeting that has a position, nearest first. */
+export function buildPointsSql(params: MeetingSearch, limit = 600): SQL {
+  const { point, whereSql } = buildFilters({
+    ...params,
+    venues: params.venues,
+  });
+  const hasPosition = sql`m.geo IS NOT NULL AND m.venue <> 'online'`;
+  const where = whereSql.queryChunks.length
+    ? sql`${whereSql} AND ${hasPosition}`
+    : sql`WHERE ${hasPosition}`;
+  const order = point ? sql`ORDER BY m.geo <-> ${point}` : sql`ORDER BY m.id`;
+  return sql`SELECT m.id, m.name, m.weekday, m.start_time, m.latitude, m.longitude FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${where} ${order} LIMIT ${Math.min(Math.max(limit, 1), 1000)}`;
+}
+
+/** Finds one page of meetings by place and filters, and how many match in all. */
 export async function searchMeetings(
   params: MeetingSearch,
-): Promise<MeetingSummary[]> {
+): Promise<MeetingPage> {
   const result = await getDb().execute(buildSearchSql(params));
-  return (result.rows as Row[]).map(toSummary);
+  const rows = result.rows as Row[];
+  return {
+    meetings: rows.map(toSummary),
+    total: rows.length ? Number(rows[0].total) : 0,
+  };
+}
+
+/** Light-weight points for the map. */
+export async function searchMeetingPoints(
+  params: MeetingSearch,
+): Promise<MeetingPoint[]> {
+  const result = await getDb().execute(buildPointsSql(params));
+  return (result.rows as Row[]).map((r) => ({
+    id: Number(r.id),
+    name: String(r.name),
+    weekday: Number(r.weekday),
+    startTime: hhmm(r.start_time),
+    latitude: Number(r.latitude),
+    longitude: Number(r.longitude),
+  }));
 }
 
 export interface LanguageOption {

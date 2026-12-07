@@ -8,6 +8,7 @@ import {
   stripControl,
 } from "../scrub.ts";
 import { languagesFromTypes } from "../languages.ts";
+import { deriveSignals } from "../signals.ts";
 import type { ReachoutMeeting } from "./types.ts";
 
 // Meeting Guide type codes (https://github.com/code4recovery/spec). Only clear matches are used.
@@ -40,6 +41,21 @@ const TYPE_TAGS: Record<string, MeetingFormat> = {
   "11": "meditation",
   CAN: "candlelight",
   X: "wheelchair",
+  A: "secular",
+  POC: "people_of_color",
+  N: "native_american",
+  NDG: "native_american",
+  SEN: "seniors",
+  P: "professionals",
+  DD: "dual_diagnosis",
+  FF: "fragrance_free",
+  OUT: "outdoor",
+  BA: "children_welcome",
+  ASL: "deaf",
+  "D-HOH": "deaf",
+  QSL: "deaf",
+  RSL: "deaf",
+  "BV-I": "blind",
 };
 
 const TEMPORARILY_CLOSED = "TC";
@@ -172,7 +188,12 @@ export function normalizeReachoutMeeting(
       .join("\n")
       .slice(0, 900) || null;
 
-  const formats = [...new Set(types.map((t) => TYPE_TAGS[t]).filter(Boolean))];
+  const formats = deriveSignals(
+    name,
+    notes,
+    [...new Set(types.map((t) => TYPE_TAGS[t]).filter(Boolean))],
+    raw.secular_score,
+  );
 
   return {
     source: `reachout:${fellowship}`,
