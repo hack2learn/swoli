@@ -215,6 +215,12 @@ importers:
       '@astrojs/react':
         specifier: ^7.1.9
         version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+      '@fontsource-variable/nunito-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/merriweather':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@swoli/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -1135,6 +1141,12 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource-variable/nunito-sans@5.3.1':
+    resolution: {integrity: sha512-5J/sDtwpJ9AnX70ztj6ZhzG+AI6rzjrLqBjGYp/A4qxrCbJiU93+J5I6piwvrD6q/lAc9x7aRUaLtJ4hlniDag==}
+
+  '@fontsource/merriweather@5.3.1':
+    resolution: {integrity: sha512-pdgsIA85WYDkEGRhnquVIo6xZ8VC0idOmvprCmy6mb1FTDEdsIxelaXG2jSf+EYrtiAr/Me6/Gz3fUFo6nYeTQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4056,6 +4068,10 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource-variable/nunito-sans@5.3.1': {}
+
+  '@fontsource/merriweather@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

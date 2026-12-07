@@ -11,6 +11,10 @@
   --line: #dbe6f3;
   --radius: 14px;
   --max: 68rem;
+  --font-heading: "Merriweather", Georgia, "Times New Roman", serif;
+  --font-body:
+    "Nunito Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
 }
 
 *,
@@ -27,14 +31,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
+  font-family: var(--font-body);
   line-height: 1.6;
   min-height: 100dvh;
   display: flex;
@@ -53,7 +50,15 @@ h1,
 h2,
 h3 {
   color: var(--navy);
+  font-family: var(--font-heading);
   line-height: 1.2;
+}
+
+.brand em,
+.hero-text h1 em {
+  font-style: italic;
+  font-weight: 700;
+  color: var(--green-dark);
 }
 
 .wrap {
@@ -78,6 +83,7 @@ h3 {
 }
 
 .brand {
+  font-family: var(--font-heading);
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -192,14 +198,16 @@ button:hover {
 .hero-text h1 {
   margin: 0;
   color: var(--navy);
-  font-size: clamp(1.6rem, 6.5vw, 4rem);
+  font-size: clamp(1.5rem, 6vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .hero-text p {
   margin: 0.35rem auto 0;
   max-width: 38rem;
   font-size: clamp(0.85rem, 2.4vw, 1.3rem);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* On wide screens keep the hero a sensible height and crop the sides/bottom of the image. */
@@ -272,6 +280,20 @@ button:hover {
 
 .site-footer a {
   color: #fff;
+  margin-left: 0.35em;
+}
+
+/* On mid-size screens the label is hidden (screen readers still hear it) so the nav fits on one line. */
+@media (max-width: 64rem) and (min-width: 40.01rem) {
+  .addiction-select label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 40rem) {

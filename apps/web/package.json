@@ -17,6 +17,8 @@
   "dependencies": {
     "@astrojs/node": "^11.1.15",
     "@astrojs/react": "^7.1.9",
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "@fontsource/merriweather": "^5.3.1",
     "@swoli/db": "workspace:*",
     "astro": "^7.4.14",
     "react": "^19.3.1",
