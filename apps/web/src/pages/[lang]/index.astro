@@ -1,0 +1,71 @@
+---
+import Base from "../../layouts/Base.astro";
+import { addictionName, getMessages, localePath } from "../../i18n/index.ts";
+import { getAddictions } from "../../lib/addictions.ts";
+
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
+const addictions = await getAddictions();
+const selected = addictions.find((a) => a.slug === Astro.locals.addiction);
+const topic = selected
+  ? addictionName(messages, selected.slug, selected.name)
+  : null;
+
+const sections = (
+  ["meetings", "resources", "activities", "events", "stories"] as const
+).map((key) => ({
+  href: localePath(locale, `/${key}`),
+  title: messages.sections[key].card,
+  text: messages.sections[key].cardText,
+}));
+---
+
+<Base title={messages.siteName}>
+  <section class="hero">
+    <picture>
+      <source
+        type="image/webp"
+        srcset="/images/hero-768.webp 768w, /images/hero-1280.webp 1280w, /images/hero-1536.webp 1536w"
+        sizes="100vw"
+      />
+      <img
+        src="/images/hero-1536.webp"
+        width="1536"
+        height="644"
+        alt={messages.home.heroAlt}
+        fetchpriority="high"
+      />
+    </picture>
+    <div class="hero-text">
+      <h1>
+        Sober Way <em>of</em> Life
+      </h1>
+      <p>{messages.home.tagline}</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="filter-banner">
+      {topic ? (
+        <p>
+          <strong>{messages.home.showingFor.strong(topic)}</strong>{" "}
+          {messages.home.showingFor.rest}
+        </p>
+      ) : (
+        <p>
+          <strong>{messages.home.showingAll.strong}</strong>{" "}
+          {messages.home.showingAll.rest}
+        </p>
+      )}
+    </div>
+
+    <div class="cards">
+      {sections.map((s) => (
+        <a class="card" href={s.href}>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

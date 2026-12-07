@@ -1,12 +1,13 @@
 ---
+import { addictionName, getMessages, type Messages } from "../i18n/index.ts";
 import { getAddictions } from "../lib/addictions.ts";
 
 interface Props {
-  title: string;
-  summary: string;
+  section: keyof Messages["sections"];
 }
 
-const { title, summary } = Astro.props;
+const messages = getMessages(Astro.locals.locale);
+const { title, summary } = messages.sections[Astro.props.section];
 const addictions = await getAddictions();
 const selected = addictions.find((a) => a.slug === Astro.locals.addiction);
 ---
@@ -15,9 +16,11 @@ const selected = addictions.find((a) => a.slug === Astro.locals.addiction);
   <h1>{title}</h1>
   <p>{summary}</p>
   <p>
-    <span class="badge">Coming soon</span>
+    <span class="badge">{messages.comingSoon.badge}</span>
     {selected
-      ? ` You will see ${selected.name.toLowerCase()} content here.`
-      : " Choose a topic above to focus this page."}
+      ? messages.comingSoon.willSee(
+          addictionName(messages, selected.slug, selected.name),
+        )
+      : messages.comingSoon.chooseTopic}
   </p>
 </div>

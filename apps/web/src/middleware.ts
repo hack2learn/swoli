@@ -1,5 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
 import { defineMiddleware } from "astro:middleware";
+import {
+  LANG_COOKIE,
+  localePath,
+  negotiateLocale,
+  splitLocale,
+} from "./i18n/locales.ts";
 import { ADDICTION_COOKIE, parseAddictionCookie } from "./lib/preferences.ts";
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -13,6 +19,10 @@ const SECURITY_HEADERS: Record<string, string> = {
     "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; " +
     "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
 };
+
+// Paths that are not translated pages and must never be redirected to a language prefix.
+const UNPREFIXED =
+  /^\/(api|preferences|healthz|_astro|images)(\/|$)|^\/[^/]*\.[a-z0-9]+$/i;
 
 function hasValidOriginSecret(header: string | null): boolean {
   const expected = process.env.ORIGIN_SECRET;
@@ -39,6 +49,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.cookies.get(ADDICTION_COOKIE)?.value,
   );
 
+  const fromPath = splitLocale(pathname);
+  const preferred = negotiateLocale(
+    context.request.headers.get("accept-language"),
+    context.cookies.get(LANG_COOKIE)?.value,
+  );
+  context.locals.locale = fromPath.locale ?? preferred;
+
+  // Pages without a language prefix (including "/") go to the visitor's language.
+  const isPage =
+    context.request.method === "GET" || context.request.method === "HEAD";
+  if (isPage && !fromPath.locale && !UNPREFIXED.test(pathname)) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: localePath(preferred, fromPath.path) + context.url.search,
+        Vary: "Accept-Language, Cookie",
+        "Cache-Control": "private, no-store",
+      },
+    });
+  }
+
   const response = await next();
 
   for (const [name, value] of Object.entries(SECURITY_HEADERS))
@@ -46,6 +77,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Pages depend on the visitor's cookie, so they must never be shared between visitors.
   if (response.headers.get("content-type")?.startsWith("text/html")) {
     response.headers.set("Cache-Control", "private, no-cache");
+    response.headers.set("Content-Language", context.locals.locale);
+    response.headers.set("Vary", "Accept-Language, Cookie");
   }
   return response;
 });
