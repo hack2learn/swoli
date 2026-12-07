@@ -6,32 +6,45 @@ import headingFont from "@fontsource/merriweather/files/merriweather-latin-700-n
 import bodyFont from "@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 import AddictionSelect from "../components/AddictionSelect.astro";
+import LanguageSelect from "../components/LanguageSelect.astro";
+import {
+  LOCALES,
+  getMessages,
+  localeDirection,
+  localePath,
+  splitLocale,
+} from "../i18n/index.ts";
 
 interface Props {
   title: string;
   description?: string;
+  /** Set to false on pages that are not real translations of each other (for example the 404 page). */
+  alternates?: boolean;
 }
 
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
 const {
   title,
-  description = "Meetings, resources and community for a sober way of life, anywhere in the world.",
+  description = messages.description,
+  alternates = true,
 } = Astro.props;
 const fullTitle =
-  title === "Sober Way of Life" ? title : `${title} · Sober Way of Life`;
-const path = Astro.url.pathname;
+  title === messages.siteName ? title : `${title} · ${messages.siteName}`;
 
+const { path } = splitLocale(Astro.url.pathname);
 const nav = [
-  { href: "/meetings", label: "Meetings" },
-  { href: "/resources", label: "Resources" },
-  { href: "/activities", label: "Activities" },
-  { href: "/events", label: "Events" },
-  { href: "/stories", label: "Stories" },
-  { href: "/about", label: "About" },
+  { href: "/meetings", label: messages.nav.meetings },
+  { href: "/resources", label: messages.nav.resources },
+  { href: "/activities", label: messages.nav.activities },
+  { href: "/events", label: messages.nav.events },
+  { href: "/stories", label: messages.nav.stories },
+  { href: "/about", label: messages.nav.about },
 ];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale} dir={localeDirection(locale)}>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -56,21 +69,37 @@ const nav = [
       type="font/woff2"
       crossorigin
     />
+    {alternates && (
+      <>
+        {LOCALES.map((l) => (
+          <link
+            rel="alternate"
+            hreflang={l.code}
+            href={new URL(localePath(l.code, path), Astro.url)}
+          />
+        ))}
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={new URL("/", Astro.url)}
+        />
+      </>
+    )}
     <title>{fullTitle}</title>
   </head>
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/">
+        <a class="brand" href={localePath(locale, "/")}>
           <img src="/images/logo-320.webp" alt="" width="64" height="64" />
           <span>
             Sober Way <em>of</em> Life
           </span>
         </a>
-        <nav class="site-nav" aria-label="Main">
+        <nav class="site-nav" aria-label={messages.nav.main}>
           {nav.map((item) => (
             <a
-              href={item.href}
+              href={localePath(locale, item.href)}
               aria-current={path.startsWith(item.href) ? "page" : undefined}
             >
               {item.label}
@@ -78,6 +107,7 @@ const nav = [
           ))}
         </nav>
         <AddictionSelect />
+        <LanguageSelect />
       </div>
     </header>
 
@@ -88,9 +118,8 @@ const nav = [
     <footer class="site-footer">
       <div class="wrap">
         <p>
-          No trackers, no ads. Your topic choice is stored only in a cookie in
-          your browser.
-          <a href="/about">About &amp; privacy</a>
+          {messages.footer.text}
+          <a href={localePath(locale, "/about")}>{messages.footer.aboutLink}</a>
         </p>
       </div>
     </footer>

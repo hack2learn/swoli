@@ -1,0 +1,22 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getMessages } from "../../i18n/index.ts";
+
+const { about } = getMessages(Astro.locals.locale);
+---
+
+<Base title={about.title}>
+  <div class="wrap page">
+    <h1>{about.heading}</h1>
+    <p>{about.intro}</p>
+
+    <h2>{about.privacyHeading}</h2>
+    <ul>
+      {about.privacyItems.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+
+    <p>{about.outro}</p>
+  </div>
+</Base>

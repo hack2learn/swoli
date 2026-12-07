@@ -1,12 +1,16 @@
 ---
 import Base from "../layouts/Base.astro";
+import { getMessages, localePath } from "../i18n/index.ts";
+
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
 ---
 
-<Base title="Page not found">
+<Base title={messages.notFound.title} alternates={false}>
   <div class="wrap page">
-    <h1>Page not found</h1>
+    <h1>{messages.notFound.title}</h1>
     <p>
-      <a href="/">Back to the home page</a>
+      <a href={localePath(locale, "/")}>{messages.notFound.back}</a>
     </p>
   </div>
 </Base>

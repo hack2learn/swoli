@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import ComingSoon from "../../components/ComingSoon.astro";
+import { getMessages } from "../../i18n/index.ts";
+
+const messages = getMessages(Astro.locals.locale);
+---
+
+<Base
+  title={messages.sections.activities.title}
+  description={messages.sections.activities.summary}
+>
+  <ComingSoon section="activities" />
+</Base>

@@ -61,3 +61,14 @@ pnpm --filter @swoli/db generate   # creates a SQL migration in packages/db/driz
 ```
 
 The migration runs automatically on deploy. New tables are read-only for the `app` role by default; a migration must grant write access explicitly.
+
+## Languages
+
+Every page lives under a language prefix (`/en/about`, `/es/about`). A visitor with no prefix (for example `/`) is redirected to their language: an explicit choice from the language menu (saved in a cookie) wins, then the browser's `Accept-Language`, then English.
+
+To add a language:
+
+1. Copy `apps/web/src/i18n/messages/en.ts` to `<code>.ts` and translate it. TypeScript and the tests fail if a string is missing.
+2. Register it in `apps/web/src/i18n/locales.ts` (and in `apps/web/src/i18n/index.ts`). Set `dir: "rtl"` for right-to-left languages; the layout uses logical CSS properties so it flips correctly.
+
+The Spanish translation is a draft and should be reviewed by a native speaker. Only the interface is translated; content that people write (stories, events) stays in the language it was written in.

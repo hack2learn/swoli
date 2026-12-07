@@ -1,0 +1,86 @@
+---
+import {
+  LOCALES,
+  getMessages,
+  localeFlag,
+  splitLocale,
+} from "../i18n/index.ts";
+
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
+const current = LOCALES.find((l) => l.code === locale)!;
+const next = splitLocale(Astro.url.pathname).path + Astro.url.search;
+---
+
+<form class="language-menu" method="post" action="/preferences/language">
+  <input type="hidden" name="next" value={next} />
+  <details>
+    <summary
+      aria-label={`${messages.selectors.languageLabel}: ${current.nativeName}`}
+    >
+      <img
+        class="flag"
+        src={localeFlag(locale)}
+        alt=""
+        width="22"
+        height="16"
+      />
+      <span>{current.nativeName}</span>
+      <svg
+        class="chevron"
+        viewBox="0 0 12 8"
+        width="10"
+        height="7"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+      >
+        <path d="M1 1.5l5 5 5-5"></path>
+      </svg>
+    </summary>
+    <ul>
+      {LOCALES.map((l) => (
+        <li>
+          <button
+            type="submit"
+            name="lang"
+            value={l.code}
+            lang={l.code}
+            aria-current={l.code === locale ? "true" : undefined}
+          >
+            <img
+              class="flag"
+              src={localeFlag(l.code)}
+              alt=""
+              width="22"
+              height="16"
+            />
+            <span>{l.nativeName}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </details>
+</form>
+
+<script>
+  const menus = () =>
+    document.querySelectorAll<HTMLDetailsElement>(".language-menu details");
+
+  document.addEventListener("click", (event) => {
+    menus().forEach((menu) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    menus().forEach((menu) => {
+      if (menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  });
+</script>
