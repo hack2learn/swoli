@@ -1,12 +1,9 @@
 ---
+import MeetingAccess from "./MeetingAccess.astro";
+import MeetingLabels from "./MeetingLabels.astro";
 import MeetingMap from "./MeetingMap.tsx";
 import { getMessages, localePath } from "../i18n/index.ts";
-import {
-  formatDate,
-  formatTime,
-  hostLabel,
-  weekdayName,
-} from "../lib/format.ts";
+import { formatDate, formatTime, weekdayName } from "../lib/format.ts";
 import { RADII_KM } from "../lib/meeting-query.ts";
 import type { MeetingDetail } from "@swoli/db";
 
@@ -26,16 +23,6 @@ const venueLabel = {
 const tags = meeting.formats
   .map((fmt) => f.formats[fmt as keyof typeof f.formats])
   .filter(Boolean);
-
-const address = [
-  meeting.address,
-  [meeting.postalCode, meeting.city].filter(Boolean).join(" "),
-  meeting.region,
-  meeting.country,
-]
-  .filter(Boolean)
-  .join(", ");
-const source = hostLabel(meeting.sourceUrl);
 const mapKey = process.env.MAP_API_KEY ?? "";
 const showMap =
   Boolean(mapKey) &&
@@ -49,6 +36,7 @@ const when = `${weekdayName(locale, meeting.weekday)}, ${formatTime(locale, meet
   <p>
     <a href={localePath(locale, "/meetings")}>← {f.backToResults}</a>
   </p>
+  <MeetingLabels meeting={meeting} />
   <h1>{meeting.name}</h1>
   <p class="lead">
     <strong>{when}</strong>
@@ -69,60 +57,8 @@ const when = `${weekdayName(locale, meeting.weekday)}, ${formatTime(locale, meet
 
   <div class="detail-grid">
     <div>
-      {meeting.venue !== "in_person" &&
-        (meeting.onlineUrl || meeting.onlinePhone) && (
-          <section>
-            <h2>{f.joinOnline}</h2>
-            {meeting.onlineUrl && (
-              <p>
-                <a
-                  class="button"
-                  href={meeting.onlineUrl}
-                  rel="noopener noreferrer nofollow"
-                  target="_blank"
-                >
-                  {f.joinOnline}
-                </a>
-              </p>
-            )}
-            {meeting.onlinePhone && (
-              <p>
-                {f.dialIn}:{" "}
-                <a
-                  href={`tel:${meeting.onlinePhone.replace(/[^\d+*#,]/g, "")}`}
-                >
-                  {meeting.onlinePhone}
-                </a>
-              </p>
-            )}
-          </section>
-        )}
-
-      {meeting.venue !== "online" && (meeting.locationName || address) && (
-        <section>
-          <h2>{f.location}</h2>
-          <p>
-            {meeting.locationName && (
-              <strong>
-                {meeting.locationName}
-                <br />
-              </strong>
-            )}
-            {address}
-          </p>
-        </section>
-      )}
-
-      {meeting.notes && (
-        <section>
-          <h2>{f.notes}</h2>
-          <p class="notes">{meeting.notes}</p>
-        </section>
-      )}
-
-      <p class="muted small">{f.confirmNote}</p>
+      <MeetingAccess meeting={meeting} />
       <p class="muted small">
-        {source ? f.listedFrom(source) : f.listedFrom(meeting.fellowshipName)} ·{" "}
         {f.updated(formatDate(locale, meeting.lastSeenAt))}
       </p>
     </div>

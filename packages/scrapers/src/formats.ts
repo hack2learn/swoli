@@ -1,4 +1,5 @@
 import type { MeetingFormat } from "@swoli/db";
+import { languagesFromName } from "./languages.ts";
 
 /** One entry from a BMLT server's list of meeting types (GetFormats). */
 export interface BmltFormat {
@@ -6,6 +7,7 @@ export interface BmltFormat {
   key_string?: string;
   /** The standard code shared by all BMLT servers, whatever the local letters or language. */
   world_id?: string;
+  name_string?: string;
   lang?: string;
 }
 
@@ -50,18 +52,31 @@ export interface FormatIndex {
   byId: Map<string, string>;
   /** Local letters to standard code, for listings that do not carry type ids. */
   byKey: Map<string, string>;
+  /** Language types: shared type id (or local letters) to the languages the type names. */
+  languageById: Map<string, string[]>;
+  languageByKey: Map<string, string[]>;
 }
 
 export function buildFormatIndex(formats: BmltFormat[]): FormatIndex {
   const byId = new Map<string, string>();
   const byKey = new Map<string, string>();
+  const languageById = new Map<string, string[]>();
+  const languageByKey = new Map<string, string[]>();
   for (const f of formats) {
     const world = f.world_id?.trim();
     if (!world) continue;
     byId.set(String(f.id), world);
     if (f.key_string) byKey.set(f.key_string.trim().toLowerCase(), world);
+    if (world === "LANG") {
+      const languages = languagesFromName(f.name_string);
+      if (languages.length) {
+        languageById.set(String(f.id), languages);
+        if (f.key_string)
+          languageByKey.set(f.key_string.trim().toLowerCase(), languages);
+      }
+    }
   }
-  return { byId, byKey };
+  return { byId, byKey, languageById, languageByKey };
 }
 
 /** The standard codes of a listing, from its type ids or, if it has none, its local letters. */
@@ -90,4 +105,32 @@ export function isTemporarilyClosed(worldIds: string[]): boolean {
 
 export function tagsOf(worldIds: string[]): MeetingFormat[] {
   return [...new Set(worldIds.flatMap((w) => WORLD_ID_TAGS[w] ?? []))];
+}
+
+/** The languages named by a listing's language types (empty if it has none). */
+export function languageTypesOf(
+  raw: { format_shared_id_list?: string; formats?: string },
+  index: FormatIndex,
+): string[] {
+  const ids = (raw.format_shared_id_list ?? "")
+    .split(",")
+    .map((i) => i.trim())
+    .filter(Boolean);
+  const keys = (raw.formats ?? "")
+    .split(",")
+    .map((k) => k.replace("♿", "").trim().toLowerCase())
+    .filter(Boolean);
+  const found = ids.length
+    ? ids.map((i) => index.languageById.get(i))
+    : keys.map((k) => index.languageByKey.get(k));
+  return [...new Set(found.flatMap((l) => l ?? []))];
+}
+
+export function emptyFormatIndex(): FormatIndex {
+  return {
+    byId: new Map(),
+    byKey: new Map(),
+    languageById: new Map(),
+    languageByKey: new Map(),
+  };
 }

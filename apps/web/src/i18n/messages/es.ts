@@ -132,6 +132,30 @@ export const es: Messages = {
     groupFormat: "Formato de la reunión",
     groupAccess: "Accesibilidad",
     filters: "Filtros",
+    forLabel: "Estoy buscando",
+    forRecovery: "Reuniones para personas en recuperación",
+    forFamily: "Reuniones para amigos y familiares",
+    audienceFamily: "Amigos y familiares",
+    allAddictions: "Todas las adicciones",
+    showDetails: "Detalles y cómo unirse",
+    howToJoin: "Cómo unirse",
+    howToJoinOnline:
+      "Elige Unirse en línea. Si te pide un ID de reunión o una contraseña, los encontrarás en las notas de abajo.",
+    howToJoinInPerson:
+      "Solo ve a la dirección de abajo. No necesitas inscribirte ni avisar que vas.",
+    howToJoinFamily:
+      "Cualquier persona preocupada por el consumo de otra es bienvenida, reciba o no ayuda esa persona.",
+    languageTitle: "Idioma que se habla en esta reunión",
+    yourLanguage: "En un idioma que usas",
+    directions: "Cómo llegar",
+    directionsGoogle: "Google Maps",
+    directionsApple: "Apple Maps",
+    directionsOsm: "OpenStreetMap",
+    approximateNote:
+      "La posición en el mapa es aproximada. Confirma la dirección con el grupo.",
+    viaReachout: (source) => `Listado de ${source}, recopilado por Reachout`,
+    noResultsFamily:
+      "Todavía no hay reuniones para amigos y familiares aquí. Prueba con una distancia mayor o con reuniones en línea.",
     resultsNear: (place) => `Reuniones cerca de ${place}`,
     resultsNearYou: "Reuniones cerca de ti",
     resultsOnline: "Reuniones en línea",
@@ -192,6 +216,16 @@ export const es: Messages = {
       "Puedes navegar sin necesidad de una cuenta.",
       "Las cuentas, cuando lleguen, solo requerirán un nombre de usuario. No se pedirá tu nombre real ni un correo electrónico.",
     ],
+    sourcesHeading: "De dónde viene la información de las reuniones",
+    sourcesIntro:
+      "Los listados de reuniones provienen de listas públicas publicadas por las agrupaciones y sus oficinas regionales de servicio. Cada reunión enlaza a su lista original.",
+    sources: [
+      "Las reuniones de Narcóticos Anónimos se leen directamente de los servidores BMLT que operan las regiones de NA en todo el mundo.",
+      "Las reuniones de Al-Anon, Nar-Anon y Gam-Anon (para amigos y familiares) las recopila Reachout (reachout.kurtrasmussen.com) a partir de las listas originales.",
+      "Los datos cambian, así que confirma con el grupo antes de ir.",
+    ],
+    independence:
+      "Sober Way of Life no está afiliado a ninguna agrupación u organización de servicio, ni cuenta con su respaldo.",
     outro: "Este sitio está en construcción. Pronto habrá más.",
   },
   notFound: {

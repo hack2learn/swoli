@@ -45,9 +45,11 @@ export async function upsertMeetings(rows: NormalizedMeeting[]): Promise<void> {
           onlinePhone: sql`excluded.online_phone`,
           formats: sql`excluded.formats`,
           sourceFormats: sql`excluded.source_formats`,
-          language: sql`excluded.language`,
+          languages: sql`excluded.languages`,
           notes: sql`excluded.notes`,
           sourceUrl: sql`excluded.source_url`,
+          sourceName: sql`excluded.source_name`,
+          approximate: sql`excluded.approximate`,
           lastSeenAt: sql`now()`,
         },
       });

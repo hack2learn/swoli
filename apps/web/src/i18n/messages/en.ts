@@ -129,6 +129,30 @@ export const en: Messages = {
     groupFormat: "Meeting format",
     groupAccess: "Access",
     filters: "Filters",
+    forLabel: "I'm looking for",
+    forRecovery: "Meetings for people in recovery",
+    forFamily: "Meetings for friends and family",
+    audienceFamily: "Friends & family",
+    allAddictions: "All addictions",
+    showDetails: "Details and how to join",
+    howToJoin: "How to join",
+    howToJoinOnline:
+      "Select Join online. If it asks for a meeting ID or passcode, you'll find it in the notes below.",
+    howToJoinInPerson:
+      "Just go to the address below. You don't need to sign up or tell anyone you're coming.",
+    howToJoinFamily:
+      "Anyone worried about someone else's drinking or drug use is welcome, whether or not that person is getting help.",
+    languageTitle: "Language spoken at this meeting",
+    yourLanguage: "In a language you use",
+    directions: "Directions",
+    directionsGoogle: "Google Maps",
+    directionsApple: "Apple Maps",
+    directionsOsm: "OpenStreetMap",
+    approximateNote:
+      "The position on the map is approximate. Please confirm the address with the group.",
+    viaReachout: (source) => `Listing from ${source}, compiled by Reachout`,
+    noResultsFamily:
+      "No friends-and-family meetings found here yet. Try a larger distance, or online meetings.",
     resultsNear: (place) => `Meetings near ${place}`,
     resultsNearYou: "Meetings near you",
     resultsOnline: "Online meetings",
@@ -186,6 +210,16 @@ export const en: Messages = {
       "Browsing is open to everyone without an account.",
       "Accounts, when they arrive, will need only a username. No real name and no email address will be required.",
     ],
+    sourcesHeading: "Where meeting information comes from",
+    sourcesIntro:
+      "Meeting listings come from public lists published by the fellowships and their regional service offices. Each meeting links back to its original list.",
+    sources: [
+      "Narcotics Anonymous meetings are read directly from the BMLT meeting servers run by NA regions around the world.",
+      "Al-Anon, Nar-Anon and Gam-Anon meetings (for friends and family) are compiled by Reachout (reachout.kurtrasmussen.com) from the original lists.",
+      "Details change, so please confirm with the group before you go.",
+    ],
+    independence:
+      "Sober Way of Life is not affiliated with, and is not endorsed by, any fellowship or service organization.",
     outro: "This site is a work in progress. More is on the way.",
   },
   notFound: {

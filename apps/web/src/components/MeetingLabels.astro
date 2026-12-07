@@ -1,0 +1,58 @@
+---
+import { addictionName, getMessages, type Locale } from "../i18n/index.ts";
+import { languageName, visitorLanguages } from "../lib/format.ts";
+import type { MeetingSummary } from "@swoli/db";
+
+interface Props {
+  meeting: MeetingSummary;
+}
+
+const { meeting } = Astro.props;
+const locale = Astro.locals.locale as Locale;
+const messages = getMessages(locale);
+const mine = visitorLanguages(
+  Astro.request.headers.get("accept-language"),
+  locale,
+);
+const languages = meeting.languages.slice(0, 3).map((code) => ({
+  name: languageName(locale, code),
+  mine: mine.has(code),
+}));
+const topics = meeting.addictions.map((slug) =>
+  addictionName(messages, slug, slug),
+);
+---
+
+<p class="labels">
+  {topics.length > 0 && (
+    <span class="label label-topic" title={topics.join(", ")}>
+      {topics[0]}
+    </span>
+  )}
+  <span class="label label-fellowship">{meeting.fellowshipName}</span>
+  {meeting.audience === "family" && (
+    <span class="label label-family">{messages.finder.audienceFamily}</span>
+  )}
+  {languages.map((l) => (
+    <span
+      class:list={["label", "label-language", { mine: l.mine }]}
+      title={
+        l.mine ? messages.finder.yourLanguage : messages.finder.languageTitle
+      }
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="12"
+        height="12"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"></path>
+      </svg>
+      {l.name}
+    </span>
+  ))}
+</p>

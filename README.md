@@ -75,10 +75,18 @@ The Spanish translation is a draft and should be reviewed by a native speaker. O
 
 ## Meeting finder
 
-- **Data:** the importer (`packages/scrapers`) reads every regional Narcotics Anonymous server listed by the BMLT project, directly from each server, every 12 hours. Listings are cleaned (emails and phone numbers are removed from notes), types are normalised using each source's standard type codes, and meetings marked "temporarily closed" are skipped. A server that fails, or suddenly returns far fewer meetings, keeps its old listings.
-- **Run it by hand:** `aws lambda invoke --function-name swoli-staging-importer --cli-read-timeout 900 --payload '{}' out.json`
+- **Sources:**
+  - _Narcotics Anonymous_ is read directly from every regional server in the BMLT project's server list.
+  - _Friends and family_ fellowships (Al-Anon, Nar-Anon, Gam-Anon) are read from [Reachout](https://reachout.kurtrasmussen.com/api/v1/docs), a free API that compiles the fellowships' own public lists. Its terms ask us to credit Reachout and the original lists, which the About page and every meeting do.
+  - Every source is refreshed every 12 hours by the importer (`packages/scrapers`).
+- **Safety:** listings are cleaned (emails and phone numbers are removed from notes, control characters stripped, only real dial-in numbers accepted), meetings marked "temporarily closed" are skipped, and a source that fails or suddenly shrinks keeps its old listings. Server addresses must be plain https hostnames.
+- **Labels:** each meeting shows its fellowship and the addiction topic it serves, and "friends & family" meetings are labelled and searched separately from meetings for people in recovery (`audience` on each fellowship in `packages/db/src/fellowships.ts`).
+- **Run the importer by hand:** `aws lambda invoke --function-name swoli-staging-importer --invocation-type Event --payload '{}' out.json` (it takes several minutes). To read only some sources: `'{"sources":["reachout"],"fellowships":["AL-ANON"]}'`.
+- **Reachout API key (optional):** without a key Reachout allows 10 requests a minute, which is enough for Al-Anon, Nar-Anon and Gam-Anon (about 6 minutes). A free key (sign in at reachout.kurtrasmussen.com with your email, then "Get an API key") raises it to 600 and is needed for large fellowships like AA. Set it with `TF_VAR_reachout_api_key=... tofu apply` in `infra/envs/staging`.
 - **Search:** PostGIS finds meetings near a point. A typed place becomes a point on the server with Amazon Location, so searches never go to a third party. Locations are rounded to about 1 km and are not stored or logged.
+- **Languages:** each meeting shows the language(s) spoken (from the source's language types, or the language its listing is written in). Chips are highlighted when the language is one the visitor uses (the site language or their browser's languages). Unknown languages are simply not shown.
+- **Cards:** each result expands to show how to join (join link, dial-in, meeting ID in the notes), and directions links (Google, Apple, OpenStreetMap) for in-person meetings with an exact position.
 - **Map:** MapLibre draws Amazon Location map tiles. The browser uses an API key that can only load map tiles and only from our own domain, which is why the `Referrer-Policy` is `strict-origin` (it sends the site address, never the page path).
-- **Adding a source or fellowship:** add the fellowship to `packages/db/src/fellowships.ts` (with the addiction topics it covers) and write an importer next to `packages/scrapers/src/run.ts`.
-- **Coverage depends on the sources.** For example there is currently no Mexican region in the NA data.
+- **Adding a source or fellowship:** add it to `packages/db/src/fellowships.ts` (with the topics it covers and who it is for), add its Reachout code to `REACHOUT_FELLOWSHIPS` in `packages/scrapers/src/run.ts`, and deploy.
+- **Coverage depends on the sources.** For example there is no Mexican region in the NA data.
 - The AWS account allows only 10 concurrent Lambda executions. Ask AWS to raise this before launch.

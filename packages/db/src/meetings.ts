@@ -4,6 +4,10 @@ import { getDb } from "./client.ts";
 export const VENUES = ["in_person", "online", "hybrid"] as const;
 export type Venue = (typeof VENUES)[number];
 
+/** Who a fellowship's meetings are for. */
+export const AUDIENCES = ["recovery", "family"] as const;
+export type MeetingAudience = (typeof AUDIENCES)[number];
+
 /**
  * Normalised meeting types the interface can filter on. Each source uses its own local letters, so the
  * importer maps the sources' standard type codes onto this list.
@@ -44,6 +48,8 @@ export interface MeetingSearch {
   toTime?: string;
   venues?: Venue[];
   formats?: MeetingFormat[];
+  /** Meetings for people in recovery, or for their friends and family. */
+  audience?: MeetingAudience;
   /** Addiction topic slug, or null/undefined for all topics. */
   addiction?: string | null;
   limit?: number;
@@ -59,30 +65,42 @@ export interface MeetingSummary {
   venue: Venue;
   locationName: string | null;
   address: string | null;
+  postalCode: string | null;
   city: string | null;
   region: string | null;
   country: string | null;
   latitude: number | null;
   longitude: number | null;
+  /** True when the point is only roughly right, so it is not used for directions. */
+  approximate: boolean;
   formats: string[];
   distanceKm: number | null;
+  fellowship: string;
+  fellowshipName: string;
+  audience: MeetingAudience;
+  /** Addiction topic slugs this fellowship covers. */
+  addictions: string[];
+  onlineUrl: string | null;
+  onlinePhone: string | null;
+  notes: string | null;
+  /** Languages spoken at the meeting, as ISO codes ("es", "de"); empty when unknown. */
+  languages: string[];
+  /** The original list this meeting came from, and where to find it. */
+  sourceName: string | null;
+  sourceUrl: string | null;
+  /** How the listing reached us, for credit: "bmlt" or "reachout". */
+  via: string;
 }
 
 export interface MeetingDetail extends MeetingSummary {
-  fellowship: string;
-  fellowshipName: string;
-  postalCode: string | null;
-  onlineUrl: string | null;
-  onlinePhone: string | null;
-  language: string | null;
-  notes: string | null;
-  sourceUrl: string | null;
   lastSeenAt: string;
 }
 
-const SUMMARY_COLUMNS = sql`
+const COLUMNS = sql`
   m.id, m.name, m.weekday, m.start_time, m.duration_minutes, m.timezone, m.venue,
-  m.location_name, m.address, m.city, m.region, m.country, m.latitude, m.longitude, m.formats`;
+  m.location_name, m.address, m.postal_code, m.city, m.region, m.country, m.latitude, m.longitude,
+  m.approximate, m.formats, m.fellowship, f.name AS fellowship_name, f.audience, f.addictions,
+  m.online_url, m.online_phone, m.notes, m.source, m.source_name, m.source_url, m.languages, m.last_seen_at`;
 
 type Row = Record<string, unknown>;
 
@@ -101,6 +119,9 @@ function hhmm(value: unknown): string {
   return String(value).slice(0, 5);
 }
 
+const str = (value: unknown): string | null =>
+  value == null ? null : String(value);
+
 function toSummary(row: Row): MeetingSummary {
   return {
     id: Number(row.id),
@@ -109,20 +130,33 @@ function toSummary(row: Row): MeetingSummary {
     startTime: hhmm(row.start_time),
     durationMinutes:
       row.duration_minutes == null ? null : Number(row.duration_minutes),
-    timezone: (row.timezone as string | null) ?? null,
+    timezone: str(row.timezone),
     venue: row.venue as Venue,
-    locationName: (row.location_name as string | null) ?? null,
-    address: (row.address as string | null) ?? null,
-    city: (row.city as string | null) ?? null,
-    region: (row.region as string | null) ?? null,
-    country: (row.country as string | null) ?? null,
+    locationName: str(row.location_name),
+    address: str(row.address),
+    postalCode: str(row.postal_code),
+    city: str(row.city),
+    region: str(row.region),
+    country: str(row.country),
     latitude: row.latitude == null ? null : Number(row.latitude),
     longitude: row.longitude == null ? null : Number(row.longitude),
+    approximate: Boolean(row.approximate),
     formats: (row.formats as string[]) ?? [],
     distanceKm:
       row.distance_m == null
         ? null
         : Math.round(Number(row.distance_m) / 100) / 10,
+    fellowship: String(row.fellowship),
+    fellowshipName: String(row.fellowship_name),
+    audience: row.audience as MeetingAudience,
+    addictions: (row.addictions as string[]) ?? [],
+    onlineUrl: str(row.online_url),
+    onlinePhone: str(row.online_phone),
+    notes: str(row.notes),
+    languages: (row.languages as string[]) ?? [],
+    sourceName: str(row.source_name),
+    sourceUrl: str(row.source_url),
+    via: String(row.source ?? "").split(":")[0],
   };
 }
 
@@ -160,11 +194,9 @@ export function buildSearchSql(params: MeetingSearch): SQL {
     where.push(sql`m.venue = ANY(${pgArray(params.venues, "text")})`);
   if (params.formats?.length)
     where.push(sql`m.formats @> ${pgArray(params.formats, "text")}`);
-  if (params.addiction) {
-    where.push(
-      sql`EXISTS (SELECT 1 FROM fellowships f WHERE f.slug = m.fellowship AND ${params.addiction} = ANY(f.addictions))`,
-    );
-  }
+  if (params.audience) where.push(sql`f.audience = ${params.audience}`);
+  if (params.addiction)
+    where.push(sql`${params.addiction} = ANY(f.addictions)`);
 
   const whereSql = where.length
     ? sql`WHERE ${sql.join(where, sql` AND `)}`
@@ -178,7 +210,7 @@ export function buildSearchSql(params: MeetingSearch): SQL {
       ? sql`ORDER BY m.geo <-> ${point}, m.weekday, m.start_time`
       : sql`ORDER BY m.weekday, m.start_time, m.name`;
 
-  return sql`SELECT ${SUMMARY_COLUMNS}${distance} FROM meetings m ${whereSql} ${order} LIMIT ${limit}`;
+  return sql`SELECT ${COLUMNS}${distance} FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit}`;
 }
 
 /** Finds meetings by place and filters. */
@@ -191,24 +223,13 @@ export async function searchMeetings(
 
 export async function getMeeting(id: number): Promise<MeetingDetail | null> {
   const result = await getDb().execute(
-    sql`SELECT ${SUMMARY_COLUMNS}, m.fellowship, f.name AS fellowship_name, m.postal_code, m.online_url,
-               m.online_phone, m.language, m.notes, m.source_url, m.last_seen_at
-        FROM meetings m JOIN fellowships f ON f.slug = m.fellowship
-        WHERE m.id = ${id}`,
+    sql`SELECT ${COLUMNS} FROM meetings m JOIN fellowships f ON f.slug = m.fellowship WHERE m.id = ${id}`,
   );
   const row = (result.rows as Row[])[0];
   if (!row) return null;
 
   return {
     ...toSummary(row),
-    fellowship: String(row.fellowship),
-    fellowshipName: String(row.fellowship_name),
-    postalCode: (row.postal_code as string | null) ?? null,
-    onlineUrl: (row.online_url as string | null) ?? null,
-    onlinePhone: (row.online_phone as string | null) ?? null,
-    language: (row.language as string | null) ?? null,
-    notes: (row.notes as string | null) ?? null,
-    sourceUrl: (row.source_url as string | null) ?? null,
     lastSeenAt: new Date(row.last_seen_at as string).toISOString(),
   };
 }

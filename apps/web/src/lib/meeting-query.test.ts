@@ -3,6 +3,8 @@ import {
   distanceUnit,
   formatDistance,
   formatTime,
+  languageName,
+  visitorLanguages,
   weekdayName,
 } from "./format.ts";
 import {
@@ -55,6 +57,22 @@ describe("parseFinderQuery", () => {
 
   it("removes repeated days", () => {
     expect(parse("day=2&day=2&day=0").days).toEqual([0, 2]);
+  });
+});
+
+describe("who the meetings are for", () => {
+  it("defaults to people in recovery and accepts friends and family", () => {
+    expect(parse("").audience).toBe("recovery");
+    expect(parse("for=family").audience).toBe("family");
+    expect(parse("for=anything").audience).toBe("recovery");
+  });
+
+  it("is passed to the search and kept in links", () => {
+    expect(toSearch(parse("lat=1&lng=2&for=family"), null).audience).toBe(
+      "family",
+    );
+    expect(finderParams({ audience: "family" }).toString()).toBe("for=family");
+    expect(finderParams({ audience: "recovery" }).toString()).toBe("");
   });
 });
 
@@ -128,6 +146,20 @@ describe("formatting", () => {
     expect(distanceUnit("en")).toBe("mi");
     expect(distanceUnit("es-MX")).toBe("km");
     expect(distanceUnit(null)).toBe("km");
+  });
+
+  it("names languages in the visitor's language", () => {
+    expect(languageName("en", "es")).toBe("Spanish");
+    expect(languageName("es", "de")).toBe("alemán");
+    expect(languageName("en", "zzz-not-a-language")).toBe("zzz-not-a-language");
+  });
+
+  it("finds the languages a visitor uses", () => {
+    expect(
+      [...visitorLanguages("es-MX,es;q=0.9,en;q=0.8", "es")].sort(),
+    ).toEqual(["en", "es"]);
+    expect([...visitorLanguages(null, "en")]).toEqual(["en"]);
+    expect([...visitorLanguages("*,;q=1", "en")]).toEqual(["en"]);
   });
 
   it("formats distances", () => {

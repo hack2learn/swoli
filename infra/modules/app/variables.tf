@@ -73,3 +73,10 @@ variable "map_api_key" {
   default     = null
   sensitive   = true
 }
+
+variable "reachout_api_key" {
+  description = "Optional free Reachout API key. Without one the importer is limited to 10 requests a minute."
+  type        = string
+  default     = null
+  sensitive   = true
+}

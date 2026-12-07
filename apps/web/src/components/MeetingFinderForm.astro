@@ -43,6 +43,28 @@ const hasFilters =
   action={localePath(locale, "/meetings")}
   data-finder
 >
+  <fieldset class="finder-for">
+    <legend>{f.forLabel}</legend>
+    <label class="check">
+      <input
+        type="radio"
+        name="for"
+        value="recovery"
+        checked={query.audience === "recovery"}
+      />
+      {f.forRecovery}
+    </label>
+    <label class="check">
+      <input
+        type="radio"
+        name="for"
+        value="family"
+        checked={query.audience === "family"}
+      />
+      {f.forFamily}
+    </label>
+  </fieldset>
+
   <div class="finder-search">
     <label class="finder-place">
       <span>{f.placeLabel}</span>

@@ -17,6 +17,15 @@ const { about } = getMessages(Astro.locals.locale);
       ))}
     </ul>
 
+    <h2>{about.sourcesHeading}</h2>
+    <p>{about.sourcesIntro}</p>
+    <ul>
+      {about.sources.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+    <p>{about.independence}</p>
+
     <p>{about.outro}</p>
   </div>
 </Base>

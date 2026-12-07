@@ -1,6 +1,8 @@
 ---
 import { getMessages, localePath, type Locale } from "../i18n/index.ts";
 import { formatDistance, formatTime, weekdayName } from "../lib/format.ts";
+import MeetingAccess from "./MeetingAccess.astro";
+import MeetingLabels from "./MeetingLabels.astro";
 import type { MeetingSummary } from "@swoli/db";
 
 interface Props {
@@ -23,7 +25,8 @@ const tags = meeting.formats
   .filter(Boolean);
 ---
 
-<li class="meeting-card">
+<li class="meeting-card" id={`m${meeting.id}`}>
+  <MeetingLabels meeting={meeting} />
   <h3>
     <a href={localePath(locale, `/meetings/${meeting.id}`)}>{meeting.name}</a>
   </h3>
@@ -54,4 +57,14 @@ const tags = meeting.formats
       ))}
     </p>
   )}
+
+  <details class="meeting-more">
+    <summary>{f.showDetails}</summary>
+    <MeetingAccess meeting={meeting} />
+    <p>
+      <a href={localePath(locale, `/meetings/${meeting.id}`)}>
+        {f.viewDetails} →
+      </a>
+    </p>
+  </details>
 </li>

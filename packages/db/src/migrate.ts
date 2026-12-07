@@ -92,10 +92,19 @@ export async function handler() {
     for (const f of FELLOWSHIPS) {
       await db
         .insert(fellowships)
-        .values({ slug: f.slug, name: f.name, addictions: [...f.addictions] })
+        .values({
+          slug: f.slug,
+          name: f.name,
+          addictions: [...f.addictions],
+          audience: f.audience,
+        })
         .onConflictDoUpdate({
           target: fellowships.slug,
-          set: { name: f.name, addictions: [...f.addictions] },
+          set: {
+            name: f.name,
+            addictions: [...f.addictions],
+            audience: f.audience,
+          },
         });
     }
 

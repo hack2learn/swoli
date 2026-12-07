@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigserial,
+  boolean,
   customType,
   doublePrecision,
   index,
@@ -29,6 +30,8 @@ export const fellowships = pgTable("fellowships", {
   slug: text("slug").primaryKey(),
   name: text("name").notNull(),
   addictions: text("addictions").array().notNull(),
+  /** recovery = for people in recovery; family = for their friends and family. */
+  audience: text("audience").notNull().default("recovery"),
 });
 
 export const meetings = pgTable(
@@ -72,9 +75,17 @@ export const meetings = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
-    language: text("language"),
+    /** Languages spoken at the meeting, as lower-case ISO 639 codes (for example "es"). */
+    languages: text("languages")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     notes: text("notes"),
     sourceUrl: text("source_url"),
+    /** The original list this meeting came from, for credit. */
+    sourceName: text("source_name"),
+    /** True when the point is only a town centre, so it must not be used for directions. */
+    approximate: boolean("approximate").notNull().default(false),
     firstSeenAt: timestamp("first_seen_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

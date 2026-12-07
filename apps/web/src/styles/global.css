@@ -711,3 +711,129 @@ button.secondary:hover {
 .notes {
   white-space: pre-line;
 }
+
+/* Labels, expandable details and how-to-join */
+.finder-for {
+  border: 0;
+  padding: 0;
+  margin: 0 0 0.9rem;
+}
+
+.finder .finder-for .check {
+  font-size: 1rem;
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.35rem;
+}
+
+.label {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.label-topic {
+  background: var(--navy);
+  color: #fff;
+}
+
+.label-fellowship {
+  background: #eaf3ff;
+  color: var(--navy);
+}
+
+.label-family {
+  background: #fff1d6;
+  color: #7a4b00;
+}
+
+.meeting-more {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+
+.meeting-more summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.access h4 {
+  margin: 0.8rem 0 0.2rem;
+  color: var(--navy);
+  font-family: var(--font-heading);
+}
+
+.access p {
+  margin: 0.25rem 0;
+}
+
+.directions a {
+  white-space: nowrap;
+}
+
+/* Languages and directions */
+.label-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.label-language.mine {
+  background: #e8f6e8;
+  border-color: #b8e0b8;
+  color: var(--green-dark);
+}
+
+.directions {
+  margin: 0.4rem 0 0.2rem;
+}
+
+.directions-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.directions-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.directions-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.85rem 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(13, 47, 107, 0.08);
+}
+
+.directions-links a:hover,
+.directions-links a:focus-visible {
+  border-color: var(--blue);
+  box-shadow: 0 3px 8px rgba(30, 120, 210, 0.25);
+}

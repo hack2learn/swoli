@@ -1,6 +1,7 @@
 import {
   MEETING_FORMATS,
   VENUES,
+  type MeetingAudience,
   type MeetingFormat,
   type MeetingSearch,
   type Venue,
@@ -68,6 +69,8 @@ export interface FinderQuery {
   when: TimeOfDay | null;
   venue: "any" | Venue;
   formats: MeetingFormat[];
+  /** Meetings for people in recovery (the default) or for their friends and family. */
+  audience: MeetingAudience;
 }
 
 /** About 1 km. Exact positions are never needed, kept or put in a URL. */
@@ -108,6 +111,7 @@ export function parseFinderQuery(params: URLSearchParams): FinderQuery {
     venue: (VENUES as readonly string[]).includes(venue ?? "")
       ? (venue as Venue)
       : "any",
+    audience: params.get("for") === "family" ? "family" : "recovery",
     formats: [...new Set(params.getAll("fmt"))].filter(
       (f): f is MeetingFormat =>
         (MEETING_FORMATS as readonly string[]).includes(f),
@@ -136,6 +140,7 @@ export function toSearch(
           ? ["in_person", "hybrid"]
           : [query.venue],
     formats: query.formats.length ? query.formats : undefined,
+    audience: query.audience,
     addiction,
     limit: MAX_RESULTS,
   };
@@ -155,5 +160,6 @@ export function finderParams(query: Partial<FinderQuery>): URLSearchParams {
   if (query.when) p.set("when", query.when);
   if (query.venue && query.venue !== "any") p.set("venue", query.venue);
   query.formats?.forEach((f) => p.append("fmt", f));
+  if (query.audience === "family") p.set("for", "family");
   return p;
 }

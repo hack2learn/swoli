@@ -1,12 +1,20 @@
 import tzlookup from "tz-lookup";
 import type { MEETING_FORMATS } from "@swoli/db";
 import {
+  emptyFormatIndex,
   isTemporarilyClosed,
+  languageTypesOf,
   tagsOf,
   worldIdsOf,
   type FormatIndex,
 } from "./formats.ts";
-import { scrubJoinInfo, scrubNotes } from "./scrub.ts";
+import { listingLanguage } from "./languages.ts";
+import {
+  stripControl,
+  cleanPhone,
+  scrubJoinInfo,
+  scrubNotes,
+} from "./scrub.ts";
 
 export interface BmltServer {
   id: string;
@@ -20,7 +28,7 @@ export type BmltMeeting = Record<string, string | undefined>;
 export interface NormalizedMeeting {
   source: string;
   sourceId: string;
-  fellowship: "na";
+  fellowship: string;
   name: string;
   weekday: number;
   startTime: string;
@@ -39,9 +47,14 @@ export interface NormalizedMeeting {
   onlinePhone: string | null;
   formats: (typeof MEETING_FORMATS)[number][];
   sourceFormats: string[];
-  language: string | null;
+  /** Languages spoken at the meeting (ISO codes); empty when unknown. */
+  languages: string[];
   notes: string | null;
   sourceUrl: string;
+  /** The original list, for credit. */
+  sourceName: string | null;
+  /** True when the point is only roughly right. */
+  approximate: boolean;
 }
 
 const COUNTRIES: Record<string, string> = {
@@ -52,7 +65,9 @@ const COUNTRIES: Record<string, string> = {
 };
 
 function text(value: string | undefined, max = 255): string | null {
-  const trimmed = value?.replace(/\s+/g, " ").trim();
+  const trimmed = value
+    ? stripControl(value).replace(/\s+/g, " ").trim()
+    : undefined;
   return trimmed ? trimmed.slice(0, max) : null;
 }
 
@@ -91,11 +106,19 @@ function minutes(duration: string | undefined): number | null {
   return total > 0 && total <= 24 * 60 ? total : null;
 }
 
+/** An explicit language type ("Español") wins; otherwise the language the listing is written in. */
+function languagesOf(raw: BmltMeeting, formatIndex: FormatIndex): string[] {
+  const typed = languageTypesOf(raw, formatIndex);
+  if (typed.length) return typed;
+  const listing = listingLanguage(raw.lang_enum);
+  return listing ? [listing] : [];
+}
+
 /** Cleans one BMLT listing. Returns null if it cannot be shown (no name, day or time). */
 export function normalizeBmltMeeting(
   raw: BmltMeeting,
   server: BmltServer,
-  formatIndex: FormatIndex = { byId: new Map(), byKey: new Map() },
+  formatIndex: FormatIndex = emptyFormatIndex(),
 ): NormalizedMeeting | null {
   const sourceId = raw.id_bigint?.trim();
   const name = text(raw.meeting_name);
@@ -126,7 +149,10 @@ export function normalizeBmltMeeting(
   }
 
   const onlineUrl = httpUrl(raw.virtual_meeting_link);
-  const onlinePhone = text(raw.phone_meeting_number, 60);
+  const phoneText = text(raw.phone_meeting_number, 120);
+  const onlinePhone = cleanPhone(phoneText);
+  // Instructions typed into the phone field are kept as notes instead.
+  const phoneNote = phoneText && !onlinePhone ? scrubJoinInfo(phoneText) : null;
   const street = text(raw.location_street);
   let venue: NormalizedMeeting["venue"];
   if (raw.venue_type === "2") venue = "online";
@@ -139,7 +165,8 @@ export function normalizeBmltMeeting(
   // An in-person meeting without a point cannot be found by place, so it is not useful here.
   if (venue === "in_person" && !hasPoint) return null;
   // Online meetings need a way to join.
-  if (venue === "online" && !onlineUrl && !onlinePhone) return null;
+  if (venue === "online" && !onlineUrl && !onlinePhone && !phoneNote)
+    return null;
 
   const sourceFormats = (raw.formats ?? "")
     .split(",")
@@ -155,7 +182,12 @@ export function normalizeBmltMeeting(
       ? null
       : scrubJoinInfo(raw.virtual_meeting_additional_info);
   const notes =
-    [scrubNotes(raw.location_info), scrubNotes(raw.comments), joinInfo]
+    [
+      scrubNotes(raw.location_info),
+      scrubNotes(raw.comments),
+      joinInfo,
+      venue === "in_person" ? null : phoneNote,
+    ]
       .filter(Boolean)
       .join("\n") || null;
 
@@ -181,8 +213,10 @@ export function normalizeBmltMeeting(
     onlinePhone,
     formats,
     sourceFormats: sourceFormats.slice(0, 20),
-    language: text(raw.lang_enum, 10),
+    languages: languagesOf(raw, formatIndex),
     notes: notes ? notes.slice(0, 900) : null,
     sourceUrl: server.url,
+    sourceName: server.name,
+    approximate: false,
   };
 }

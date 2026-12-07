@@ -88,6 +88,7 @@ module "app" {
   db_resource_id       = module.database.resource_id
   db_master_secret_arn = module.database.master_secret_arn
   map_api_key          = data.external.maps_key.result.key
+  reachout_api_key     = var.reachout_api_key
 }
 
 output "site_url" {

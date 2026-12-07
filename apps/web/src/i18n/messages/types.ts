@@ -72,6 +72,25 @@ export interface Messages {
     groupFormat: string;
     groupAccess: string;
     filters: string;
+    forLabel: string;
+    forRecovery: string;
+    forFamily: string;
+    audienceFamily: string;
+    allAddictions: string;
+    showDetails: string;
+    howToJoin: string;
+    howToJoinOnline: string;
+    howToJoinInPerson: string;
+    howToJoinFamily: string;
+    languageTitle: string;
+    yourLanguage: string;
+    directions: string;
+    directionsGoogle: string;
+    directionsApple: string;
+    directionsOsm: string;
+    approximateNote: string;
+    viaReachout: (source: string) => string;
+    noResultsFamily: string;
     resultsNear: (place: string) => string;
     resultsNearYou: string;
     resultsOnline: string;
@@ -117,6 +136,10 @@ export interface Messages {
     intro: string;
     privacyHeading: string;
     privacyItems: string[];
+    sourcesHeading: string;
+    sourcesIntro: string;
+    sources: string[];
+    independence: string;
     outro: string;
   };
   notFound: {

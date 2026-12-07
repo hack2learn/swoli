@@ -63,3 +63,27 @@ export function hostLabel(url: string | null): string | null {
     return null;
   }
 }
+
+/** "es" becomes "Spanish" or "español" depending on the visitor's language. Unknown codes are shown as they are. */
+export function languageName(locale: Locale, code: string): string {
+  try {
+    return (
+      new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? code
+    );
+  } catch {
+    return code;
+  }
+}
+
+/** The languages a visitor uses: the site's language plus those in their browser settings. */
+export function visitorLanguages(
+  acceptLanguage: string | null | undefined,
+  locale: Locale,
+): Set<string> {
+  const codes = new Set<string>([locale]);
+  for (const part of acceptLanguage?.split(",") ?? []) {
+    const primary = part.split(";")[0].trim().toLowerCase().split(/[-_]/)[0];
+    if (/^[a-z]{2,3}$/.test(primary)) codes.add(primary);
+  }
+  return codes;
+}

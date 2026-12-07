@@ -74,7 +74,7 @@ describe("normalizeBmltMeeting", () => {
       address: "Pauline-Staegemann-Str. 6",
       latitude: 52.5254899,
       longitude: 13.4218728,
-      language: "de",
+      languages: ["de"],
     });
     expect(m.formats.sort()).toEqual(["open", "wheelchair"]);
     expect(m.sourceFormats).toEqual(["O", "WC", "en"]);
@@ -176,6 +176,41 @@ describe("normalizeBmltMeeting", () => {
   });
 });
 
+describe("dial-in numbers", () => {
+  it("keeps real numbers and turns instructions in the phone field into notes", () => {
+    const base = {
+      ...zoomOnly,
+      venue_type: "2",
+      virtual_meeting_link: "https://zoom.us/j/1",
+    };
+    const real = normalizeBmltMeeting(
+      { ...base, phone_meeting_number: "+1 929 205 6099" },
+      server,
+    )!;
+    expect(real.onlinePhone).toBe("+1 929 205 6099");
+
+    const text = normalizeBmltMeeting(
+      { ...base, phone_meeting_number: "Zoom ID 919-108-6501 PW 091999" },
+      server,
+    )!;
+    expect(text.onlinePhone).toBeNull();
+    expect(text.notes).toContain("PW 091999");
+  });
+
+  it("keeps an online meeting whose only join information is such a note", () => {
+    const m = normalizeBmltMeeting(
+      {
+        ...zoomOnly,
+        venue_type: "2",
+        virtual_meeting_link: "",
+        phone_meeting_number: "Zoom ID 111 222 3333",
+      },
+      server,
+    );
+    expect(m?.notes).toContain("111 222 3333");
+  });
+});
+
 describe("scrub", () => {
   it("drops emails and phone numbers but keeps text", () => {
     expect(scrubNotes("Ring buzzer. Call +1 (415) 555-0100 or a@b.co")).toBe(
@@ -212,5 +247,20 @@ describe("importer safety", () => {
   it("removes duplicate listings", () => {
     const a = normalizeBmltMeeting(berlin, server)!;
     expect(dedupe([a, { ...a }, { ...a, sourceId: "2" }])).toHaveLength(2);
+  });
+});
+
+describe("control characters", () => {
+  it("removes characters Postgres cannot store", () => {
+    const m = normalizeBmltMeeting(
+      {
+        ...berlin,
+        meeting_name: "Night\u0000 Owls\u0007",
+        comments: "Back\u0000 door",
+      },
+      server,
+    )!;
+    expect(m.name).toBe("Night Owls");
+    expect(m.notes).toBe("Back door");
   });
 });

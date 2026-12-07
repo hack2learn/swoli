@@ -140,7 +140,13 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
 
           {results.length === 0 && (
             <div class="notice">
-              <p>{topicName ? f.noResultsTopic(topicName) : f.noResults}</p>
+              <p>
+                {topicName
+                  ? f.noResultsTopic(topicName)
+                  : query.audience === "family"
+                    ? f.noResultsFamily
+                    : f.noResults}
+              </p>
               {topicName && (
                 <form method="post" action="/preferences/addiction">
                   <input type="hidden" name="addiction" value="" />

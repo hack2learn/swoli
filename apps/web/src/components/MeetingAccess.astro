@@ -1,0 +1,94 @@
+---
+import { getMessages, type Locale } from "../i18n/index.ts";
+import { hostLabel } from "../lib/format.ts";
+import { directionsLinks, isWebUrl, telHref } from "../lib/links.ts";
+import DirectionsLinks from "./DirectionsLinks.astro";
+import type { MeetingSummary } from "@swoli/db";
+
+interface Props {
+  meeting: MeetingSummary;
+}
+
+const { meeting } = Astro.props;
+const locale = Astro.locals.locale as Locale;
+const f = getMessages(locale).finder;
+
+const canJoinOnline =
+  meeting.venue !== "in_person" &&
+  (isWebUrl(meeting.onlineUrl) || Boolean(meeting.onlinePhone));
+const hasPlace =
+  meeting.venue !== "online" &&
+  Boolean(meeting.locationName || meeting.address);
+const place = [
+  meeting.address,
+  [meeting.postalCode, meeting.city].filter(Boolean).join(" "),
+  meeting.region,
+  meeting.country,
+]
+  .filter(Boolean)
+  .join(", ");
+const directions =
+  hasPlace &&
+  !meeting.approximate &&
+  meeting.latitude != null &&
+  meeting.longitude != null
+    ? directionsLinks(meeting.latitude, meeting.longitude)
+    : null;
+const source =
+  meeting.sourceName ?? hostLabel(meeting.sourceUrl) ?? meeting.fellowshipName;
+---
+
+<div class="access">
+  <section>
+    <h4>{f.howToJoin}</h4>
+    <p>{canJoinOnline ? f.howToJoinOnline : f.howToJoinInPerson}</p>
+    {meeting.audience === "family" && <p>{f.howToJoinFamily}</p>}
+    {isWebUrl(meeting.onlineUrl) && meeting.venue !== "in_person" && (
+      <p>
+        <a
+          class="button"
+          href={meeting.onlineUrl}
+          rel="noopener noreferrer nofollow"
+          target="_blank"
+        >
+          {f.joinOnline}
+        </a>
+      </p>
+    )}
+    {meeting.onlinePhone && meeting.venue !== "in_person" && (
+      <p>
+        {f.dialIn}:{" "}
+        <a href={telHref(meeting.onlinePhone)}>{meeting.onlinePhone}</a>
+      </p>
+    )}
+  </section>
+
+  {hasPlace && (
+    <section>
+      <h4>{f.location}</h4>
+      <p>
+        {meeting.locationName && (
+          <>
+            <strong>{meeting.locationName}</strong>
+            <br />
+          </>
+        )}
+        {place}
+      </p>
+      {directions && <DirectionsLinks links={directions} />}
+      {meeting.approximate && <p class="muted small">{f.approximateNote}</p>}
+    </section>
+  )}
+
+  {meeting.notes && (
+    <section>
+      <h4>{f.notes}</h4>
+      <p class="notes">{meeting.notes}</p>
+    </section>
+  )}
+
+  <p class="muted small">{f.confirmNote}</p>
+  <p class="muted small">
+    {meeting.via === "reachout" ? f.viaReachout(source) : f.listedFrom(source)}
+  </p>
+</div>
