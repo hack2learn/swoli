@@ -1,7 +1,8 @@
 data "aws_caller_identity" "current" {}
 
 locals {
-  hosts = concat([var.domain_name], var.alternate_names)
+  hosts      = concat([var.domain_name], var.alternate_names)
+  has_lambda = var.lambda_function_url != null
 
   record_sets = {
     for p in setproduct(local.hosts, ["A", "AAAA"]) :
@@ -123,6 +124,18 @@ data "aws_cloudfront_cache_policy" "this" {
   name = var.cache_policy_name
 }
 
+data "aws_cloudfront_cache_policy" "disabled" {
+  count = local.has_lambda ? 1 : 0
+
+  name = "Managed-CachingDisabled"
+}
+
+data "aws_cloudfront_origin_request_policy" "all_viewer" {
+  count = local.has_lambda ? 1 : 0
+
+  name = "Managed-AllViewerExceptHostHeader"
+}
+
 resource "aws_cloudfront_key_value_store" "auth" {
   count = var.basic_auth ? 1 : 0
 
@@ -141,6 +154,7 @@ resource "aws_cloudfront_function" "edge" {
     basic_auth   = var.basic_auth
     noindex      = var.noindex
     clean_urls   = var.clean_urls
+    forward_host = local.has_lambda
   })
 
   key_value_store_associations = var.basic_auth ? [aws_cloudfront_key_value_store.auth[0].arn] : []
@@ -163,7 +177,7 @@ resource "aws_cloudfront_response_headers_policy" "noindex" {
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   is_ipv6_enabled     = true
-  default_root_object = "index.html"
+  default_root_object = local.has_lambda ? null : "index.html"
   price_class         = "PriceClass_100"
   aliases             = local.hosts
 
@@ -173,18 +187,66 @@ resource "aws_cloudfront_distribution" "site" {
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
+  dynamic "origin" {
+    for_each = local.has_lambda ? [1] : []
+
+    content {
+      domain_name = regex("^https://([^/]+)", var.lambda_function_url)[0]
+      origin_id   = "app-lambda"
+
+      custom_origin_config {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = "https-only"
+        origin_ssl_protocols   = ["TLSv1.2"]
+      }
+
+      custom_header {
+        name  = "x-origin-verify"
+        value = var.origin_secret
+      }
+
+      # Viewers are always redirected to HTTPS, so the app can treat every request as HTTPS.
+      custom_header {
+        name  = "x-forwarded-proto"
+        value = "https"
+      }
+    }
+  }
+
   default_cache_behavior {
-    target_origin_id           = "site-s3"
+    target_origin_id           = local.has_lambda ? "app-lambda" : "site-s3"
     viewer_protocol_policy     = "redirect-to-https"
-    allowed_methods            = ["GET", "HEAD"]
+    allowed_methods            = local.has_lambda ? ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"] : ["GET", "HEAD"]
     cached_methods             = ["GET", "HEAD"]
     compress                   = true
-    cache_policy_id            = data.aws_cloudfront_cache_policy.this.id
+    cache_policy_id            = local.has_lambda ? data.aws_cloudfront_cache_policy.disabled[0].id : data.aws_cloudfront_cache_policy.this.id
+    origin_request_policy_id   = local.has_lambda ? data.aws_cloudfront_origin_request_policy.all_viewer[0].id : null
     response_headers_policy_id = var.noindex ? aws_cloudfront_response_headers_policy.noindex[0].id : null
 
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.edge.arn
+    }
+  }
+
+  dynamic "ordered_cache_behavior" {
+    for_each = local.has_lambda ? var.static_path_patterns : []
+
+    content {
+      path_pattern               = ordered_cache_behavior.value
+      target_origin_id           = "site-s3"
+      viewer_protocol_policy     = "redirect-to-https"
+      allowed_methods            = ["GET", "HEAD"]
+      cached_methods             = ["GET", "HEAD"]
+      compress                   = true
+      cache_policy_id            = data.aws_cloudfront_cache_policy.this.id
+      response_headers_policy_id = var.noindex ? aws_cloudfront_response_headers_policy.noindex[0].id : null
+
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.edge.arn
+      }
     }
   }
 

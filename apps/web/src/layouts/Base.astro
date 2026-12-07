@@ -1,18 +1,98 @@
 ---
+import "@fontsource/merriweather/latin-700.css";
+import "@fontsource/merriweather/latin-700-italic.css";
+import "@fontsource-variable/nunito-sans/wght.css";
+import headingFont from "@fontsource/merriweather/files/merriweather-latin-700-normal.woff2?url";
+import bodyFont from "@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2?url";
+import "../styles/global.css";
+import AddictionSelect from "../components/AddictionSelect.astro";
+
 interface Props {
   title: string;
+  description?: string;
 }
-const { title } = Astro.props;
+
+const {
+  title,
+  description = "Meetings, resources and community for a sober way of life, anywhere in the world.",
+} = Astro.props;
+const fullTitle =
+  title === "Sober Way of Life" ? title : `${title} · Sober Way of Life`;
+const path = Astro.url.pathname;
+
+const nav = [
+  { href: "/meetings", label: "Meetings" },
+  { href: "/resources", label: "Resources" },
+  { href: "/activities", label: "Activities" },
+  { href: "/events", label: "Events" },
+  { href: "/stories", label: "Stories" },
+  { href: "/about", label: "About" },
+];
 ---
 
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1e78d2" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>{title}</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link
+      rel="preload"
+      href={headingFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={bodyFont}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>{fullTitle}</title>
   </head>
   <body>
-    <slot />
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <img src="/images/logo-320.webp" alt="" width="64" height="64" />
+          <span>
+            Sober Way <em>of</em> Life
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          {nav.map((item) => (
+            <a
+              href={item.href}
+              aria-current={path.startsWith(item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <AddictionSelect />
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          No trackers, no ads. Your topic choice is stored only in a cookie in
+          your browser.
+          <a href="/about">About &amp; privacy</a>
+        </p>
+      </div>
+    </footer>
   </body>
 </html>

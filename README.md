@@ -36,8 +36,9 @@ Requires Node 22 and pnpm (`brew install node@22 && corepack enable`).
 
 ```sh
 pnpm install
-pnpm dev        # local dev server
+pnpm dev        # local dev server (no database needed; uses the built-in addiction list)
 pnpm check      # type check
+pnpm test
 pnpm lint
 pnpm build
 ```
@@ -47,3 +48,16 @@ pnpm build
 `https://staging.soberwayoflife.org` is password protected and not indexed by search engines. Merging to `main` deploys it automatically (`.github/workflows/deploy-staging.yml`).
 
 To set or rotate the password: `scripts/set-staging-password.sh swoli --generate`. The password lives only in a CloudFront KeyValueStore, never in git or OpenTofu state.
+
+Merging to `main` runs the whole deploy: database migrations (a Lambda inside the VPC), the web Lambda, static files to S3, and a CDN cache clear.
+
+## Database
+
+PostgreSQL 17 + PostGIS on RDS, reachable only from inside the VPC. The website connects as the limited `app` role with short-lived IAM tokens, so there is no database password in the web function. Schema changes:
+
+```sh
+# edit packages/db/src/schema.ts, then
+pnpm --filter @swoli/db generate   # creates a SQL migration in packages/db/drizzle
+```
+
+The migration runs automatically on deploy. New tables are read-only for the `app` role by default; a migration must grant write access explicitly.
