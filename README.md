@@ -72,3 +72,13 @@ To add a language:
 2. Register it in `apps/web/src/i18n/locales.ts` (and in `apps/web/src/i18n/index.ts`). Set `dir: "rtl"` for right-to-left languages; the layout uses logical CSS properties so it flips correctly.
 
 The Spanish translation is a draft and should be reviewed by a native speaker. Only the interface is translated; content that people write (stories, events) stays in the language it was written in.
+
+## Meeting finder
+
+- **Data:** the importer (`packages/scrapers`) reads every regional Narcotics Anonymous server listed by the BMLT project, directly from each server, every 12 hours. Listings are cleaned (emails and phone numbers are removed from notes), types are normalised using each source's standard type codes, and meetings marked "temporarily closed" are skipped. A server that fails, or suddenly returns far fewer meetings, keeps its old listings.
+- **Run it by hand:** `aws lambda invoke --function-name swoli-staging-importer --cli-read-timeout 900 --payload '{}' out.json`
+- **Search:** PostGIS finds meetings near a point. A typed place becomes a point on the server with Amazon Location, so searches never go to a third party. Locations are rounded to about 1 km and are not stored or logged.
+- **Map:** MapLibre draws Amazon Location map tiles. The browser uses an API key that can only load map tiles and only from our own domain, which is why the `Referrer-Policy` is `strict-origin` (it sends the site address, never the page path).
+- **Adding a source or fellowship:** add the fellowship to `packages/db/src/fellowships.ts` (with the addiction topics it covers) and write an importer next to `packages/scrapers/src/run.ts`.
+- **Coverage depends on the sources.** For example there is currently no Mexican region in the NA data.
+- The AWS account allows only 10 concurrent Lambda executions. Ask AWS to raise this before launch.

@@ -4,13 +4,29 @@ import { getDb } from "./client.ts";
 export const VENUES = ["in_person", "online", "hybrid"] as const;
 export type Venue = (typeof VENUES)[number];
 
-/** Normalised meeting tags the interface can filter on. */
+/**
+ * Normalised meeting types the interface can filter on. Each source uses its own local letters, so the
+ * importer maps the sources' standard type codes onto this list.
+ */
 export const MEETING_FORMATS = [
   "open",
   "closed",
   "women",
   "men",
+  "lgbtq",
+  "young_people",
+  "beginners",
+  "children_welcome",
+  "speaker",
+  "discussion",
+  "step_study",
+  "topic",
+  "literature",
+  "traditions",
+  "meditation",
+  "candlelight",
   "wheelchair",
+  "non_smoking",
 ] as const;
 export type MeetingFormat = (typeof MEETING_FORMATS)[number];
 

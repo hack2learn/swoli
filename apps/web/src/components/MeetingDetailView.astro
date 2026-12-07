@@ -23,13 +23,9 @@ const venueLabel = {
   online: f.online,
   hybrid: f.hybrid,
 }[meeting.venue];
-const tags = [
-  meeting.formats.includes("open") && f.formatOpen,
-  meeting.formats.includes("closed") && f.formatClosed,
-  meeting.formats.includes("women") && f.formatWomen,
-  meeting.formats.includes("men") && f.formatMen,
-  meeting.formats.includes("wheelchair") && f.formatWheelchair,
-].filter(Boolean) as string[];
+const tags = meeting.formats
+  .map((fmt) => f.formats[fmt as keyof typeof f.formats])
+  .filter(Boolean);
 
 const address = [
   meeting.address,

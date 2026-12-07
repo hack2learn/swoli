@@ -1,5 +1,11 @@
 import tzlookup from "tz-lookup";
 import type { MEETING_FORMATS } from "@swoli/db";
+import {
+  isTemporarilyClosed,
+  tagsOf,
+  worldIdsOf,
+  type FormatIndex,
+} from "./formats.ts";
 import { scrubJoinInfo, scrubNotes } from "./scrub.ts";
 
 export interface BmltServer {
@@ -37,15 +43,6 @@ export interface NormalizedMeeting {
   notes: string | null;
   sourceUrl: string;
 }
-
-// Only codes whose meaning is the same everywhere are mapped. Everything else stays in sourceFormats.
-const FORMAT_TAGS: Record<string, (typeof MEETING_FORMATS)[number]> = {
-  o: "open",
-  c: "closed",
-  w: "women",
-  m: "men",
-  wc: "wheelchair",
-};
 
 const COUNTRIES: Record<string, string> = {
   us: "United States",
@@ -98,6 +95,7 @@ function minutes(duration: string | undefined): number | null {
 export function normalizeBmltMeeting(
   raw: BmltMeeting,
   server: BmltServer,
+  formatIndex: FormatIndex = { byId: new Map(), byKey: new Map() },
 ): NormalizedMeeting | null {
   const sourceId = raw.id_bigint?.trim();
   const name = text(raw.meeting_name);
@@ -147,11 +145,9 @@ export function normalizeBmltMeeting(
     .split(",")
     .map((f) => f.replace("♿", "").trim())
     .filter(Boolean);
-  const formats = [
-    ...new Set(
-      sourceFormats.map((f) => FORMAT_TAGS[f.toLowerCase()]).filter(Boolean),
-    ),
-  ];
+  const worldIds = worldIdsOf(raw, formatIndex);
+  if (isTemporarilyClosed(worldIds)) return null;
+  const formats = tagsOf(worldIds);
 
   const country = text(raw.location_nation, 80);
   const joinInfo =

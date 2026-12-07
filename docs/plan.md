@@ -1,6 +1,6 @@
 # Sober Way of Life: platform plan
 
-Status: agreed. Phase 0 done, Phase 1 in progress. Last updated 2026-12-07.
+Status: agreed. Phases 0 and 1 done, Phase 2 in progress (NA meetings, search and map done; AA and other fellowships next). Last updated 2026-12-07.
 
 ## Goals
 
@@ -125,9 +125,9 @@ GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The rep
 4. GitHub OIDC roles and workflows.
 5. pnpm workspace and an Astro skeleton, deployed to staging by CI.
 
-**Phase 1: App skeleton** (in progress): layout and brand design (colors from the banner), header with addiction selector, Home/About/404, VPC and RDS, migrations, addiction list, SSR Lambda.
+**Phase 1: App skeleton** (done): layout and brand design (colors from the banner), header with addiction selector, Home/About/404, VPC and RDS, migrations, addiction list, SSR Lambda.
 
-**Phase 2: Meeting Finder and Resources**: first scrapers, PostGIS "near me" and place search, map plus list, filters (day, time, online/in-person, fellowship, addiction), resources list.
+**Phase 2: Meeting Finder and Resources** (meeting finder for NA is built; more fellowships and Resources next): first scrapers, PostGIS "near me" and place search, map plus list, filters (day, time, online/in-person, fellowship, addiction), resources list.
 
 **Phase 3: Accounts and user content**: Cognito anonymous sign-up, recovery codes and optional email, profile and addiction preference, create/edit/delete for Activities, Events and Stories, image uploads, reporting and moderation tools, WAF on prod.
 

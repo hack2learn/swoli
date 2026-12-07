@@ -1,4 +1,9 @@
-import { fetchServerList, fetchServerMeetings } from "./client.ts";
+import {
+  fetchServerFormats,
+  fetchServerList,
+  fetchServerMeetings,
+} from "./client.ts";
+import { buildFormatIndex } from "./formats.ts";
 import {
   normalizeBmltMeeting,
   type BmltServer,
@@ -30,10 +35,13 @@ async function importServer(
   server: BmltServer,
   runStart: Date,
 ): Promise<ServerResult> {
+  // Without the server's type list the types would be wrong, so a server whose list cannot be read is
+  // skipped this time and its existing listings are kept.
+  const formatIndex = buildFormatIndex(await fetchServerFormats(server));
   const raw = await fetchServerMeetings(server);
   const rows = dedupe(
     raw
-      .map((r) => normalizeBmltMeeting(r, server))
+      .map((r) => normalizeBmltMeeting(r, server, formatIndex))
       .filter((r): r is NormalizedMeeting => r !== null),
   );
   const result: ServerResult = {

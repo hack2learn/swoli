@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildFormatIndex } from "./formats.ts";
 import { normalizeBmltMeeting, type BmltServer } from "./normalize.ts";
 import { dedupe, shouldRemoveStale } from "./run.ts";
 import { isSafeServerUrl } from "./client.ts";
@@ -10,6 +11,13 @@ const server: BmltServer = {
   url: "https://www.narcotics-anonymous.de/bmlt/",
 };
 
+// A type list in the shape of a real GetFormats response.
+const formatIndex = buildFormatIndex([
+  { id: "10", key_string: "O", world_id: "OPEN", lang: "de" },
+  { id: "20", key_string: "WC", world_id: "WCHR", lang: "de" },
+  { id: "30", key_string: "en", world_id: "LANG", lang: "de" },
+]);
+
 // Shapes taken from real BMLT responses.
 const berlin = {
   id_bigint: "164605",
@@ -20,6 +28,7 @@ const berlin = {
   duration_time: "01:00:00",
   time_zone: "Europe/Berlin",
   formats: "O,WC ♿,en",
+  format_shared_id_list: "10,20,30",
   lang_enum: "de",
   latitude: "52.5254899",
   longitude: "13.4218728",
@@ -50,7 +59,7 @@ const zoomOnly = {
 
 describe("normalizeBmltMeeting", () => {
   it("normalises an in-person meeting", () => {
-    const m = normalizeBmltMeeting(berlin, server)!;
+    const m = normalizeBmltMeeting(berlin, server, formatIndex)!;
     expect(m).toMatchObject({
       source: "bmlt:112",
       sourceId: "164605",

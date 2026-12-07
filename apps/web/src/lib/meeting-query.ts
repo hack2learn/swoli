@@ -17,6 +17,40 @@ export const TIMES_OF_DAY = [
 export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
 export const MAX_RESULTS = 120;
 
+/** How the meeting types are grouped in the filter. */
+export const FORMAT_GROUPS = [
+  {
+    key: "groupWho",
+    formats: [
+      "open",
+      "closed",
+      "women",
+      "men",
+      "lgbtq",
+      "young_people",
+      "beginners",
+      "children_welcome",
+    ],
+  },
+  {
+    key: "groupFormat",
+    formats: [
+      "speaker",
+      "discussion",
+      "step_study",
+      "topic",
+      "literature",
+      "traditions",
+      "meditation",
+      "candlelight",
+    ],
+  },
+  { key: "groupAccess", formats: ["wheelchair", "non_smoking"] },
+] as const satisfies readonly {
+  key: string;
+  formats: readonly MeetingFormat[];
+}[];
+
 const TIME_RANGES: Record<TimeOfDay, [string, string]> = {
   morning: ["05:00", "11:59"],
   afternoon: ["12:00", "16:59"],

@@ -2,11 +2,11 @@
 import { getMessages, localePath, type Locale } from "../i18n/index.ts";
 import { formatDistance, weekdayName } from "../lib/format.ts";
 import {
+  FORMAT_GROUPS,
   RADII_KM,
   TIMES_OF_DAY,
   type FinderQuery,
 } from "../lib/meeting-query.ts";
-import { MEETING_FORMATS } from "@swoli/db";
 
 interface Props {
   query: FinderQuery;
@@ -23,13 +23,9 @@ const timeLabels = {
   evening: f.evening,
   overnight: f.overnight,
 };
-const formatLabels = {
-  open: f.formatOpen,
-  closed: f.formatClosed,
-  women: f.formatWomen,
-  men: f.formatMen,
-  wheelchair: f.formatWheelchair,
-};
+// Open and closed say who can come, so the filter spells it out.
+const formatLabel = (fmt: keyof typeof f.formats) =>
+  fmt === "open" || fmt === "closed" ? f.formatHints[fmt] : f.formats[fmt];
 // When a place was typed, it is looked up again on submit. When the position came from the device,
 // it is carried along so changing a filter does not lose it.
 const keepPoint = !query.place && query.lat != null && query.lng != null;
@@ -123,20 +119,22 @@ const hasFilters =
         </label>
       ))}
     </fieldset>
-    <fieldset>
-      <legend>{f.formatsLabel}</legend>
-      {MEETING_FORMATS.map((fmt) => (
-        <label class="check">
-          <input
-            type="checkbox"
-            name="fmt"
-            value={fmt}
-            checked={query.formats.includes(fmt)}
-          />
-          {formatLabels[fmt]}
-        </label>
-      ))}
-    </fieldset>
+    {FORMAT_GROUPS.map((group) => (
+      <fieldset>
+        <legend>{f[group.key]}</legend>
+        {group.formats.map((fmt) => (
+          <label class="check">
+            <input
+              type="checkbox"
+              name="fmt"
+              value={fmt}
+              checked={query.formats.includes(fmt)}
+            />
+            {formatLabel(fmt)}
+          </label>
+        ))}
+      </fieldset>
+    ))}
   </details>
 </form>
 

@@ -1,4 +1,4 @@
-import type { AddictionSlug } from "@swoli/db";
+import type { AddictionSlug, MeetingFormat } from "@swoli/db";
 
 export interface SectionText {
   /** Card title on the home page. */
@@ -64,11 +64,13 @@ export interface Messages {
     venueOnline: string;
     venueHybrid: string;
     formatsLabel: string;
-    formatOpen: string;
-    formatClosed: string;
-    formatWomen: string;
-    formatMen: string;
-    formatWheelchair: string;
+    /** Short names, used on cards and detail pages. */
+    formats: Record<MeetingFormat, string>;
+    /** Longer names for "open" and "closed", used in the filter so people know who can come. */
+    formatHints: { open: string; closed: string };
+    groupWho: string;
+    groupFormat: string;
+    groupAccess: string;
     filters: string;
     resultsNear: (place: string) => string;
     resultsNearYou: string;

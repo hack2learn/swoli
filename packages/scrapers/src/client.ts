@@ -1,3 +1,4 @@
+import type { BmltFormat } from "./formats.ts";
 import type { BmltMeeting, BmltServer } from "./normalize.ts";
 
 export const SERVER_LIST_URL =
@@ -63,4 +64,16 @@ export async function fetchServerMeetings(
   );
   if (!Array.isArray(data)) throw new Error("Unexpected response");
   return data as BmltMeeting[];
+}
+
+/** The server's list of meeting types, used to turn its local letters into standard codes. */
+export async function fetchServerFormats(
+  server: BmltServer,
+): Promise<BmltFormat[]> {
+  const data = await getJson(
+    `${server.url}client_interface/json/?switcher=GetFormats`,
+    30_000,
+  );
+  if (!Array.isArray(data)) throw new Error("Unexpected formats response");
+  return data as BmltFormat[];
 }
