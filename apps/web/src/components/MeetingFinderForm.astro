@@ -1,0 +1,180 @@
+---
+import { getMessages, localePath, type Locale } from "../i18n/index.ts";
+import { formatDistance, weekdayName } from "../lib/format.ts";
+import {
+  RADII_KM,
+  TIMES_OF_DAY,
+  type FinderQuery,
+} from "../lib/meeting-query.ts";
+import { MEETING_FORMATS } from "@swoli/db";
+
+interface Props {
+  query: FinderQuery;
+  unit: "mi" | "km";
+}
+
+const { query, unit } = Astro.props;
+const locale = Astro.locals.locale as Locale;
+const f = getMessages(locale).finder;
+
+const timeLabels = {
+  morning: f.morning,
+  afternoon: f.afternoon,
+  evening: f.evening,
+  overnight: f.overnight,
+};
+const formatLabels = {
+  open: f.formatOpen,
+  closed: f.formatClosed,
+  women: f.formatWomen,
+  men: f.formatMen,
+  wheelchair: f.formatWheelchair,
+};
+// When a place was typed, it is looked up again on submit. When the position came from the device,
+// it is carried along so changing a filter does not lose it.
+const keepPoint = !query.place && query.lat != null && query.lng != null;
+const hasFilters =
+  query.days.length > 0 ||
+  query.when ||
+  query.venue !== "any" ||
+  query.formats.length > 0 ||
+  query.radiusKm !== 25;
+---
+
+<form
+  class="finder"
+  method="get"
+  action={localePath(locale, "/meetings")}
+  data-finder
+>
+  <div class="finder-search">
+    <label class="finder-place">
+      <span>{f.placeLabel}</span>
+      <input
+        type="search"
+        name="q"
+        value={query.place}
+        placeholder={f.placePlaceholder}
+        maxlength="100"
+        autocomplete="off"
+      />
+    </label>
+    {keepPoint && <input type="hidden" name="lat" value={query.lat} />}
+    {keepPoint && <input type="hidden" name="lng" value={query.lng} />}
+    <button type="submit">{f.search}</button>
+    <button type="button" class="secondary" data-locate hidden>
+      {f.useLocation}
+    </button>
+  </div>
+  <p class="finder-status" data-status role="status" hidden></p>
+
+  <details class="finder-filters" open={hasFilters}>
+    <summary>{f.filters}</summary>
+    <div class="filter-grid">
+      <label>
+        <span>{f.distanceLabel}</span>
+        <select name="r">
+          {RADII_KM.map((r) => (
+            <option value={r} selected={r === query.radiusKm}>
+              {formatDistance(locale, r, unit)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>{f.venueLabel}</span>
+        <select name="venue">
+          <option value="any" selected={query.venue === "any"}>
+            {f.venueAny}
+          </option>
+          <option value="in_person" selected={query.venue === "in_person"}>
+            {f.venueInPerson}
+          </option>
+          <option value="online" selected={query.venue === "online"}>
+            {f.venueOnline}
+          </option>
+        </select>
+      </label>
+      <label>
+        <span>{f.timeLabel}</span>
+        <select name="when">
+          <option value="" selected={!query.when}>
+            {f.anyTime}
+          </option>
+          {TIMES_OF_DAY.map((t) => (
+            <option value={t} selected={t === query.when}>
+              {timeLabels[t]}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+    <fieldset>
+      <legend>{f.daysLabel}</legend>
+      {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+        <label class="check">
+          <input
+            type="checkbox"
+            name="day"
+            value={d}
+            checked={query.days.includes(d)}
+          />
+          {weekdayName(locale, d, "short")}
+        </label>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>{f.formatsLabel}</legend>
+      {MEETING_FORMATS.map((fmt) => (
+        <label class="check">
+          <input
+            type="checkbox"
+            name="fmt"
+            value={fmt}
+            checked={query.formats.includes(fmt)}
+          />
+          {formatLabels[fmt]}
+        </label>
+      ))}
+    </fieldset>
+  </details>
+</form>
+
+<script define:vars={{ failed: f.locationFailed, locating: f.locating }}>
+  const form = document.querySelector("[data-finder]");
+  const button = form?.querySelector("[data-locate]");
+  const status = form?.querySelector("[data-status]");
+
+  if (form && button && "geolocation" in navigator) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      status.hidden = false;
+      status.textContent = locating;
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          // Rounded to about 1 km before it leaves the browser.
+          const round = (n) => (Math.round(n * 100) / 100).toString();
+          form.querySelector('input[name="q"]').value = "";
+          for (const [name, value] of [
+            ["lat", position.coords.latitude],
+            ["lng", position.coords.longitude],
+          ]) {
+            let input = form.querySelector(`input[name="${name}"]`);
+            if (!input) {
+              input = document.createElement("input");
+              input.type = "hidden";
+              input.name = name;
+              form.append(input);
+            }
+            input.value = round(value);
+          }
+          form.requestSubmit();
+        },
+        () => {
+          status.textContent = failed;
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+      );
+    });
+  }
+</script>

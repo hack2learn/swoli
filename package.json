@@ -13,7 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r --if-present test",
-    "bundle": "pnpm --filter web bundle && pnpm --filter @swoli/db bundle"
+    "bundle": "pnpm --filter web bundle && pnpm --filter @swoli/db bundle && pnpm --filter @swoli/scrapers bundle"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

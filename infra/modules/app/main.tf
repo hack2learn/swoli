@@ -46,6 +46,16 @@ data "archive_file" "migrate_placeholder" {
   }
 }
 
+data "archive_file" "importer_placeholder" {
+  type        = "zip"
+  output_path = "${path.module}/.importer-placeholder.zip"
+
+  source {
+    filename = "handler.mjs"
+    content  = "export const handler = async () => ({ ok: false, reason: 'placeholder' });\n"
+  }
+}
+
 # Web function
 
 data "aws_iam_policy_document" "lambda_trust" {
@@ -74,6 +84,21 @@ data "aws_iam_policy_document" "web" {
     actions   = ["rds-db:connect"]
     resources = ["arn:aws:rds-db:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:dbuser:${var.db_resource_id}/${var.app_db_user}"]
   }
+}
+
+# Place search ("Berlin", "10001") goes through Amazon Location from the server, so visitors' searches
+# are not sent to a third party and the permission never reaches the browser.
+data "aws_iam_policy_document" "web_places" {
+  statement {
+    actions   = ["geo-places:Geocode"]
+    resources = ["arn:aws:geo-places:${data.aws_region.current.region}::provider/default"]
+  }
+}
+
+resource "aws_iam_role_policy" "web_places" {
+  name   = "place-search"
+  role   = aws_iam_role.web.id
+  policy = data.aws_iam_policy_document.web_places.json
 }
 
 resource "aws_iam_role_policy" "web" {
@@ -119,6 +144,8 @@ resource "aws_lambda_function" "web" {
       DB_USER                      = var.app_db_user
       ORIGIN_SECRET                = random_password.origin_secret.result
       NODE_EXTRA_CA_CERTS          = "/var/task/rds-global-bundle.pem"
+      MAP_REGION                   = data.aws_region.current.region
+      MAP_API_KEY                  = var.map_api_key == null ? "" : var.map_api_key
     }
   }
 
@@ -188,6 +215,7 @@ resource "aws_lambda_function" "migrate" {
       DB_NAME             = var.db_name
       MASTER_SECRET_ARN   = var.db_master_secret_arn
       APP_DB_USER         = var.app_db_user
+      IMPORTER_DB_USER    = var.importer_db_user
       NODE_EXTRA_CA_CERTS = "/var/task/rds-global-bundle.pem"
     }
   }
@@ -196,5 +224,117 @@ resource "aws_lambda_function" "migrate" {
 
   lifecycle {
     ignore_changes = [filename, source_code_hash]
+  }
+}
+
+# Meeting importer (refreshes meetings from their sources on a schedule)
+
+resource "aws_iam_role" "importer" {
+  name               = "${var.name}-importer"
+  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
+}
+
+resource "aws_iam_role_policy_attachment" "importer_vpc" {
+  role       = aws_iam_role.importer.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+}
+
+data "aws_iam_policy_document" "importer" {
+  statement {
+    actions   = ["rds-db:connect"]
+    resources = ["arn:aws:rds-db:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:dbuser:${var.db_resource_id}/${var.importer_db_user}"]
+  }
+}
+
+resource "aws_iam_role_policy" "importer" {
+  name   = "database-access"
+  role   = aws_iam_role.importer.id
+  policy = data.aws_iam_policy_document.importer.json
+}
+
+resource "aws_cloudwatch_log_group" "importer" {
+  name              = "/aws/lambda/${var.name}-importer"
+  retention_in_days = var.log_retention_days
+}
+
+resource "aws_lambda_function" "importer" {
+  function_name = "${var.name}-importer"
+  role          = aws_iam_role.importer.arn
+  runtime       = "nodejs22.x"
+  architectures = ["arm64"]
+  handler       = "handler.handler"
+  memory_size   = 1024
+  timeout       = 900
+
+  filename         = data.archive_file.importer_placeholder.output_path
+  source_code_hash = data.archive_file.importer_placeholder.output_base64sha256
+
+  vpc_config {
+    subnet_ids         = var.subnet_ids
+    security_group_ids = [aws_security_group.app.id]
+  }
+
+  environment {
+    variables = {
+      DB_HOST             = var.db_address
+      DB_PORT             = tostring(var.db_port)
+      DB_NAME             = var.db_name
+      DB_USER             = var.importer_db_user
+      NODE_EXTRA_CA_CERTS = "/var/task/rds-global-bundle.pem"
+    }
+  }
+
+  depends_on = [aws_cloudwatch_log_group.importer, aws_iam_role_policy_attachment.importer_vpc]
+
+  lifecycle {
+    ignore_changes = [filename, source_code_hash]
+  }
+}
+
+data "aws_iam_policy_document" "scheduler_trust" {
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["scheduler.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "scheduler" {
+  name               = "${var.name}-import-scheduler"
+  assume_role_policy = data.aws_iam_policy_document.scheduler_trust.json
+}
+
+data "aws_iam_policy_document" "scheduler" {
+  statement {
+    actions   = ["lambda:InvokeFunction"]
+    resources = [aws_lambda_function.importer.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "scheduler" {
+  name   = "invoke-importer"
+  role   = aws_iam_role.scheduler.id
+  policy = data.aws_iam_policy_document.scheduler.json
+}
+
+resource "aws_scheduler_schedule" "importer" {
+  name                = "${var.name}-import-meetings"
+  schedule_expression = var.import_schedule
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_lambda_function.importer.arn
+    role_arn = aws_iam_role.scheduler.arn
+    input    = "{}"
+
+    retry_policy {
+      maximum_retry_attempts = 0
+    }
   }
 }

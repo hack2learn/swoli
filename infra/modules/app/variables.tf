@@ -54,3 +54,22 @@ variable "lwa_layer_arn" {
   type    = string
   default = "arn:aws:lambda:us-east-1:753240598075:layer:LambdaAdapterLayerArm64:30"
 }
+
+variable "importer_db_user" {
+  description = "Database role the meeting importer connects as, using IAM authentication."
+  type        = string
+  default     = "importer"
+}
+
+variable "import_schedule" {
+  description = "How often meetings are refreshed from their sources."
+  type        = string
+  default     = "rate(12 hours)"
+}
+
+variable "map_api_key" {
+  description = "Amazon Location API key used by the browser to load map tiles (restricted to map actions and our domains)."
+  type        = string
+  default     = null
+  sensitive   = true
+}

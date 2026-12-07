@@ -1,0 +1,125 @@
+import {
+  MEETING_FORMATS,
+  VENUES,
+  type MeetingFormat,
+  type MeetingSearch,
+  type Venue,
+} from "@swoli/db";
+
+export const RADII_KM = [5, 10, 25, 50, 100, 200] as const;
+export const DEFAULT_RADIUS_KM = 25;
+export const TIMES_OF_DAY = [
+  "morning",
+  "afternoon",
+  "evening",
+  "overnight",
+] as const;
+export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
+export const MAX_RESULTS = 120;
+
+const TIME_RANGES: Record<TimeOfDay, [string, string]> = {
+  morning: ["05:00", "11:59"],
+  afternoon: ["12:00", "16:59"],
+  evening: ["17:00", "23:59"],
+  overnight: ["00:00", "04:59"],
+};
+
+export interface FinderQuery {
+  /** What the visitor typed. */
+  place: string;
+  lat: number | null;
+  lng: number | null;
+  radiusKm: number;
+  days: number[];
+  when: TimeOfDay | null;
+  venue: "any" | Venue;
+  formats: MeetingFormat[];
+}
+
+/** About 1 km. Exact positions are never needed, kept or put in a URL. */
+export function roundCoordinate(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function number(value: string | null, min: number, max: number): number | null {
+  if (value == null || value.trim() === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= min && n <= max ? n : null;
+}
+
+/** Reads the finder options from a URL. Anything unexpected is ignored, never trusted. */
+export function parseFinderQuery(params: URLSearchParams): FinderQuery {
+  const lat = number(params.get("lat"), -90, 90);
+  const lng = number(params.get("lng"), -180, 180);
+  const hasPoint = lat != null && lng != null;
+
+  const radius = Number(params.get("r"));
+  const days = [...new Set(params.getAll("day").map(Number))].filter(
+    (d) => Number.isInteger(d) && d >= 0 && d <= 6,
+  );
+  const when = params.get("when");
+  const venue = params.get("venue");
+
+  return {
+    place: (params.get("q") ?? "").trim().slice(0, 100),
+    lat: hasPoint ? roundCoordinate(lat) : null,
+    lng: hasPoint ? roundCoordinate(lng) : null,
+    radiusKm: (RADII_KM as readonly number[]).includes(radius)
+      ? radius
+      : DEFAULT_RADIUS_KM,
+    days: days.sort(),
+    when: (TIMES_OF_DAY as readonly string[]).includes(when ?? "")
+      ? (when as TimeOfDay)
+      : null,
+    venue: (VENUES as readonly string[]).includes(venue ?? "")
+      ? (venue as Venue)
+      : "any",
+    formats: [...new Set(params.getAll("fmt"))].filter(
+      (f): f is MeetingFormat =>
+        (MEETING_FORMATS as readonly string[]).includes(f),
+    ),
+  };
+}
+
+/** Turns a finder query into the database search. */
+export function toSearch(
+  query: FinderQuery,
+  addiction: string | null,
+): MeetingSearch {
+  const range = query.when ? TIME_RANGES[query.when] : null;
+
+  return {
+    lat: query.lat ?? undefined,
+    lng: query.lng ?? undefined,
+    radiusKm: query.lat != null ? query.radiusKm : undefined,
+    days: query.days.length ? query.days : undefined,
+    fromTime: range?.[0],
+    toTime: range?.[1],
+    venues:
+      query.venue === "any"
+        ? undefined
+        : query.venue === "in_person"
+          ? ["in_person", "hybrid"]
+          : [query.venue],
+    formats: query.formats.length ? query.formats : undefined,
+    addiction,
+    limit: MAX_RESULTS,
+  };
+}
+
+/** Serialises a query back into URL parameters (for links and redirects). */
+export function finderParams(query: Partial<FinderQuery>): URLSearchParams {
+  const p = new URLSearchParams();
+  if (query.place) p.set("q", query.place);
+  if (query.lat != null && query.lng != null) {
+    p.set("lat", String(roundCoordinate(query.lat)));
+    p.set("lng", String(roundCoordinate(query.lng)));
+  }
+  if (query.radiusKm && query.radiusKm !== DEFAULT_RADIUS_KM)
+    p.set("r", String(query.radiusKm));
+  query.days?.forEach((d) => p.append("day", String(d)));
+  if (query.when) p.set("when", query.when);
+  if (query.venue && query.venue !== "any") p.set("venue", query.venue);
+  query.formats?.forEach((f) => p.append("fmt", f));
+  return p;
+}

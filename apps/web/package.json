@@ -17,10 +17,12 @@
   "dependencies": {
     "@astrojs/node": "^11.1.15",
     "@astrojs/react": "^7.1.9",
+    "@aws-sdk/client-geo-places": "^3.1185.0",
     "@fontsource-variable/nunito-sans": "^5.3.1",
     "@fontsource/merriweather": "^5.3.1",
     "@swoli/db": "workspace:*",
     "astro": "^7.4.14",
+    "maplibre-gl": "^6.21.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

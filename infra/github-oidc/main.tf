@@ -69,6 +69,7 @@ data "aws_iam_policy_document" "deploy_staging" {
     resources = [
       data.terraform_remote_state.staging.outputs.web_function_arn,
       data.terraform_remote_state.staging.outputs.migrate_function_arn,
+      data.terraform_remote_state.staging.outputs.importer_function_arn,
     ]
   }
 

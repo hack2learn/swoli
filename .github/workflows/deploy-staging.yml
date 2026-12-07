@@ -47,6 +47,12 @@ jobs:
           cat migrate-result.json
           if grep -q errorMessage migrate-result.json; then echo "Migration failed"; exit 1; fi
 
+      - name: Deploy the meeting importer
+        run: |
+          aws lambda update-function-code --function-name "${{ vars.STAGING_IMPORTER_FUNCTION }}" \
+            --zip-file fileb://packages/scrapers/dist/importer.zip >/dev/null
+          aws lambda wait function-updated --function-name "${{ vars.STAGING_IMPORTER_FUNCTION }}"
+
       - name: Deploy the web function
         run: |
           aws lambda update-function-code --function-name "${{ vars.STAGING_WEB_FUNCTION }}" \

@@ -7,7 +7,8 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { ADDICTIONS } from "./addictions.ts";
-import { addictions } from "./schema.ts";
+import { FELLOWSHIPS } from "./fellowships.ts";
+import { addictions, fellowships } from "./schema.ts";
 
 const IDENTIFIER = /^[a-z_][a-z0-9_]*$/;
 
@@ -19,12 +20,17 @@ function env(name: string): string {
 
 // Runs inside the VPC (invoked by CI). Connects as the database master user to:
 //   1. enable PostGIS,
-//   2. create the limited `app` role that the website uses with IAM authentication,
+//   2. create the limited roles that the website (`app`) and the importer (`importer`) use with
+//      IAM authentication,
 //   3. apply SQL migrations,
 //   4. give the app role read access and seed reference data.
 export async function handler() {
   const appUser = process.env.APP_DB_USER ?? "app";
-  if (!IDENTIFIER.test(appUser)) throw new Error("Invalid APP_DB_USER");
+  const importerUser = process.env.IMPORTER_DB_USER ?? "importer";
+  for (const name of [appUser, importerUser]) {
+    if (!IDENTIFIER.test(name))
+      throw new Error(`Invalid database role name: ${name}`);
+  }
 
   const secrets = new SecretsManagerClient({});
   const secret = await secrets.send(
@@ -46,15 +52,18 @@ export async function handler() {
   try {
     await client.query("CREATE EXTENSION IF NOT EXISTS postgis");
 
-    await client.query(`
-      DO $$
-      BEGIN
-        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${appUser}') THEN
-          CREATE ROLE ${appUser} LOGIN;
-        END IF;
-      END
-      $$`);
-    await client.query(`GRANT rds_iam TO ${appUser}`);
+    for (const role of [appUser, importerUser]) {
+      await client.query(`
+        DO $$
+        BEGIN
+          IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${role}') THEN
+            CREATE ROLE ${role} LOGIN;
+          END IF;
+        END
+        $$`);
+      await client.query(`GRANT rds_iam TO ${role}`);
+      await client.query(`GRANT USAGE ON SCHEMA public TO ${role}`);
+    }
 
     const migrationsFolder =
       process.env.MIGRATIONS_DIR ??
@@ -63,7 +72,6 @@ export async function handler() {
     await migrate(db, { migrationsFolder });
 
     // Read-only by default. Migrations that add user-writable tables grant write access explicitly.
-    await client.query(`GRANT USAGE ON SCHEMA public TO ${appUser}`);
     await client.query(
       `GRANT SELECT ON ALL TABLES IN SCHEMA public TO ${appUser}`,
     );
@@ -81,7 +89,21 @@ export async function handler() {
         });
     }
 
-    return { ok: true, addictions: ADDICTIONS.length };
+    for (const f of FELLOWSHIPS) {
+      await db
+        .insert(fellowships)
+        .values({ slug: f.slug, name: f.name, addictions: [...f.addictions] })
+        .onConflictDoUpdate({
+          target: fellowships.slug,
+          set: { name: f.name, addictions: [...f.addictions] },
+        });
+    }
+
+    return {
+      ok: true,
+      addictions: ADDICTIONS.length,
+      fellowships: FELLOWSHIPS.length,
+    };
   } finally {
     await client.end();
   }
