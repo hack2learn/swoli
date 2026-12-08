@@ -20,11 +20,7 @@ const category = findCategory(Astro.params.category);
 if (!category) return Astro.redirect(localePath(locale, "/resources"), 302);
 
 const params = Astro.url.searchParams;
-const view = parseResourceView(
-  params,
-  Astro.locals.country,
-  Astro.request.headers.get("accept-language"),
-);
+const view = parseResourceView(params, Astro.locals.country);
 const topicSlug = Astro.locals.addiction;
 const addictions = topicSlug ? await getAddictions() : [];
 const topic = addictions.find((a) => a.slug === topicSlug);
@@ -33,7 +29,7 @@ const topicName = topic ? addictionName(m, topic.slug, topic.name) : null;
 const find = (types: typeof category.types) =>
   findResources({
     type: types,
-    country: view.country ?? undefined,
+    country: view.country,
     topic: topicSlug,
     language: view.language,
     audience: view.audience,

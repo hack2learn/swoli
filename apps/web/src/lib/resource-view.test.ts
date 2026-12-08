@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { RESOURCE_CATEGORIES, findCategory } from "./resource-categories.ts";
 import { filterQuery, parseResourceView } from "./resource-view.ts";
-import { RESOURCES, type ResourceType } from "@swoli/resources";
+import { RESOURCES, findResources, type ResourceType } from "@swoli/resources";
 
-const view = (
-  qs: string,
-  saved: string | null = null,
-  accept: string | null = null,
-) => parseResourceView(new URLSearchParams(qs), saved, accept);
+const view = (qs: string, saved: string | null = null) =>
+  parseResourceView(new URLSearchParams(qs), saved);
 
 describe("categories", () => {
   it("cover every kind of entry exactly once", () => {
@@ -35,28 +32,38 @@ describe("categories", () => {
 });
 
 describe("parseResourceView", () => {
-  it("shows everything when nothing is known", () => {
+  it("starts on the United States", () => {
     expect(view("")).toEqual({
-      country: null,
-      countrySelect: "all",
+      country: "US",
+      countrySelect: "US",
       language: null,
       audience: null,
     });
   });
 
-  it("uses the country in the address, the saved one, or a guess from the browser, in that order", () => {
-    expect(view("country=gb", "MX", "es-ES").country).toBe("GB");
-    expect(view("", "MX", "es-ES").country).toBe("MX");
-    expect(view("", null, "es-ES").country).toBe("ES");
+  it("uses the country in the address, then the saved one", () => {
+    expect(view("country=gb", "MX").country).toBe("GB");
+    expect(view("", "MX").country).toBe("MX");
   });
 
-  it('treats "all" as no country and "other" as worldwide only', () => {
-    expect(view("country=all", "MX").country).toBeNull();
-    expect(view("country=all", "MX").countrySelect).toBe("all");
+  it('shows everything for "all" and only worldwide entries for "other"', () => {
+    expect(view("country=all", "MX")).toMatchObject({
+      country: undefined,
+      countrySelect: "all",
+    });
     expect(view("country=other", "MX")).toMatchObject({
       country: null,
       countrySelect: "other",
     });
+    expect(view("", "other")).toMatchObject({
+      country: null,
+      countrySelect: "other",
+    });
+  });
+
+  it("ignores a country code that is not valid", () => {
+    expect(view("country=<x>").country).toBe("US");
+    expect(view("country=USA").country).toBe("US");
   });
 
   it("reads language and audience, ignoring anything unexpected", () => {
@@ -68,6 +75,20 @@ describe("parseResourceView", () => {
       language: null,
       audience: null,
     });
+  });
+});
+
+describe('what "other country" shows', () => {
+  it("is only the worldwide entries", () => {
+    const worldwide = findResources({ type: "helpline", country: null });
+    expect(worldwide.length).toBeGreaterThan(0);
+    expect(worldwide.every((r) => r.countries.includes("*"))).toBe(true);
+  });
+
+  it("is smaller than everything", () => {
+    expect(findResources({ country: null }).length).toBeLessThan(
+      findResources({}).length,
+    );
   });
 });
 

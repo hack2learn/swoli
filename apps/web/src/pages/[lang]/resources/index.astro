@@ -14,11 +14,7 @@ const l = m.library;
 const section = m.sections.resources;
 const params = Astro.url.searchParams;
 
-const view = parseResourceView(
-  params,
-  Astro.locals.country,
-  Astro.request.headers.get("accept-language"),
-);
+const view = parseResourceView(params, Astro.locals.country);
 const topicSlug = Astro.locals.addiction;
 const addictions = topicSlug ? await getAddictions() : [];
 const topic = addictions.find((a) => a.slug === topicSlug);
@@ -30,7 +26,7 @@ const cards = RESOURCE_CATEGORIES.map((c) => {
   const count =
     findResources({
       type: c.types,
-      country: view.country ?? undefined,
+      country: view.country,
       topic: topicSlug,
       language: view.language,
       audience: view.audience,
