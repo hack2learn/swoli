@@ -10,7 +10,9 @@ const next = Astro.url.pathname + Astro.url.search;
 
 <form class="addiction-select" method="post" action="/preferences/addiction">
   <input type="hidden" name="next" value={next} />
-  <label for="addiction">{messages.selectors.addictionLabel}</label>
+  <label class="visually-hidden" for="addiction">
+    {messages.selectors.addictionLabel}
+  </label>
   <select id="addiction" name="addiction" data-auto-submit>
     <option value="" selected={current === ""}>
       {messages.selectors.allTopics}

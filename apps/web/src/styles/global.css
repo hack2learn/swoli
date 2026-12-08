@@ -72,11 +72,11 @@ h3 {
 }
 
 .site-header .wrap {
-  width: min(100% - 2rem, 76rem);
+  width: min(100% - 2rem, 80rem);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
+  gap: 0.5rem 0.9rem;
   padding-block: 0.6rem 0.8rem;
 }
 
@@ -119,9 +119,12 @@ h3 {
 .addiction-select {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
   order: 3;
   margin-inline-start: auto;
+}
+
+.addiction-select select {
+  max-width: 11rem;
 }
 
 .language-menu {
@@ -216,11 +219,6 @@ h3 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.addiction-select label {
-  font-size: 0.85rem;
-  color: var(--muted);
 }
 
 select,
@@ -373,6 +371,18 @@ button:hover {
 .site-footer a {
   color: var(--on-fill);
   margin-inline-start: 0.35em;
+}
+
+/* Medium screens: everything but the navigation on the first row, the navigation on its own row below. */
+@media (max-width: 84rem) {
+  .brand {
+    flex: 1;
+  }
+
+  .site-nav {
+    order: 6;
+    flex: 1 0 100%;
+  }
 }
 
 /* Below desktop width: logo, Help now and language menu on the first row, navigation next, topic menu last. */
@@ -1589,29 +1599,40 @@ button.secondary:hover {
   }
 }
 
-/* The map's own popup and buttons follow the theme. */
-.maplibregl-popup-content {
+/* The map's own popup follows the theme. Its stylesheet loads later, so these are more specific. */
+.meeting-map-canvas .maplibregl-popup-content {
   background: var(--card);
   color: var(--ink);
+  box-shadow: var(--shadow-pop);
 }
 
-.maplibregl-popup-anchor-top .maplibregl-popup-tip,
-.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
-.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+.meeting-map-canvas .maplibregl-popup-close-button {
+  color: var(--muted);
+}
+
+.meeting-map-canvas .maplibregl-popup-close-button:hover {
+  background: var(--tint-blue);
+}
+
+.meeting-map-canvas .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.meeting-map-canvas .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.meeting-map-canvas .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
   border-bottom-color: var(--card);
 }
 
-.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
-.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
-.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+.meeting-map-canvas .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.meeting-map-canvas .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.meeting-map-canvas
+  .maplibregl-popup-anchor-bottom-right
+  .maplibregl-popup-tip {
   border-top-color: var(--card);
 }
 
-.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+.meeting-map-canvas .maplibregl-popup-anchor-left .maplibregl-popup-tip {
   border-right-color: var(--card);
 }
 
-.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+.meeting-map-canvas .maplibregl-popup-anchor-right .maplibregl-popup-tip {
   border-left-color: var(--card);
 }
 
