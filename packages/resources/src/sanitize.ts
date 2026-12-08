@@ -136,10 +136,18 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-/** The start of the first paragraph, cut at a word, for topic cards. */
+/**
+ * The start of the first real paragraph, cut at a word, for topic cards. A paragraph that only introduces a
+ * list (it ends with a colon) or is a few words long is skipped, because on its own it says nothing.
+ */
 export function firstParagraphPreview(html: string, max = 190): string {
-  const first = /<p>([\s\S]*?)<\/p>/i.exec(html)?.[1] ?? html;
-  const text = htmlToText(first);
+  const paragraphs = [...html.matchAll(/<p>([\s\S]*?)<\/p>/gi)].map((m) =>
+    htmlToText(m[1]!),
+  );
+  const text =
+    paragraphs.find((p) => p.length >= 60 && !/[:：]\s*$/.test(p)) ??
+    paragraphs.find((p) => p.length > 0) ??
+    htmlToText(html);
   if (text.length <= max) return text;
   const cut = text.slice(0, max);
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 40))}\u2026`;

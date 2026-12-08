@@ -121,6 +121,19 @@ describe("previews", () => {
     expect(preview).not.toContain("Second");
   });
 
+  it("skips a lead-in to a list and a stub, and uses the first real paragraph", () => {
+    const html =
+      "<h2>What is drug use?</h2><p>Drug use, or misuse, includes:</p><ul><li>A</li></ul><p>Short.</p>" +
+      "<p>Young people may try drugs because of curiosity, peer pressure or stress at home or school.</p>";
+    expect(firstParagraphPreview(html)).toBe(
+      "Young people may try drugs because of curiosity, peer pressure or stress at home or school.",
+    );
+  });
+
+  it("falls back to the first paragraph when none is long enough", () => {
+    expect(firstParagraphPreview("<p>Only this.</p>")).toBe("Only this.");
+  });
+
   it("keeps a short paragraph whole", () => {
     expect(firstParagraphPreview("<p>Short one.</p>")).toBe("Short one.");
   });
