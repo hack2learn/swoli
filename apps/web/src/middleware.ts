@@ -12,12 +12,15 @@ const SECURITY_HEADERS: Record<string, string> = {
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
-  "Referrer-Policy": "no-referrer",
+  "Referrer-Policy": "strict-origin",
   "Permissions-Policy":
     "camera=(), microphone=(), geolocation=(self), interest-cohort=()",
+  // Maps load from Amazon Location (tiles, styles, icons and fonts) in the visitor's browser.
   "Content-Security-Policy":
-    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; " +
-    "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    "default-src 'self'; img-src 'self' data: blob: https://maps.geo.us-east-1.amazonaws.com; " +
+    "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; " +
+    "connect-src 'self' https://maps.geo.us-east-1.amazonaws.com; worker-src 'self' blob:; " +
+    "child-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
 };
 
 // Paths that are not translated pages and must never be redirected to a language prefix.

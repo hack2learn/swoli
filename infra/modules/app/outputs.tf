@@ -26,3 +26,11 @@ output "origin_secret" {
   value     = random_password.origin_secret.result
   sensitive = true
 }
+
+output "importer_function_name" {
+  value = aws_lambda_function.importer.function_name
+}
+
+output "importer_function_arn" {
+  value = aws_lambda_function.importer.arn
+}

@@ -1,0 +1,71 @@
+---
+import { plainTags } from "../lib/labels.ts";
+import { getMessages, localePath, type Locale } from "../i18n/index.ts";
+import { formatDistance, formatTime, weekdayName } from "../lib/format.ts";
+import MeetingAccess from "./MeetingAccess.astro";
+import MeetingLabels from "./MeetingLabels.astro";
+import type { MeetingSummary } from "@swoli/db";
+
+interface Props {
+  meeting: MeetingSummary;
+  unit: "mi" | "km";
+}
+
+const { meeting, unit } = Astro.props;
+const locale = Astro.locals.locale as Locale;
+const f = getMessages(locale).finder;
+
+const venueLabel = {
+  in_person: f.inPerson,
+  online: f.online,
+  hybrid: f.hybrid,
+}[meeting.venue];
+const place = [meeting.locationName, meeting.city].filter(Boolean).join(" · ");
+const tags = plainTags(meeting.formats)
+  .map((fmt) => f.formats[fmt as keyof typeof f.formats])
+  .filter(Boolean);
+---
+
+<li class="meeting-card" id={`m${meeting.id}`}>
+  <MeetingLabels meeting={meeting} />
+  <h3>
+    <a href={localePath(locale, `/meetings/${meeting.id}`)}>{meeting.name}</a>
+  </h3>
+  <p class="meeting-when">
+    {weekdayName(locale, meeting.weekday)},{" "}
+    {formatTime(locale, meeting.startTime)}
+    {meeting.durationMinutes ? (
+      <span class="muted"> · {f.minutes(meeting.durationMinutes)}</span>
+    ) : null}
+    {meeting.timezone && meeting.venue !== "in_person" ? (
+      <span class="muted"> · {meeting.timezone.replace("_", " ")}</span>
+    ) : null}
+  </p>
+  <p class="meeting-where">
+    <span class={`venue venue-${meeting.venue}`}>{venueLabel}</span>
+    {place && <span> {place}</span>}
+    {meeting.distanceKm != null && meeting.venue !== "online" && (
+      <span class="muted">
+        {" "}
+        · {f.away(formatDistance(locale, meeting.distanceKm, unit))}
+      </span>
+    )}
+  </p>
+  {tags.length > 0 && (
+    <p class="tags">
+      {tags.map((t) => (
+        <span class="tag">{t}</span>
+      ))}
+    </p>
+  )}
+
+  <details class="meeting-more">
+    <summary>{f.showDetails}</summary>
+    <MeetingAccess meeting={meeting} />
+    <p>
+      <a href={localePath(locale, `/meetings/${meeting.id}`)}>
+        {f.viewDetails} →
+      </a>
+    </p>
+  </details>
+</li>

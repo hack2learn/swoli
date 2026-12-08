@@ -1,0 +1,1 @@
+ALTER TABLE "meetings" ADD COLUMN "languages" text[] DEFAULT '{}'::text[] NOT NULL;

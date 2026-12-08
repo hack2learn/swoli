@@ -1,0 +1,67 @@
+---
+import { getMessages, type Locale } from "../i18n/index.ts";
+
+interface Props {
+  links: { google: string; apple: string; osm: string };
+}
+
+const { links } = Astro.props;
+const f = getMessages(Astro.locals.locale as Locale).finder;
+---
+
+<div class="directions">
+  <span class="directions-label">{f.directions}</span>
+  <ul class="directions-links">
+    <li>
+      <a href={links.google} rel="noopener noreferrer" target="_blank">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z"
+            fill="#ea4335"
+          ></path>
+          <path d="M12 2a7 7 0 0 0-6 3.4l6.4 7.3z" fill="#4285f4"></path>
+          <path
+            d="M5.2 6.2A7 7 0 0 0 5 9c0 1.8.8 3.9 1.9 6l5.5-2.3z"
+            fill="#fbbc04"
+          ></path>
+          <circle cx="12" cy="9" r="2.6" fill="#fff"></circle>
+        </svg>
+        {f.directionsGoogle}
+      </a>
+    </li>
+    <li>
+      <a href={links.apple} rel="noopener noreferrer" target="_blank">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <rect
+            x="1"
+            y="1"
+            width="22"
+            height="22"
+            rx="6"
+            fill="#f2f2f7"
+            stroke="#c7c7cc"
+          ></rect>
+          <path
+            d="M5 12.5h9.2L12 5h2l5 13.5-1 .7-4.4-2.5-.9 4.3z"
+            fill="none"
+          ></path>
+          <path d="M18.2 5.8 5.5 11.4l5.2 1.9 1.9 5.3z" fill="#0a84ff"></path>
+        </svg>
+        {f.directionsApple}
+      </a>
+    </li>
+    <li>
+      <a href={links.osm} rel="noopener noreferrer" target="_blank">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" fill="#7ebc6f"></circle>
+          <path
+            d="M12 5.2a4.6 4.6 0 0 0-4.6 4.6c0 3.4 4.6 8.8 4.6 8.8s4.6-5.4 4.6-8.8A4.6 4.6 0 0 0 12 5.2z"
+            fill="#fff"
+          ></path>
+          <circle cx="12" cy="9.8" r="1.8" fill="#7ebc6f"></circle>
+        </svg>
+        {f.directionsOsm}
+      </a>
+    </li>
+  </ul>
+</div>

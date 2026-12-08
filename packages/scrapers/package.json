@@ -1,0 +1,25 @@
+{
+  "name": "@swoli/scrapers",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "bundle": "node scripts/bundle.mjs",
+    "test": "vitest run",
+    "check": "tsc -p ."
+  },
+  "dependencies": {
+    "@swoli/db": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "tz-lookup": "^6.1.25"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

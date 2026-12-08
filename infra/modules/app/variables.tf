@@ -54,3 +54,47 @@ variable "lwa_layer_arn" {
   type    = string
   default = "arn:aws:lambda:us-east-1:753240598075:layer:LambdaAdapterLayerArm64:30"
 }
+
+variable "importer_db_user" {
+  description = "Database role the meeting importer connects as, using IAM authentication."
+  type        = string
+  default     = "importer"
+}
+
+variable "import_schedule" {
+  description = "When meetings are refreshed from their sources (UTC), everything except the very large fellowships."
+  type        = string
+  default     = "cron(0 4,16 * * ? *)"
+}
+
+variable "large_import_schedule" {
+  description = "When the very large fellowships (AA) are refreshed, separately so they never delay the rest."
+  type        = string
+  default     = "cron(0 10,22 * * ? *)"
+}
+
+variable "map_api_key" {
+  description = "Amazon Location API key used by the browser to load map tiles (restricted to map actions and our domains)."
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
+variable "reachout_api_key" {
+  description = "Optional free Reachout API key. Without one the importer is limited to 10 requests a minute."
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
+variable "import_cap_main" {
+  description = "Test sites only: most meetings kept for each alcohol or narcotics fellowship. Null keeps everything."
+  type        = number
+  default     = null
+}
+
+variable "import_cap_other" {
+  description = "Test sites only: most meetings kept for every other fellowship. Null keeps everything."
+  type        = number
+  default     = null
+}

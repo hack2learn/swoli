@@ -1,0 +1,32 @@
+import {
+  searchMeetingPoints,
+  searchMeetings,
+  type MeetingPoint,
+  type MeetingSearch,
+  type MeetingSummary,
+} from "@swoli/db";
+import { TtlCache } from "./cache.ts";
+
+// Short, so a newly imported meeting shows up quickly, but long enough that paging back and forth, refreshing
+// and shared links do not hit the database each time. The key is the filters (with the place already rounded
+// to about 1 km), kept only in memory.
+const TTL_MS = 60 * 1000;
+const pages = new TtlCache<{ meetings: MeetingSummary[]; total: number }>(
+  TTL_MS,
+  300,
+);
+const points = new TtlCache<MeetingPoint[]>(TTL_MS, 100);
+
+export function cachedSearchMeetings(search: MeetingSearch) {
+  return pages.getOrLoad(JSON.stringify(search), () => searchMeetings(search));
+}
+
+export function cachedSearchPoints(search: MeetingSearch) {
+  // The map ignores paging and ordering by language, so those do not split the cache.
+  const { limit, offset, ...filters } = search;
+  void limit;
+  void offset;
+  return points.getOrLoad(JSON.stringify(filters), () =>
+    searchMeetingPoints(filters),
+  );
+}

@@ -1,0 +1,44 @@
+---
+import Base from "../../../layouts/Base.astro";
+import MeetingDetailView from "../../../components/MeetingDetailView.astro";
+import { getMessages, localePath } from "../../../i18n/index.ts";
+import { formatTime, weekdayName } from "../../../lib/format.ts";
+import {
+  databaseConfigured,
+  describeDbError,
+  getMeeting,
+  type MeetingDetail,
+} from "@swoli/db";
+
+const locale = Astro.locals.locale;
+const f = getMessages(locale).finder;
+
+const id = Number(Astro.params.id);
+let meeting: MeetingDetail | null = null;
+if (Number.isInteger(id) && id > 0 && databaseConfigured()) {
+  try {
+    meeting = await getMeeting(id);
+  } catch (error) {
+    console.error("Could not load meeting", describeDbError(error));
+  }
+}
+if (!meeting) Astro.response.status = 404;
+
+const title = meeting?.name ?? f.backToResults;
+const description = meeting
+  ? `${meeting.name} · ${weekdayName(locale, meeting.weekday)}, ${formatTime(locale, meeting.startTime)}`
+  : undefined;
+---
+
+<Base title={title} description={description} alternates={Boolean(meeting)}>
+  {meeting ? (
+    <MeetingDetailView meeting={meeting} />
+  ) : (
+    <div class="wrap page-wide">
+      <h1>{f.notFound}</h1>
+      <p>
+        <a href={localePath(locale, "/meetings")}>← {f.backToResults}</a>
+      </p>
+    </div>
+  )}
+</Base>

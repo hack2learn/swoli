@@ -1,0 +1,286 @@
+---
+import Base from "../../../layouts/Base.astro";
+import MeetingCard from "../../../components/MeetingCard.astro";
+import MeetingFinderForm from "../../../components/MeetingFinderForm.astro";
+import MeetingMap from "../../../components/MeetingMap.tsx";
+import { addictionName, getMessages, localePath } from "../../../i18n/index.ts";
+import { getAddictions } from "../../../lib/addictions.ts";
+import {
+  distanceUnit,
+  languageName,
+  visitorLanguages,
+} from "../../../lib/format.ts";
+import { getMeetingLanguages } from "../../../lib/languages.ts";
+import { geocodePlace } from "../../../lib/geocode.ts";
+import {
+  PAGE_SIZES,
+  pageCount,
+  pageHref,
+  pageRange,
+  pageWindow,
+  parsePaging,
+} from "../../../lib/paging.ts";
+import {
+  RADII_KM,
+  finderParams,
+  parseFinderQuery,
+  toSearch,
+} from "../../../lib/meeting-query.ts";
+import {
+  databaseConfigured,
+  describeDbError,
+  type MeetingSummary,
+} from "@swoli/db";
+import { cachedSearchMeetings } from "../../../lib/meeting-search.ts";
+
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
+const f = messages.finder;
+const section = messages.sections.meetings;
+const acceptLanguage = Astro.request.headers.get("accept-language");
+const unit = distanceUnit(acceptLanguage);
+const visitor = [...visitorLanguages(acceptLanguage, locale)];
+const topicSlug = Astro.locals.addiction;
+// Both lists are cached, and when they are not they load side by side.
+const [languageCounts, addictions] = await Promise.all([
+  getMeetingLanguages(),
+  topicSlug ? getAddictions() : Promise.resolve([]),
+]);
+// Languages that have meetings: the visitor's own first, then by how many meetings there are.
+const languageChoices = languageCounts
+  .map((l) => ({
+    code: l.code,
+    name: languageName(locale, l.code),
+    mine: visitor.includes(l.code),
+  }))
+  .sort((a, b) => Number(b.mine) - Number(a.mine));
+const basePath = localePath(locale, "/meetings");
+
+let query = parseFinderQuery(Astro.url.searchParams);
+let placeNotFound = false;
+
+// A typed place becomes a point once, on the server, and the address is then shareable.
+if (query.place && query.lat == null && query.venue !== "online") {
+  const place = await geocodePlace(query.place, locale);
+  if (place) {
+    return Astro.redirect(
+      `${basePath}?${finderParams({ ...query, lat: place.lat, lng: place.lng })}`,
+      302,
+    );
+  }
+  placeNotFound = true;
+}
+
+const wantsResults = query.lat != null || query.venue === "online";
+const topic = addictions.find((a) => a.slug === topicSlug);
+const topicName = topic
+  ? addictionName(messages, topic.slug, topic.name)
+  : null;
+
+const paging = parsePaging(Astro.url.searchParams);
+const mapKey = process.env.MAP_API_KEY ?? "";
+const showMap =
+  Boolean(mapKey) && query.lat != null && query.venue !== "online";
+
+let results: MeetingSummary[] = [];
+let total = 0;
+let unavailable = false;
+if (wantsResults) {
+  if (!databaseConfigured()) {
+    unavailable = true;
+  } else {
+    try {
+      const search = toSearch(query, topicSlug, visitor);
+      const page = await cachedSearchMeetings({
+        ...search,
+        limit: paging.size,
+        offset: (paging.page - 1) * paging.size,
+      });
+      results = page.meetings;
+      total = page.total;
+    } catch (error) {
+      console.error("Meeting search failed", describeDbError(error));
+      unavailable = true;
+    }
+  }
+}
+
+const pages = pageCount(total, paging.size);
+// A page number past the end (an old link, or fewer matches than before) goes to the last page.
+if (total > 0 && results.length === 0 && paging.page > pages) {
+  return Astro.redirect(pageHref(Astro.url, pages), 302);
+}
+const range = pageRange(paging.page, paging.size, total);
+const hiddenParams = [...Astro.url.searchParams].filter(
+  ([key]) => key !== "n" && key !== "page",
+);
+
+const heading =
+  query.venue === "online"
+    ? f.resultsOnline
+    : query.place
+      ? f.resultsNear(query.place)
+      : f.resultsNearYou;
+
+const center: [number, number] | null =
+  query.lat != null && query.lng != null ? [query.lng, query.lat] : null;
+const onlineHref = `${basePath}?${finderParams({ venue: "online" })}`;
+// The map loads its pins after the page, for the same filters (but not the page number).
+const pointsUrl = `/api/meeting-points?${new URLSearchParams([
+  ...hiddenParams,
+  ["ui", locale],
+])}`;
+const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
+---
+
+<Base title={section.title} description={section.summary}>
+  <div class="wrap page-wide finder-page">
+    <h1>{section.title}</h1>
+    <p class="lead">{section.summary}</p>
+
+    <MeetingFinderForm query={query} unit={unit} languages={languageChoices} />
+
+    {placeNotFound && (
+      <p class="notice" role="alert">
+        {f.placeNotFound}
+      </p>
+    )}
+    {unavailable && (
+      <p class="notice" role="alert">
+        {f.searchUnavailable}
+      </p>
+    )}
+
+    {!wantsResults && !placeNotFound && (
+      <div class="finder-start">
+        <p>{f.startPrompt}</p>
+        <p>
+          <a class="button" href={onlineHref}>
+            {f.browseOnline}
+          </a>
+        </p>
+      </div>
+    )}
+
+    {wantsResults && !unavailable && (
+      <section
+        class:list={["finder-results", { "with-map": showMap }]}
+        aria-labelledby="results-heading"
+      >
+        <div class="results-list">
+          <div class="results-head">
+            <div>
+              <h2 id="results-heading">{heading}</h2>
+              <p class="muted">{f.showingRange(range.from, range.to, total)}</p>
+            </div>
+            <form class="page-size" method="get" action={Astro.url.pathname}>
+              {hiddenParams.map(([key, value]) => (
+                <input type="hidden" name={key} value={value} />
+              ))}
+              <label>
+                <span>{f.perPage}</span>
+                <select name="n" data-auto-submit>
+                  {PAGE_SIZES.map((size) => (
+                    <option value={size} selected={size === paging.size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <noscript>
+                <button type="submit">{f.perPage}</button>
+              </noscript>
+            </form>
+          </div>
+
+          {results.length === 0 && (
+            <div class="notice">
+              <p>
+                {topicName
+                  ? f.noResultsTopic(topicName)
+                  : query.audience === "family"
+                    ? f.noResultsFamily
+                    : f.noResults}
+              </p>
+              {topicName && (
+                <form method="post" action="/preferences/addiction">
+                  <input type="hidden" name="addiction" value="" />
+                  <input
+                    type="hidden"
+                    name="next"
+                    value={Astro.url.pathname + Astro.url.search}
+                  />
+                  <button type="submit">{f.showAllTopics}</button>
+                </form>
+              )}
+            </div>
+          )}
+
+          <ul class="meeting-list">
+            {results.map((meeting) => (
+              <MeetingCard meeting={meeting} unit={unit} />
+            ))}
+          </ul>
+
+          {pages > 1 && (
+            <nav class="pagination" aria-label={f.paginationLabel}>
+              {paging.page > 1 && (
+                <a
+                  class="page-link"
+                  href={`${pageHref(Astro.url, paging.page - 1)}#results-heading`}
+                  rel="prev"
+                >
+                  ← {f.previousPage}
+                </a>
+              )}
+              {pageWindow(paging.page, pages).map((p) =>
+                p === "…" ? (
+                  <span class="page-gap" aria-hidden="true">
+                    …
+                  </span>
+                ) : (
+                  <a
+                    class:list={["page-link", { current: p === paging.page }]}
+                    href={`${pageHref(Astro.url, p)}#results-heading`}
+                    aria-current={p === paging.page ? "page" : undefined}
+                    aria-label={f.pageLabel(p)}
+                  >
+                    {p}
+                  </a>
+                ),
+              )}
+              {paging.page < pages && (
+                <a
+                  class="page-link"
+                  href={`${pageHref(Astro.url, paging.page + 1)}#results-heading`}
+                  rel="next"
+                >
+                  {f.nextPage} →
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
+
+        {showMap && (
+          <aside class="results-map">
+            <MeetingMap
+              client:only="react"
+              apiKey={mapKey}
+              region={process.env.MAP_REGION ?? "us-east-1"}
+              center={center}
+              pointsUrl={pointsUrl}
+              searchPath={searchPath}
+              radii={[...RADII_KM]}
+              labels={{
+                map: f.mapLabel,
+                searchHere: f.searchHere,
+                details: f.viewDetails,
+              }}
+            />
+          </aside>
+        )}
+      </section>
+    )}
+  </div>
+</Base>
