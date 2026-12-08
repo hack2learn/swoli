@@ -7,6 +7,13 @@ import {
   type Venue,
 } from "@swoli/db";
 
+/** Meeting types that were renamed, so saved links that use the old names keep working. */
+const RENAMED_FORMATS: Record<string, string> = {
+  young_people: "youth",
+  people_of_color: "bipoc",
+  native_american: "bipoc",
+};
+
 export const RADII_KM = [5, 10, 25, 50, 100, 200] as const;
 export const DEFAULT_RADIUS_KM = 25;
 export const TIMES_OF_DAY = [
@@ -27,10 +34,9 @@ export const FORMAT_GROUPS = [
       "women",
       "men",
       "lgbtq",
-      "young_people",
+      "youth",
       "seniors",
-      "people_of_color",
-      "native_american",
+      "bipoc",
       "professionals",
       "dual_diagnosis",
       "beginners",
@@ -138,9 +144,10 @@ export function parseFinderQuery(params: URLSearchParams): FinderQuery {
       : "any",
     audience: params.get("for") === "family" ? "family" : "recovery",
     language: parseLanguage(params.get("lang")),
-    formats: [...new Set(params.getAll("fmt"))].filter(
-      (f): f is MeetingFormat =>
-        (MEETING_FORMATS as readonly string[]).includes(f),
+    formats: [
+      ...new Set(params.getAll("fmt").map((f) => RENAMED_FORMATS[f] ?? f)),
+    ].filter((f): f is MeetingFormat =>
+      (MEETING_FORMATS as readonly string[]).includes(f),
     ),
   };
 }

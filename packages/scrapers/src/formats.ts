@@ -19,7 +19,7 @@ const WORLD_ID_TAGS: Record<string, MeetingFormat[]> = {
   W: ["women"],
   M: ["men"],
   GL: ["lgbtq"],
-  Y: ["young_people"],
+  Y: ["youth"],
   BEG: ["beginners"],
   CW: ["children_welcome"],
   SPK: ["speaker"],

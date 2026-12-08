@@ -113,7 +113,7 @@ export const es: Messages = {
       women: "Mujeres",
       men: "Hombres",
       lgbtq: "LGBTQIA+",
-      young_people: "Jóvenes",
+      youth: "Jóvenes",
       beginners: "Principiantes",
       children_welcome: "Apto para familias",
       speaker: "Orador",
@@ -128,11 +128,10 @@ export const es: Messages = {
       non_smoking: "Sin humo",
       secular: "Secular",
       secular_friendly: "Amigable con lo secular",
-      lgbtq_friendly: "Amigable con LGBTQ+",
-      lgbtq_likely: "Probablemente amigable con LGBTQ+",
+      lgbtq_friendly: "Amigable con LGBTQIA+",
+      lgbtq_likely: "Probablemente amigable con LGBTQIA+",
       seniors: "Personas mayores",
-      people_of_color: "Personas de color",
-      native_american: "Pueblos originarios",
+      bipoc: "BIPOC (personas negras, indígenas y de color)",
       professionals: "Profesionales",
       dual_diagnosis: "Diagnóstico dual",
       fragrance_free: "Sin fragancias",
@@ -145,16 +144,16 @@ export const es: Messages = {
       closed: "Cerrada (para personas en recuperación)",
       secular: "Secular (indicada como secular)",
       secular_friendly: "Amigable con lo secular (indicada o estimada)",
-      lgbtq_friendly: "Amigable con LGBTQ+ (lo indica el listado)",
+      lgbtq_friendly: "Amigable con LGBTQIA+ (lo indica el listado)",
       lgbtq_likely:
-        "Probablemente amigable con LGBTQ+ (por el nombre o las notas)",
+        "Probablemente amigable con LGBTQIA+ (por el nombre o las notas)",
       children_welcome: "Apta para familias (se admiten niños)",
     },
     formatTitles: {
       secular_friendly:
         "Indicada como secular o estimada a partir del listado.",
       lgbtq_friendly:
-        "El listado dice que esta reunión es amigable con LGBTQ+.",
+        "El listado dice que esta reunión es amigable con LGBTQIA+.",
       lgbtq_likely:
         "Sugerido por el nombre o las notas de la reunión. El grupo no lo ha dicho expresamente.",
     },

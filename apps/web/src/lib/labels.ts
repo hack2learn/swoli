@@ -12,7 +12,7 @@ const VALUE_LABELS: MeetingFormat[] = [
 
 /**
  * The highlighted labels for a meeting. A stronger label replaces the weaker ones it implies:
- * "Secular" instead of also "Secular-friendly", "LGBTQIA+" instead of also "LGBTQ+ friendly".
+ * "Secular" instead of also "Secular-friendly", "LGBTQIA+" instead of also "LGBTQIA+ friendly".
  */
 export function valueLabels(formats: readonly string[]): MeetingFormat[] {
   const has = (f: string) => formats.includes(f);

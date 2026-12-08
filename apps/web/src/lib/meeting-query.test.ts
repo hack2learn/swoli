@@ -32,6 +32,14 @@ describe("parseFinderQuery", () => {
     });
   });
 
+  it("accepts the old meeting type names from saved links", () => {
+    expect(
+      parse("fmt=young_people&fmt=people_of_color&fmt=native_american&fmt=open")
+        .formats,
+    ).toEqual(["youth", "bipoc", "open"]);
+    expect(parse("fmt=youth&fmt=bipoc").formats).toEqual(["youth", "bipoc"]);
+  });
+
   it("ignores values that are out of range or unknown", () => {
     const q = parse(
       "lat=999&lng=5&r=7&day=9&day=x&day=-1&when=noon&venue=moon&fmt=free&fmt=open",
