@@ -8,7 +8,11 @@ import {
 } from "../../../../i18n/index.ts";
 import { getAddictions } from "../../../../lib/addictions.ts";
 import { healthEntries } from "../../../../lib/health.ts";
-import { filterQuery } from "../../../../lib/resource-view.ts";
+import {
+  filterQuery,
+  parseResourceView,
+} from "../../../../lib/resource-view.ts";
+import ResourceChips from "../../../../components/ResourceChips.astro";
 
 const locale = Astro.locals.locale;
 const m = getMessages(locale);
@@ -20,6 +24,7 @@ const topic = addictions.find((a) => a.slug === topicSlug);
 const topicName = topic ? addictionName(m, topic.slug, topic.name) : null;
 
 const query = filterQuery(Astro.url.searchParams);
+const view = parseResourceView(Astro.url.searchParams, Astro.locals.country);
 const entries = await healthEntries(locale, topicSlug);
 ---
 
@@ -32,6 +37,8 @@ const entries = await healthEntries(locale, topicSlug);
     </p>
     <h1>{l.healthTitle}</h1>
     <p class="lead">{l.healthText}</p>
+    <ResourceChips view={view} current="health" />
+
     <p class="muted">{topicName ? l.showingFor(topicName) : l.showingAll}</p>
 
     {entries.length === 0 && <p class="notice">{l.healthEmpty}</p>}

@@ -1,0 +1,54 @@
+---
+import { findResources } from "@swoli/resources";
+import { getMessages, localePath } from "../i18n/index.ts";
+import { healthEntries } from "../lib/health.ts";
+import { RESOURCE_CATEGORIES } from "../lib/resource-categories.ts";
+import { filterQuery, type ResourceView } from "../lib/resource-view.ts";
+
+interface Props {
+  view: ResourceView;
+  /** The slug of the page being shown: a category slug, or "health". */
+  current: string;
+}
+
+const { view, current } = Astro.props;
+const locale = Astro.locals.locale;
+const l = getMessages(locale).library;
+const topicSlug = Astro.locals.addiction;
+const query = filterQuery(Astro.url.searchParams);
+
+const chips = RESOURCE_CATEGORIES.map((c) => ({
+  slug: c.slug,
+  title: l[c.title] as string,
+  href: `${localePath(locale, `/resources/${c.slug}`)}${query}`,
+  // The daily-readings page always has today's passage, so it is never empty.
+  count:
+    findResources({
+      type: c.types,
+      country: view.country,
+      topic: topicSlug,
+      language: view.language,
+      audience: view.audience,
+    }).length + (c.slug === "daily" ? 1 : 0),
+}));
+// Health information comes from MedlinePlus, not the resource list; it sits just before harm reduction.
+chips.splice(chips.length - 1, 0, {
+  slug: "health",
+  title: l.healthTitle,
+  href: `${localePath(locale, "/resources/health")}${query}`,
+  count: (await healthEntries(locale, topicSlug)).length,
+});
+---
+
+<nav class="chips" aria-label={l.jumpTo}>
+  {chips.map((c) => (
+    <a
+      class:list={["chip", { "is-empty": c.count === 0 }]}
+      href={c.href}
+      aria-current={c.slug === current ? "page" : undefined}
+    >
+      {c.title}
+      <span class="chip-count">{c.count}</span>
+    </a>
+  ))}
+</nav>
