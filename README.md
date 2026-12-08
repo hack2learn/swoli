@@ -32,7 +32,7 @@ After registering the domain, confirm the ICANN verification email within 15 day
 
 ## Working on the website
 
-Requires Node 22 and pnpm (`brew install node@22 && corepack enable`).
+Requires Node 24 and pnpm (`brew install node@24 && corepack enable`). Node 24 is also what the Lambda functions run (`nodejs24.x`).
 
 ```sh
 pnpm install

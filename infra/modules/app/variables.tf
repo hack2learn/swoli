@@ -98,3 +98,9 @@ variable "import_cap_other" {
   type        = number
   default     = null
 }
+
+variable "lambda_runtime" {
+  description = "Node.js runtime for every function. AWS deprecates runtimes about four years after release; keep this, .nvmrc and the esbuild targets in step."
+  type        = string
+  default     = "nodejs24.x"
+}

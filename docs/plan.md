@@ -123,7 +123,7 @@ GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The rep
 
 **Phase 0: Foundation** (done)
 
-1. Local tools: Node 22 LTS and pnpm.
+1. Local tools: Node 24 LTS and pnpm (the Lambdas run `nodejs24.x`).
 2. Restructure infra into `infra/`. Prod and the domain keep their state through `tofu state mv`. Before applying, the plan must show no resources created or destroyed.
 3. Staging environment: certificate, bucket, CloudFront, DNS, password (kept in a CloudFront KeyValueStore, set by script and never in git or state), `noindex`.
 4. GitHub OIDC roles and workflows.
