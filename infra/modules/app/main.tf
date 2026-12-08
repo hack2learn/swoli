@@ -115,7 +115,7 @@ resource "aws_cloudwatch_log_group" "web" {
 resource "aws_lambda_function" "web" {
   function_name = "${var.name}-web"
   role          = aws_iam_role.web.arn
-  runtime       = "nodejs22.x"
+  runtime       = var.lambda_runtime
   architectures = ["arm64"]
   handler       = "run.sh"
   memory_size   = var.web_memory_mb
@@ -194,7 +194,7 @@ resource "aws_cloudwatch_log_group" "migrate" {
 resource "aws_lambda_function" "migrate" {
   function_name = "${var.name}-migrate"
   role          = aws_iam_role.migrate.arn
-  runtime       = "nodejs22.x"
+  runtime       = var.lambda_runtime
   architectures = ["arm64"]
   handler       = "migrate.handler"
   memory_size   = 512
@@ -260,7 +260,7 @@ resource "aws_cloudwatch_log_group" "importer" {
 resource "aws_lambda_function" "importer" {
   function_name = "${var.name}-importer"
   role          = aws_iam_role.importer.arn
-  runtime       = "nodejs22.x"
+  runtime       = var.lambda_runtime
   architectures = ["arm64"]
   handler       = "handler.handler"
   memory_size   = 1024

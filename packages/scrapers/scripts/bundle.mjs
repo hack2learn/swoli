@@ -12,7 +12,7 @@ await build({
   outfile: `${out}/handler.mjs`,
   bundle: true,
   platform: "node",
-  target: "node22",
+  target: "node24",
   format: "esm",
   external: ["pg-native"],
   banner: {
