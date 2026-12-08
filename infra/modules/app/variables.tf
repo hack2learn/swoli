@@ -73,6 +73,12 @@ variable "large_import_schedule" {
   default     = "cron(0 10,22 * * ? *)"
 }
 
+variable "health_import_schedule" {
+  description = "When the MedlinePlus health topics are refreshed (UTC). MedlinePlus publishes Tuesday to Saturday at about 02:30."
+  type        = string
+  default     = "cron(0 7 * * ? *)"
+}
+
 variable "map_api_key" {
   description = "Amazon Location API key used by the browser to load map tiles (restricted to map actions and our domains)."
   type        = string

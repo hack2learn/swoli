@@ -63,6 +63,14 @@ Merging to `main` runs the whole deploy: database migrations (a Lambda inside th
 - **Pages:** `/resources` shows the categories as cards; `/resources/<slug>` lists one category. The categories are in `apps/web/src/lib/resource-categories.ts`, and a test checks that every kind of entry belongs to exactly one.
 - **Adding a country:** add its emergency number to `src/emergency.ts` and its helplines to `src/data/helplines.ts`. A test fails if a country has helplines but no emergency number.
 
+## Health information (MedlinePlus)
+
+The **Health information** pages show plain-language summaries from [MedlinePlus](https://medlineplus.gov) (US National Library of Medicine, public domain) in English and Spanish. The list of topics, with their English and Spanish MedlinePlus ids and the site topics they belong to, is `packages/resources/src/health-topics.ts`.
+
+- **How it updates:** the importer Lambda reads MedlinePlus's [daily XML file](https://medlineplus.gov/xml.html) when its event names the source (`{"sources":["medlineplus"]}`), cleans each summary with `sanitizeHtml` (a short allowlist of tags, https links only, `rel="noopener noreferrer"`) and upserts it into `health_topics`. A topic whose Spanish twin has changed, or that is missing, keeps its last good copy; nothing is ever deleted. The schedule is `health_import_schedule` in OpenTofu (daily by default, weekly on staging). Run it by hand with `aws lambda invoke --function-name swoli-staging-importer --payload '{"sources":["medlineplus"]}' out.json`.
+- **Adding a topic:** find the English topic and its `language-mapped-topic` id in the XML file, add a line to `health-topics.ts`, and run the importer.
+- **Credit:** every page shows "Courtesy of MedlinePlus from the National Library of Medicine", links to the original page and shows the refresh date. Do not add the NLM logo or suggest that NLM endorses the site.
+
 ## Database
 
 PostgreSQL 17 + PostGIS on RDS, reachable only from inside the VPC. The website connects as the limited `app` role with short-lived IAM tokens, so there is no database password in the web function. Schema changes:

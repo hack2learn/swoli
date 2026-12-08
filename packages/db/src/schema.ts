@@ -3,6 +3,7 @@ import {
   bigserial,
   boolean,
   customType,
+  date,
   doublePrecision,
   index,
   integer,
@@ -100,4 +101,34 @@ export const meetings = pgTable(
     index("meetings_fellowship_idx").on(t.fellowship),
     index("meetings_source_seen_idx").on(t.source, t.lastSeenAt),
   ],
+);
+
+/**
+ * Health information from MedlinePlus (US National Library of Medicine), one row per topic and language.
+ * The importer fills it; the website only reads it. The summary is already cleaned HTML.
+ */
+export const healthTopics = pgTable(
+  "health_topics",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    /** Our name for the topic, for example "alcohol-use-disorder". The list is in `@swoli/resources`. */
+    slug: text("slug").notNull(),
+    /** en or es */
+    language: text("language").notNull(),
+    medlineId: integer("medline_id").notNull(),
+    title: text("title").notNull(),
+    alsoCalled: text("also_called")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    summaryHtml: text("summary_html").notNull(),
+    /** The topic's page on MedlinePlus. */
+    sourceUrl: text("source_url").notNull(),
+    /** The date of the MedlinePlus file this came from. */
+    sourceDate: date("source_date", { mode: "string" }).notNull(),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [uniqueIndex("health_topics_slug_language_uq").on(t.slug, t.language)],
 );

@@ -1,0 +1,54 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import { firstParagraphPreview } from "@swoli/resources";
+import {
+  addictionName,
+  getMessages,
+  localePath,
+} from "../../../../i18n/index.ts";
+import { getAddictions } from "../../../../lib/addictions.ts";
+import { healthEntries } from "../../../../lib/health.ts";
+import { filterQuery } from "../../../../lib/resource-view.ts";
+
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const l = m.library;
+
+const topicSlug = Astro.locals.addiction;
+const addictions = topicSlug ? await getAddictions() : [];
+const topic = addictions.find((a) => a.slug === topicSlug);
+const topicName = topic ? addictionName(m, topic.slug, topic.name) : null;
+
+const query = filterQuery(Astro.url.searchParams);
+const entries = await healthEntries(locale, topicSlug);
+---
+
+<Base title={l.healthTitle} description={l.healthText}>
+  <div class="wrap page-wide">
+    <p class="crumb">
+      <a href={`${localePath(locale, "/resources")}${query}`}>
+        ← {l.allResources}
+      </a>
+    </p>
+    <h1>{l.healthTitle}</h1>
+    <p class="lead">{l.healthText}</p>
+    <p class="muted">{topicName ? l.showingFor(topicName) : l.showingAll}</p>
+
+    {entries.length === 0 && <p class="notice">{l.healthEmpty}</p>}
+
+    <div class="cards resource-cards">
+      {entries.map(({ spec, topic: t }) => (
+        <a
+          class="card"
+          href={`${localePath(locale, `/resources/health/${spec.slug}`)}${query}`}
+        >
+          <h3>{t.title}</h3>
+          <p>{firstParagraphPreview(t.summaryHtml)}</p>
+        </a>
+      ))}
+    </div>
+
+    <p class="muted disclaimer">{l.healthNotAdvice}</p>
+    <p class="muted disclaimer">{l.healthCredit}</p>
+  </div>
+</Base>

@@ -1,0 +1,57 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import { firstParagraphPreview } from "@swoli/resources";
+import { getMessages, localePath } from "../../../../i18n/index.ts";
+import { healthEntry } from "../../../../lib/health.ts";
+import { formatDate } from "../../../../lib/format.ts";
+import { filterQuery } from "../../../../lib/resource-view.ts";
+
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const l = m.library;
+
+const topic = await healthEntry(locale, Astro.params.slug ?? "");
+const query = filterQuery(Astro.url.searchParams);
+if (!topic) {
+  return Astro.redirect(
+    `${localePath(locale, "/resources/health")}${query}`,
+    302,
+  );
+}
+---
+
+<Base
+  title={topic.title}
+  description={firstParagraphPreview(topic.summaryHtml, 160)}
+>
+  <div class="wrap page-wide">
+    <p class="crumb">
+      <a href={`${localePath(locale, "/resources/health")}${query}`}>
+        ← {l.healthBack}
+      </a>
+    </p>
+    <h1>{topic.title}</h1>
+    {topic.alsoCalled.length > 0 && (
+      <p class="muted">
+        {l.healthAlsoCalled} {topic.alsoCalled.join(", ")}
+      </p>
+    )}
+
+    <div
+      class="health-body"
+      lang={topic.language}
+      set:html={topic.summaryHtml}
+    />
+
+    <p class="health-credit">
+      {l.healthCredit} ·
+      <a href={topic.sourceUrl} rel="noopener noreferrer" lang={topic.language}>
+        {l.healthReadOriginal}
+      </a>
+    </p>
+    <p class="muted disclaimer">{l.healthNotAdvice}</p>
+    <p class="muted disclaimer">
+      {l.healthUpdated(formatDate(locale, topic.sourceDate))}
+    </p>
+  </div>
+</Base>

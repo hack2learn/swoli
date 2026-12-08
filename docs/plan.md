@@ -1,6 +1,6 @@
 # Sober Way of Life: platform plan
 
-Status: agreed. Phases 0 and 1 done. Phase 2 done except the daily MedlinePlus import: the Meeting Finder (NA, AA, 20 more fellowships, friends and family), Help now and a curated Resources library are built. Phase 3 (accounts and user content) is next. Last updated 2026-12-08.
+Status: agreed. Phases 0 and 1 done. Phase 2 done: the Meeting Finder (NA, AA, 20 more fellowships, friends and family), Help now and a curated Resources library are built. Phase 3 (accounts and user content) is next. Last updated 2026-12-08.
 
 ## Goals
 
@@ -131,14 +131,14 @@ GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The rep
 
 **Phase 1: App skeleton** (done): layout and brand design (colors from the banner), header with addiction selector, Home/About/404, VPC and RDS, migrations, addiction list, SSR Lambda.
 
-**Phase 2: Meeting Finder and Resources** (done, except the MedlinePlus import below)
+**Phase 2: Meeting Finder and Resources** (done)
 
 - Meeting Finder: PostGIS "near me" and place search, map plus list, filters (day, time, online or in person, topic, language, who it is for, welcoming labels), paging, AA and 20 more fellowships through Reachout, NA through BMLT, friends and family fellowships. Staging keeps a small test sample (50 per alcohol or narcotics fellowship, 25 per other).
 - Help now: header button on every page (also on phones) and a page with the emergency number for the visitor's country, crisis and addiction helplines, CDC-based overdose guidance, a worldwide directory fallback and a quick exit button.
 - Resources: about 100 entries in English and Spanish across helplines, treatment finders, support programmes, the recovery reading library (Big Book, Twelve and Twelve, NA, Al-Anon and other fellowship literature, Hazelden as "Independent"), daily readings, tools, guides and harm reduction. The Resources page is a set of category cards (like the home page) with one page per category (`/resources/helplines`, `/resources/daily` and so on), filters for country, language and who it is for, and the site-wide topic filter.
 - Today's reading: one short passage a day from the book Recovery Dharma (CC BY-NC-SA 4.0, 40 passages in English and Spanish, quoted word for word) is shown in full on the home page and the Resources pages. AA's Daily Reflections, NA's Just for Today and Spiritual Principle a Day, and Hazelden's Thought for the Day stay as links: AA World Services and NA World Services do not allow their daily readings to be reprinted on other websites, and Hazelden requires written permission (requested; if granted, its reading moves inline with their credit line).
 - Weekly link check (GitHub Actions) that opens an issue for broken links and entries not re-verified in 180 days.
-- **Still to build:** a daily MedlinePlus import of health-topic summaries (English and Spanish) with credit.
+- Health information: 26 MedlinePlus topics (US National Library of Medicine, public domain) in English and Spanish, imported by the importer Lambda into the `health_topics` table (daily in production, weekly on staging), cleaned against an allowlist of tags, and shown at `/resources/health` and `/resources/health/<slug>` with "Courtesy of MedlinePlus from the National Library of Medicine", a link to the original and the refresh date. Topics are matched to site topics by a reviewed list (`packages/resources/src/health-topics.ts`); four wellbeing topics (mental health, stress, sleep, depression) appear under every topic. Nothing is ever deleted, so a failed download keeps the last copy. Visitors' browsers never contact MedlinePlus.
 
 **Phase 3: Accounts and user content**: our own sign-in pages on Cognito Essentials (passkeys plus passwords, username only, no email), recovery codes (10, stored as argon2id hashes) plus an optional verified email, a session cookie backed by a database table with CSRF protection, a profile with the addiction preference stored encrypted, then Stories, Events and Activities (Events and Activities reuse the place search and map), photo uploads with EXIF/GPS removed, reports and moderation (first 2 posts approved, 3 reports hide), an invisible proof-of-work puzzle plus rate limits against sign-up bots, WAF on prod, data export and account deletion. Ask AWS to raise the Lambda concurrency limit (10) first.
 

@@ -10,6 +10,13 @@ export * from "./types.ts";
 export { EMERGENCY_NUMBERS, emergencyFor } from "./emergency.ts";
 export { OVERDOSE } from "./overdose.ts";
 export {
+  HEALTH_TOPICS,
+  findHealthTopic,
+  healthTopicsFor,
+  type HealthTopicSpec,
+} from "./health-topics.ts";
+export { firstParagraphPreview, htmlToText, sanitizeHtml } from "./sanitize.ts";
+export {
   PASSAGES,
   PASSAGE_SOURCE,
   passageForDay,
