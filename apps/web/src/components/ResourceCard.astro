@@ -1,0 +1,121 @@
+---
+import { localized, type Resource } from "@swoli/resources";
+import { getMessages } from "../i18n/index.ts";
+import { countryName } from "../lib/country.ts";
+import { formatDate, languageName } from "../lib/format.ts";
+
+interface Props {
+  resource: Resource;
+  /** Show the contact buttons large, for the Help now page. */
+  prominent?: boolean;
+}
+
+const { resource: r, prominent = false } = Astro.props;
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const l = m.library;
+
+const countries = r.countries.filter((c) => c !== "*");
+const summary = localized(r.summary, locale);
+const note = r.note ? localized(r.note, locale) : null;
+---
+
+<article class:list={["resource", { prominent }]}>
+  <h3>
+    <a href={r.url} rel="noopener noreferrer" lang={r.languages[0]}>
+      {r.name}
+    </a>
+  </h3>
+  <p class="resource-org">
+    {r.organization !== r.name && r.organization}
+    <span
+      class={`label label-origin origin-${r.origin}`}
+      title={l.originTitle[r.origin]}
+    >
+      {l.origin[r.origin]}
+    </span>
+  </p>
+
+  <p>{summary}</p>
+  {note && <p class="resource-note">{note}</p>}
+
+  {r.contacts && r.contacts.length > 0 && (
+    <ul class="contacts">
+      {r.contacts.map((c) => (
+        <li>
+          <a
+            class={`contact contact-${c.kind}`}
+            href={c.href}
+            rel={c.kind === "chat" ? "noopener noreferrer" : undefined}
+          >
+            {c.kind === "call" && (
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                width="18"
+                height="18"
+              >
+                <path
+                  fill="currentColor"
+                  d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"
+                />
+              </svg>
+            )}
+            {c.kind === "text" && (
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                width="18"
+                height="18"
+              >
+                <path
+                  fill="currentColor"
+                  d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 9h12v2H6zm8 5H6v-2h8zm4-6H6V6h12z"
+                />
+              </svg>
+            )}
+            {c.kind === "chat" && (
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                width="18"
+                height="18"
+              >
+                <path
+                  fill="currentColor"
+                  d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+                />
+              </svg>
+            )}
+            <span>{localized(c.label, locale)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <div class="labels">
+    {r.access.map((a) => (
+      <span class={`label label-access access-${a}`}>{l.access[a]}</span>
+    ))}
+    {r.languages.map((code) => (
+      <span class="label label-language">{languageName(locale, code)}</span>
+    ))}
+    {countries.length > 0 && countries.length <= 3
+      ? countries.map((c) => (
+          <span class="label label-country">{countryName(locale, c)}</span>
+        ))
+      : countries.length === 0 && (
+          <span class="label label-country">{l.worldwide}</span>
+        )}
+  </div>
+
+  <p class="resource-foot">
+    <a href={r.url} rel="noopener noreferrer">
+      {m.help.visit}
+    </a>
+    <span class="muted">
+      · {m.help.checked(formatDate(locale, r.verified))}
+    </span>
+  </p>
+</article>

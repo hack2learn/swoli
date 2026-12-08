@@ -6,6 +6,7 @@ import {
   negotiateLocale,
   splitLocale,
 } from "./i18n/locales.ts";
+import { COUNTRY_COOKIE, parseCountryChoice } from "./lib/country.ts";
 import { ADDICTION_COOKIE, parseAddictionCookie } from "./lib/preferences.ts";
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -50,6 +51,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   context.locals.addiction = parseAddictionCookie(
     context.cookies.get(ADDICTION_COOKIE)?.value,
+  );
+
+  context.locals.country = parseCountryChoice(
+    context.cookies.get(COUNTRY_COOKIE)?.value,
   );
 
   const fromPath = splitLocale(pathname);

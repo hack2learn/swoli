@@ -1,0 +1,38 @@
+---
+import { countriesWithData } from "@swoli/resources";
+import { getMessages } from "../i18n/index.ts";
+import { OTHER_COUNTRY, countryOptions } from "../lib/country.ts";
+
+interface Props {
+  /** The country now in use, or null for another country. */
+  country: string | null;
+  /** Where to go back to once saved. */
+  next: string;
+  /** Show "Another country" (Help now) or "Everywhere" (Resources). */
+  otherLabel: string;
+  label: string;
+}
+
+const { country, next, otherLabel, label } = Astro.props;
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const options = countryOptions(locale, countriesWithData());
+---
+
+<form class="country-select" method="post" action="/preferences/country">
+  <input type="hidden" name="next" value={next} />
+  <label for="country">{label}</label>
+  <select id="country" name="country" data-auto-submit>
+    {options.map((o) => (
+      <option value={o.code} selected={o.code === country}>
+        {o.name}
+      </option>
+    ))}
+    <option value={OTHER_COUNTRY} selected={country === null}>
+      {otherLabel}
+    </option>
+  </select>
+  <noscript>
+    <button type="submit">{m.help.countryApply}</button>
+  </noscript>
+</form>

@@ -1,0 +1,32 @@
+---
+import { dailyReadings, localized } from "@swoli/resources";
+import { getMessages } from "../i18n/index.ts";
+
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const topic = Astro.locals.addiction;
+
+// The visitor's topic first, then the rest.
+const readings = dailyReadings().sort((a, b) => {
+  const rank = (r: typeof a) =>
+    topic && (r.topics === "all" || r.topics.includes(topic)) ? 0 : 1;
+  return rank(a) - rank(b);
+});
+---
+
+<section class="readings" aria-labelledby="readings-heading">
+  <h2 id="readings-heading">{m.library.readingsHeading}</h2>
+  <p class="muted">{m.library.readingsText}</p>
+  <ul>
+    {readings.map((r) => (
+      <li>
+        <a class="reading" href={r.url} rel="noopener noreferrer">
+          <strong>{r.name}</strong>
+          <span class="reading-org">{r.organization}</span>
+          <span class="reading-text">{localized(r.summary, locale)}</span>
+          <span class="reading-go">{m.library.readNow} →</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
