@@ -9,6 +9,12 @@ import type { LocalizedText, Resource, ResourceType } from "./types.ts";
 export * from "./types.ts";
 export { EMERGENCY_NUMBERS, emergencyFor } from "./emergency.ts";
 export { OVERDOSE } from "./overdose.ts";
+export {
+  PASSAGES,
+  PASSAGE_SOURCE,
+  passageForDay,
+  type Passage,
+} from "./data/passages.ts";
 
 export const RESOURCES: readonly Resource[] = [
   ...HELPLINES,
