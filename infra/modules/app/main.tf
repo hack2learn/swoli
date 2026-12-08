@@ -282,6 +282,8 @@ resource "aws_lambda_function" "importer" {
       DB_USER             = var.importer_db_user
       NODE_EXTRA_CA_CERTS = "/var/task/rds-global-bundle.pem"
       REACHOUT_API_KEY    = var.reachout_api_key == null ? "" : var.reachout_api_key
+      IMPORT_CAP_MAIN     = var.import_cap_main == null ? "" : tostring(var.import_cap_main)
+      IMPORT_CAP_OTHER    = var.import_cap_other == null ? "" : tostring(var.import_cap_other)
     }
   }
 

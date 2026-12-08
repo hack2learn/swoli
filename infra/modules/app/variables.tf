@@ -86,3 +86,15 @@ variable "reachout_api_key" {
   default     = null
   sensitive   = true
 }
+
+variable "import_cap_main" {
+  description = "Test sites only: most meetings kept for each alcohol or narcotics fellowship. Null keeps everything."
+  type        = number
+  default     = null
+}
+
+variable "import_cap_other" {
+  description = "Test sites only: most meetings kept for every other fellowship. Null keeps everything."
+  type        = number
+  default     = null
+}

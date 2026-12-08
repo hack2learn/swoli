@@ -15,6 +15,7 @@ import {
   type ReachoutOptions,
 } from "./reachout/client.ts";
 import { normalizeReachoutMeeting } from "./reachout/normalize.ts";
+import { SampleSet, type Caps } from "./sample.ts";
 import { countBySource, removeStale, upsertMeetings } from "./store.ts";
 
 export interface ImportResult {
@@ -137,6 +138,118 @@ async function importReachoutFellowship(
   return result;
 }
 
+/**
+ * Stores the chosen sample of one source, then removes everything else the source has. The usual safeguard
+ * against a source suddenly shrinking does not apply: here shrinking is the point.
+ */
+async function storeSample(
+  source: string,
+  label: string,
+  raw: number,
+  rows: NormalizedMeeting[],
+  runStart: Date,
+): Promise<ImportResult> {
+  const result: ImportResult = {
+    source: label,
+    fetched: raw,
+    stored: rows.length,
+  };
+  // An empty fetch is more likely a broken source than an empty one.
+  if (raw === 0) {
+    result.skippedRemoval = true;
+    return result;
+  }
+  if (rows.length) await upsertMeetings(dedupe(rows));
+  result.removed = await removeStale(source, runStart);
+  return result;
+}
+
+/** Like importReachoutFellowship, but keeps only a small sample of what the fellowship lists. */
+async function sampleReachoutFellowship(
+  code: string,
+  options: ReachoutOptions,
+  caps: Caps,
+  runStart: Date,
+): Promise<ImportResult> {
+  const samples = new SampleSet(caps);
+  let fetched = 0;
+  for await (const page of streamFellowshipMeetings(code, options)) {
+    fetched += page.length;
+    for (const raw of page) {
+      const row = normalizeReachoutMeeting(raw);
+      if (row) samples.add(row);
+    }
+  }
+  return storeSample(
+    `reachout:${code.toLowerCase()}`,
+    `Reachout: ${code}`,
+    fetched,
+    samples.selected(),
+    runStart,
+  );
+}
+
+/**
+ * Like importBmltServer for all servers at once, with one sample for the whole fellowship (so the cap is not
+ * applied once per server). A server that cannot be read keeps its existing listings.
+ */
+async function sampleBmltServers(
+  caps: Caps,
+  runStart: Date,
+  deadline: number,
+  results: ImportResult[],
+): Promise<void> {
+  const samples = new SampleSet(caps);
+  const read: { server: BmltServer; fetched: number }[] = [];
+
+  for (const server of await fetchServerList()) {
+    if (Date.now() > deadline) break;
+    try {
+      const formatIndex = buildFormatIndex(await fetchServerFormats(server));
+      const raw = await fetchServerMeetings(server);
+      for (const r of raw) {
+        const row = normalizeBmltMeeting(r, server, formatIndex);
+        if (row) samples.add(row);
+      }
+      read.push({ server, fetched: raw.length });
+    } catch (error) {
+      console.error(
+        `Import failed for ${server.name}`,
+        error instanceof Error ? error.message : "unknown",
+      );
+      results.push({
+        source: server.name,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const chosen = samples.selected();
+  for (const { server, fetched } of read) {
+    const source = `bmlt:${server.id}`;
+    try {
+      results.push(
+        await storeSample(
+          source,
+          server.name,
+          fetched,
+          chosen.filter((r) => r.source === source),
+          runStart,
+        ),
+      );
+    } catch (error) {
+      console.error(
+        `Import failed for ${server.name}`,
+        error instanceof Error ? error.message : "unknown",
+      );
+      results.push({
+        source: server.name,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+}
+
 export interface ImportOptions {
   sources?: SourceName[];
   /** Reachout fellowship codes to read. Defaults to every fellowship (with an API key) or the small ones (without). */
@@ -144,6 +257,8 @@ export interface ImportOptions {
   /** Reachout fellowship codes to leave out of this run. */
   skipFellowships?: string[];
   reachoutApiKey?: string;
+  /** Keep only a small test sample of each fellowship (staging). Unset keeps everything. */
+  caps?: Caps;
   /** Stop starting new work after this time (epoch milliseconds). */
   deadline: number;
 }
@@ -171,7 +286,9 @@ export async function importAll(
     }
   };
 
-  if (sources.includes("bmlt")) {
+  if (sources.includes("bmlt") && options.caps) {
+    await sampleBmltServers(options.caps, runStart, options.deadline, results);
+  } else if (sources.includes("bmlt")) {
     for (const server of await fetchServerList()) {
       if (Date.now() > options.deadline) break;
       await run(server.name, () => importBmltServer(server, runStart));
@@ -189,7 +306,9 @@ export async function importAll(
       (c) => !skip.has(c),
     )) {
       await run(`Reachout: ${code}`, () =>
-        importReachoutFellowship(code, reachout, runStart),
+        options.caps
+          ? sampleReachoutFellowship(code, reachout, options.caps, runStart)
+          : importReachoutFellowship(code, reachout, runStart),
       );
     }
   }

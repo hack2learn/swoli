@@ -1,5 +1,5 @@
 import { getDb, schema } from "@swoli/db";
-import { and, count, eq, lt, sql } from "drizzle-orm";
+import { count, eq, sql } from "drizzle-orm";
 import type { NormalizedMeeting } from "./normalize.ts";
 
 const BATCH = 400;
@@ -64,15 +64,29 @@ export async function countBySource(source: string): Promise<number> {
   return Number(row?.n ?? 0);
 }
 
-/** Removes meetings of one source that were not in the latest successful fetch. */
+const DELETE_BATCH = 5000;
+
+/**
+ * Removes meetings of one source that were not in the latest successful fetch. Deleting in batches keeps each
+ * statement short, so a large clean-up does not hold up the rest of the database.
+ */
 export async function removeStale(
   source: string,
   runStart: Date,
 ): Promise<number> {
-  const m = schema.meetings;
-  const removed = await getDb()
-    .delete(m)
-    .where(and(eq(m.source, source), lt(m.lastSeenAt, runStart)))
-    .returning({ id: m.id });
-  return removed.length;
+  const db = getDb();
+  let removed = 0;
+  for (;;) {
+    const result = await db.execute(sql`
+      delete from meetings
+      where id in (
+        select id from meetings
+        where source = ${source} and last_seen_at < ${runStart.toISOString()}::timestamptz
+        limit ${DELETE_BATCH}
+      )
+    `);
+    const n = result.rowCount ?? 0;
+    removed += n;
+    if (n < DELETE_BATCH) return removed;
+  }
 }

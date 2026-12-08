@@ -89,6 +89,11 @@ module "app" {
   db_master_secret_arn = module.database.master_secret_arn
   map_api_key          = data.external.maps_key.result.key
   reachout_api_key     = var.reachout_api_key
+
+  # A small test set is plenty here: 50 meetings for each alcohol or narcotics fellowship, 25 for the rest,
+  # kept near the test cities.
+  import_cap_main  = 50
+  import_cap_other = 25
 }
 
 output "site_url" {
