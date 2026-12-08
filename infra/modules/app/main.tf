@@ -360,3 +360,22 @@ resource "aws_scheduler_schedule" "importer_large" {
     }
   }
 }
+
+resource "aws_scheduler_schedule" "importer_health" {
+  name                = "${var.name}-import-health-topics"
+  schedule_expression = var.health_import_schedule
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_lambda_function.importer.arn
+    role_arn = aws_iam_role.scheduler.arn
+    input    = jsonencode({ sources = ["medlineplus"] })
+
+    retry_policy {
+      maximum_retry_attempts = 0
+    }
+  }
+}

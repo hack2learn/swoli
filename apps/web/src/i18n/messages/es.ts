@@ -358,6 +358,18 @@ export const es: Messages = {
       app: "Aplicación",
     },
     worldwide: "En todo el mundo",
+    healthTitle: "Información de salud",
+    healthText:
+      "Resúmenes en lenguaje sencillo de la Biblioteca Nacional de Medicina de EE. UU. sobre adicciones, tratamiento y cómo cuidarse en la recuperación.",
+    healthCredit:
+      "Cortesía de MedlinePlus de la Biblioteca Nacional de Medicina de EE. UU.",
+    healthReadOriginal: "Leer esto en MedlinePlus",
+    healthUpdated: (date) => `Última actualización desde MedlinePlus: ${date}`,
+    healthAlsoCalled: "También se llama:",
+    healthNotAdvice:
+      "Información general, no es consejo médico. Si piensa dejar el alcohol o algunas drogas, hable primero con un médico, porque dejarlos de golpe puede ser peligroso.",
+    healthEmpty: "Todavía no hay información de salud para este tema.",
+    healthBack: "Toda la información de salud",
     credit:
       "Estos recursos provienen de las organizaciones enlazadas. No cobramos por incluir a nadie y que aparezcan aquí no significa que los recomendemos.",
   },

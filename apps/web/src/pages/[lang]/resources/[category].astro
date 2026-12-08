@@ -10,6 +10,7 @@ import {
   RESOURCE_CATEGORIES,
   findCategory,
 } from "../../../lib/resource-categories.ts";
+import { healthEntries } from "../../../lib/health.ts";
 import { filterQuery, parseResourceView } from "../../../lib/resource-view.ts";
 
 const locale = Astro.locals.locale;
@@ -39,12 +40,19 @@ const items = find(category.types);
 const isDaily = category.slug === "daily";
 const query = filterQuery(params);
 const title = l[category.title] as string;
+const health = (await healthEntries(locale, topicSlug)).length;
 const chips = RESOURCE_CATEGORIES.map((c) => ({
   slug: c.slug,
   title: l[c.title] as string,
   href: `${localePath(locale, `/resources/${c.slug}`)}${query}`,
   count: find(c.types).length + (c.slug === "daily" ? 1 : 0),
 }));
+chips.splice(chips.length - 1, 0, {
+  slug: "health",
+  title: l.healthTitle,
+  href: `${localePath(locale, "/resources/health")}${query}`,
+  count: health,
+});
 ---
 
 <Base title={title} description={l[category.text] as string}>

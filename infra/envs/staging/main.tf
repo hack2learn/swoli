@@ -94,6 +94,9 @@ module "app" {
   # kept near the test cities.
   import_cap_main  = 50
   import_cap_other = 25
+
+  # Weekly on staging (Wednesdays); production keeps the daily default.
+  health_import_schedule = "cron(0 7 ? * WED *)"
 }
 
 output "site_url" {

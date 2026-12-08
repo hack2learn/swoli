@@ -15,6 +15,7 @@ import {
   type ReachoutOptions,
 } from "./reachout/client.ts";
 import { normalizeReachoutMeeting } from "./reachout/normalize.ts";
+import { importMedlinePlus } from "./medlineplus/import.ts";
 import { SampleSet, type Caps } from "./sample.ts";
 import { countBySource, removeStale, upsertMeetings } from "./store.ts";
 
@@ -27,7 +28,7 @@ export interface ImportResult {
   error?: string;
 }
 
-export type SourceName = "bmlt" | "reachout";
+export type SourceName = "bmlt" | "reachout" | "medlineplus";
 
 /** Without an API key Reachout allows 10 requests a minute, so only these small fellowships are read. */
 export const FREE_TIER_FELLOWSHIPS = ["AL-ANON", "NAR-ANON", "GAM-ANON"];
@@ -311,6 +312,11 @@ export async function importAll(
           : importReachoutFellowship(code, reachout, runStart),
       );
     }
+  }
+
+  // Health topics have their own, much slower schedule, so they are only read when asked for by name.
+  if (sources.includes("medlineplus")) {
+    await run("MedlinePlus", importMedlinePlus);
   }
 
   return {

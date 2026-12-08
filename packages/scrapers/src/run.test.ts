@@ -17,6 +17,14 @@ vi.mock("./store.ts", () => ({
   },
 }));
 
+vi.mock("./medlineplus/import.ts", () => ({
+  importMedlinePlus: async () => ({
+    source: "MedlinePlus",
+    fetched: 52,
+    stored: 52,
+  }),
+}));
+
 vi.mock("./reachout/client.ts", () => ({
   streamFellowshipMeetings: async function* () {
     for (const page of pages) yield page;
@@ -89,5 +97,23 @@ describe("importAll with caps", () => {
     });
     expect(out.results[0]).toMatchObject({ stored: 120 });
     expect(stored.flat()).toHaveLength(120);
+  });
+
+  it("reads MedlinePlus only when asked for by name", async () => {
+    const named = await importAll({
+      sources: ["medlineplus"],
+      deadline: Date.now() + 60_000,
+    });
+    expect(named.results).toEqual([
+      { source: "MedlinePlus", fetched: 52, stored: 52 },
+    ]);
+    const byDefault = await importAll({
+      sources: ["reachout"],
+      fellowships: [],
+      deadline: Date.now() + 60_000,
+    });
+    expect(byDefault.results.some((r) => r.source === "MedlinePlus")).toBe(
+      false,
+    );
   });
 });

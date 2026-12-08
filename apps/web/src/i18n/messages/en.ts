@@ -347,6 +347,18 @@ export const en: Messages = {
       app: "App",
     },
     worldwide: "Worldwide",
+    healthTitle: "Health information",
+    healthText:
+      "Plain-language summaries from the US National Library of Medicine on addiction, treatment, and staying well in recovery.",
+    healthCredit:
+      "Courtesy of MedlinePlus from the National Library of Medicine",
+    healthReadOriginal: "Read this on MedlinePlus",
+    healthUpdated: (date) => `Last refreshed from MedlinePlus on ${date}`,
+    healthAlsoCalled: "Also called:",
+    healthNotAdvice:
+      "General information, not medical advice. If you are thinking about stopping alcohol or some drugs, talk to a doctor first, because stopping suddenly can be dangerous.",
+    healthEmpty: "No health information is available for this topic yet.",
+    healthBack: "All health information",
     credit:
       "These resources come from the organisations linked. We do not take payment to list anyone, and listing is not an endorsement.",
   },

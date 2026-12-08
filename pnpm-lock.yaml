@@ -320,6 +320,9 @@ importers:
       '@swoli/db':
         specifier: workspace:*
         version: link:../db
+      '@swoli/resources':
+        specifier: workspace:*
+        version: link:../resources
       drizzle-orm:
         specifier: ^0.45.4
         version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)

@@ -90,3 +90,38 @@ export async function removeStale(
     if (n < DELETE_BATCH) return removed;
   }
 }
+
+export interface HealthTopicRow {
+  slug: string;
+  language: string;
+  medlineId: number;
+  title: string;
+  alsoCalled: string[];
+  summaryHtml: string;
+  sourceUrl: string;
+  /** The date of the MedlinePlus file (YYYY-MM-DD). */
+  sourceDate: string;
+}
+
+/** Adds new health topics and updates existing ones. Nothing is ever deleted, so a bad run cannot empty the page. */
+export async function upsertHealthTopics(
+  rows: HealthTopicRow[],
+): Promise<void> {
+  if (rows.length === 0) return;
+  const t = schema.healthTopics;
+  await getDb()
+    .insert(t)
+    .values(rows.map((r) => ({ ...r, fetchedAt: sql`now()` })))
+    .onConflictDoUpdate({
+      target: [t.slug, t.language],
+      set: {
+        medlineId: sql`excluded.medline_id`,
+        title: sql`excluded.title`,
+        alsoCalled: sql`excluded.also_called`,
+        summaryHtml: sql`excluded.summary_html`,
+        sourceUrl: sql`excluded.source_url`,
+        sourceDate: sql`excluded.source_date`,
+        fetchedAt: sql`now()`,
+      },
+    });
+}

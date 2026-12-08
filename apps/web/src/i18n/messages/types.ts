@@ -227,6 +227,15 @@ export interface Messages {
     access: Record<"free" | "paid" | "audio" | "sign" | "app", string>;
     worldwide: string;
     credit: string;
+    healthTitle: string;
+    healthText: string;
+    healthCredit: string;
+    healthReadOriginal: string;
+    healthUpdated: (date: string) => string;
+    healthAlsoCalled: string;
+    healthNotAdvice: string;
+    healthEmpty: string;
+    healthBack: string;
   };
   comingSoon: {
     badge: string;
