@@ -73,7 +73,7 @@ export const HELPLINES: Resource[] = [
     },
     countries: ["US"],
     languages: ["en", "es"],
-    topics: "all",
+    topics: ["alcohol", "narcotics", "cannabis", "nicotine"],
     audience: "both",
     access: ["free"],
     contacts: [
@@ -184,7 +184,7 @@ export const HELPLINES: Resource[] = [
     },
     countries: ["US"],
     languages: ["es"],
-    topics: "all",
+    topics: ["alcohol", "narcotics", "cannabis"],
     audience: "family",
     access: ["free"],
     contacts: [
@@ -243,7 +243,7 @@ export const HELPLINES: Resource[] = [
     },
     countries: ["MX"],
     languages: ["es"],
-    topics: "all",
+    topics: ["alcohol", "narcotics", "cannabis", "nicotine"],
     audience: "both",
     access: ["free"],
     contacts: [call("800 911 2000", "+528009112000")],

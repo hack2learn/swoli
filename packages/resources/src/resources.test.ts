@@ -150,6 +150,33 @@ describe("finding resources", () => {
     expect(gambling.some((r) => r.id === "program-smart")).toBe(true);
   });
 
+  it("never returns an entry for another topic", () => {
+    for (const { slug } of ADDICTIONS) {
+      for (const r of findResources({ topic: slug })) {
+        expect(
+          r.topics === "all" || r.topics.includes(slug),
+          `${r.id} was returned for ${slug}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("keeps fellowship daily readings to their own topic", () => {
+    const alcohol = findResources({ type: "daily", topic: "alcohol" }).map(
+      (r) => r.id,
+    );
+    expect(alcohol).toContain("daily-aa-reflections");
+    expect(alcohol).not.toContain("daily-na-jft");
+    expect(alcohol).not.toContain("daily-na-spad");
+    const narcotics = findResources({ type: "daily", topic: "narcotics" }).map(
+      (r) => r.id,
+    );
+    expect(narcotics).toContain("daily-na-jft");
+    expect(narcotics).not.toContain("daily-aa-reflections");
+    // A topic with no daily reading shows none, rather than readings for something else.
+    expect(findResources({ type: "daily", topic: "gambling" })).toEqual([]);
+  });
+
   it("filters by language and by audience", () => {
     expect(
       findResources({ language: "es" }).every((r) =>

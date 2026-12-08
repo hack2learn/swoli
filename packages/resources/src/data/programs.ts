@@ -145,7 +145,7 @@ const programs: Program[] = [
     url: "https://lifering.org",
     en: "Secular, abstinence-based, self-directed recovery with online and local meetings, a chat room and email groups.",
     es: "Recuperación laica, basada en la abstinencia y dirigida por uno mismo, con reuniones en línea y locales, sala de chat y grupos por correo.",
-    topics: "all",
+    topics: ["alcohol", "narcotics", "cannabis"],
     languages: ["en"],
     order: 12,
   },
