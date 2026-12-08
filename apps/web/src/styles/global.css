@@ -1680,3 +1680,59 @@ button.secondary:hover {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Phones: logo and Help now on the first row; the topic menu, language and display buttons share the second
+ * row, with the display button at the right edge so its panel opens inside the screen; navigation below.
+ * A grid keeps the rows fixed whatever the language.
+ */
+@media (max-width: 40rem) {
+  .site-header .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.5rem;
+  }
+
+  .brand {
+    grid-column: 1;
+    grid-row: 1;
+    flex: none;
+  }
+
+  .help-button {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .addiction-select {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+    margin-inline-start: 0;
+  }
+
+  .addiction-select select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .language-menu {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .display-menu {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .site-nav {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .display-panel {
+    width: min(17rem, calc(100vw - 2rem));
+  }
+}
