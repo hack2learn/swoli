@@ -179,10 +179,9 @@ describe("normalizeReachoutMeeting", () => {
         "deaf",
         "dual_diagnosis",
         "fragrance_free",
-        "native_american",
+        "bipoc",
         "open",
         "outdoor",
-        "people_of_color",
         "professionals",
         "secular_friendly",
         "seniors",
@@ -254,7 +253,7 @@ describe("normalizeReachoutMeeting", () => {
       "speaker",
       "step_study",
       "wheelchair",
-      "young_people",
+      "youth",
     ]);
   });
 });

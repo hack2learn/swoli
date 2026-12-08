@@ -50,12 +50,12 @@ describe("meeting types", () => {
     ]);
   });
 
-  it("maps LGBTQIA+ and young people", () => {
+  it("maps LGBTQIA+ and youth", () => {
     expect(tagsFor({ format_shared_id_list: "3,4,2" })).toEqual([
       "lgbtq",
       "lgbtq_friendly",
       "open",
-      "young_people",
+      "youth",
     ]);
   });
 
@@ -73,7 +73,7 @@ describe("meeting types", () => {
       "lgbtq_friendly",
       "open",
     ]);
-    expect(tagsFor({ formats: "o,y" })).toEqual(["open", "young_people"]);
+    expect(tagsFor({ formats: "o,y" })).toEqual(["open", "youth"]);
   });
 
   it("ignores types it does not know or that have no standard code", () => {
