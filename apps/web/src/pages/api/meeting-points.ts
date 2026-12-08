@@ -21,8 +21,9 @@ const json = (body: unknown, status = 200) =>
  * list does not wait for them.
  */
 export const GET: APIRoute = async ({ url, request, locals }) => {
-  const lang = url.searchParams.get("lang");
-  const locale = isLocale(lang) ? lang : locals.locale;
+  // "ui" is the site language. ("lang" is the finder's own language filter.)
+  const ui = url.searchParams.get("ui");
+  const locale = isLocale(ui) ? ui : locals.locale;
   const query = parseFinderQuery(url.searchParams);
   if (query.lat == null || query.venue === "online") return json([]);
   if (!databaseConfigured()) return json([], 503);

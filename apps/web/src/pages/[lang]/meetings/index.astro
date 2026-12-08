@@ -128,7 +128,7 @@ const onlineHref = `${basePath}?${finderParams({ venue: "online" })}`;
 // The map loads its pins after the page, for the same filters (but not the page number).
 const pointsUrl = `/api/meeting-points?${new URLSearchParams([
   ...hiddenParams,
-  ["lang", locale],
+  ["ui", locale],
 ])}`;
 const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
 ---
