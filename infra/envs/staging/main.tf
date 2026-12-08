@@ -74,11 +74,6 @@ module "database" {
   subnet_ids                = module.network.private_subnet_ids
   client_security_group_ids = [module.app.security_group_id]
   deletion_protection       = false
-
-  # About 450,000 meetings (AA alone is over 260,000) do not fit in the 1 GB of a db.t4g.micro: it ran out of
-  # memory and swapped, so everything timed out.
-  instance_class    = "db.t4g.small"
-  apply_immediately = true
 }
 
 module "app" {

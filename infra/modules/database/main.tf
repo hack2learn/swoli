@@ -64,7 +64,6 @@ resource "aws_db_instance" "this" {
   publicly_accessible    = false
   multi_az               = false
 
-  apply_immediately          = var.apply_immediately
   backup_retention_period    = 7
   auto_minor_version_upgrade = true
   copy_tags_to_snapshot      = true

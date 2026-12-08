@@ -45,9 +45,3 @@ variable "master_username" {
   type    = string
   default = "swoli_admin"
 }
-
-variable "apply_immediately" {
-  description = "Apply changes such as a new instance size now instead of in the next maintenance window."
-  type        = bool
-  default     = false
-}
