@@ -1,0 +1,32 @@
+---
+import { findResources, localized } from "@swoli/resources";
+import { getMessages } from "../i18n/index.ts";
+
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+
+// Only readings for the visitor's topic. With no topic chosen, all of them.
+const readings = findResources({
+  type: "daily",
+  topic: Astro.locals.addiction,
+}).sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
+---
+
+{readings.length > 0 && (
+  <section class="readings" aria-labelledby="readings-heading">
+    <h2 id="readings-heading">{m.library.readingsHeading}</h2>
+    <p class="muted">{m.library.readingsText}</p>
+    <ul>
+      {readings.map((r) => (
+        <li>
+          <a class="reading" href={r.url} rel="noopener noreferrer">
+            <strong>{r.name}</strong>
+            <span class="reading-org">{r.organization}</span>
+            <span class="reading-text">{localized(r.summary, locale)}</span>
+            <span class="reading-go">{m.library.readNow} →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

@@ -12,6 +12,8 @@ export const en: Messages = {
     events: "Events",
     stories: "Stories",
     about: "About",
+    help: "Help now",
+    helpTitle: "Help now: emergency numbers and helplines",
   },
   selectors: {
     addictionLabel: "Topic",
@@ -53,10 +55,10 @@ export const en: Messages = {
     },
     resources: {
       card: "Resources",
-      cardText: "Trusted articles, tools and helplines.",
+      cardText: "Helplines, recovery reading, tools and guides.",
       title: "Resources",
       summary:
-        "Trusted articles, tools and helplines, kept up to date automatically.",
+        "Helplines, recovery reading, tools and guides from governments, non-profits and the fellowships.",
     },
     activities: {
       card: "Sober activities",
@@ -228,6 +230,112 @@ export const en: Messages = {
     meetingType: "Meeting type",
     notFound: "We couldn't find that meeting. It may have been removed.",
     mapAttribution: "Map data",
+  },
+  help: {
+    title: "Help now",
+    lead: "If someone is in immediate danger, call the emergency number first. Everything here is free to read, and nothing you do on this page is recorded.",
+    emergencyHeading: "Emergency",
+    emergencyUnknown:
+      "We don't have the emergency number for this country yet. On many mobile phones, 112 connects you to local emergency services. Choose your country below to see local helplines.",
+    callNumber: (number) => `Call ${number}`,
+    countryLabel: "Your country",
+    countryOther: "Another country",
+    countryApply: "Show",
+    countryNote:
+      "Used only to show the right numbers. Your choice is kept in a cookie on your device, not on our servers.",
+    countryGuessed:
+      "We guessed this from your browser's language. We never use your location.",
+    showingFor: (country) => `Showing numbers for ${country}.`,
+    crisisHeading: "Crisis and emotional support",
+    addictionHeading: "Alcohol, drugs and other addictions",
+    noLocal:
+      "We don't have local helplines for this country yet. These directories list helplines around the world.",
+    elsewhereHeading: "Other countries",
+    elsewhereText:
+      "If your country is not listed, these directories list verified helplines worldwide.",
+    overdoseHeading: "Think someone is overdosing?",
+    overdoseSigns: "Signs",
+    overdoseSteps: "What to do",
+    overdoseSource: (source) => `Based on guidance from ${source} and SAMHSA.`,
+    overdoseMore: "Read the full guidance",
+    quickExit: "Quick exit",
+    quickExitHelp:
+      "Leaves this site at once and replaces this page in your history, so Back does not return here. You can also press Esc three times.",
+    moreHeading: "More help",
+    moreText:
+      "Find meetings, recovery reading, daily readings, self-help tools and guides.",
+    browseResources: "Browse all resources",
+    disclaimer:
+      "We list only services run by governments, non-profits and the fellowships themselves, never paid referral lines. Numbers change; if one does not work, use the organisation's website. This page is not medical advice.",
+    checked: (date) => `Checked ${date}`,
+    visit: "Visit site",
+  },
+  library: {
+    helpBannerTitle: "Need help right now?",
+    helpBannerText: "Emergency numbers and helplines for your country.",
+    helpBannerLink: "Help now",
+    readingsHeading: "Today's readings",
+    readingsText:
+      "Free daily readings, on the fellowships' own websites. We link to them and never copy them.",
+    readNow: "Read today's reading",
+    filtersHeading: "Filter",
+    countryLabel: "Country",
+    anyCountry: "Everywhere",
+    languageLabel: "Language",
+    anyLanguage: "Any language",
+    audienceLabel: "For",
+    audienceAny: "Anyone",
+    audienceRecovery: "People in recovery",
+    audienceFamily: "Friends and family",
+    showingFor: (topic) => `Showing resources for ${topic}.`,
+    showingAll: "Showing resources for every topic.",
+    apply: "Apply",
+    empty:
+      "Nothing matches these filters yet. Try a different topic, language or country.",
+    sectionHelplines: "Helplines",
+    sectionHelplinesText: "Free lines you can call, text or chat with.",
+    sectionTreatment: "Finding treatment",
+    sectionTreatmentText:
+      "Directories and services for professional treatment.",
+    sectionProgram: "Support groups and online meetings",
+    sectionProgramText:
+      "Fellowships and communities. Find meetings near you in the Meeting finder.",
+    sectionLiterature: "Recovery reading",
+    sectionLiteratureText:
+      "Books and pamphlets, free to read on the publishers' own sites wherever they offer that.",
+    sectionTool: "Self-help tools",
+    sectionToolText:
+      "Apps and worksheets from governments, universities and non-profits.",
+    sectionGuide: "Guides and information",
+    sectionGuideText:
+      "Plain information on substances, treatment and recovery.",
+    sectionHarm: "Overdose prevention and harm reduction",
+    sectionHarmText:
+      "Practical safety information, written to keep people alive.",
+    origin: {
+      fellowship: "Fellowship",
+      government: "Government",
+      nonprofit: "Non-profit",
+      university: "University",
+      independent: "Independent",
+    },
+    originTitle: {
+      fellowship: "Published or run by the fellowship itself",
+      government: "Run by a government agency",
+      nonprofit: "Run by a non-profit organisation",
+      university: "From a university",
+      independent: "Not published by a fellowship",
+    },
+    access: {
+      free: "Free",
+      paid: "Paid",
+      audio: "Audio",
+      sign: "Sign language",
+      app: "App",
+    },
+    worldwide: "Worldwide",
+    credit:
+      "These resources come from the organisations linked. We do not take payment to list anyone, and listing is not an endorsement.",
   },
   comingSoon: {
     badge: "Coming soon",

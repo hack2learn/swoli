@@ -387,8 +387,8 @@ button:hover {
   margin-inline-start: 0.35em;
 }
 
-/* Below desktop width: logo and language menu on the first row, navigation next, topic menu last. */
-@media (max-width: 64rem) {
+/* Below desktop width: logo, Help now and language menu on the first row, navigation next, topic menu last. */
+@media (max-width: 72rem) {
   .brand {
     order: 1;
     flex: 1;
@@ -945,4 +945,420 @@ button.secondary:hover {
 .page-gap {
   color: var(--muted);
   padding: 0 0.2rem;
+}
+
+/* Help now */
+:root {
+  --help: #c23b1e;
+  --help-dark: #9f2e15;
+}
+
+.help-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  background: var(--help);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(159, 46, 21, 0.35);
+}
+
+.help-button:hover,
+.help-button:focus-visible {
+  background: var(--help-dark);
+}
+
+.help-button[aria-current="page"] {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+
+@media (max-width: 72rem) {
+  .help-button {
+    order: 2;
+  }
+}
+
+.help-page {
+  padding-bottom: 5rem;
+}
+
+.help-page section {
+  margin-block: 1.75rem;
+}
+
+.quick-exit {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 30;
+  padding: 0.7rem 1.2rem;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #1f2a44;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.quick-exit:hover,
+.quick-exit:focus-visible {
+  background: #000;
+}
+
+.quick-exit-help {
+  max-width: 44rem;
+  margin: 0.25rem 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.emergency {
+  background: #fff;
+  border: 2px solid var(--help);
+  border-radius: var(--radius);
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.emergency h2 {
+  color: var(--help-dark);
+}
+
+.emergency-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.emergency-call {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 14rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  background: var(--help);
+  color: #fff;
+  text-decoration: none;
+}
+
+.emergency-call:hover,
+.emergency-call:focus-visible {
+  background: var(--help-dark);
+}
+
+.emergency-number {
+  font-family: var(--font-heading);
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.emergency-label {
+  font-size: 0.95rem;
+}
+
+.emergency-action {
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.country-bar {
+  margin-block: 1.25rem;
+}
+
+.country-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.country-select select {
+  max-width: 18rem;
+}
+
+.country-bar .muted {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+/* Resource cards */
+.resource-list {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 52rem) {
+  .resource-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.resource {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.resource h3 {
+  margin: 0 0 0.15rem;
+  font-size: 1.1rem;
+}
+
+.resource h3 a {
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.resource h3 a:hover,
+.resource h3 a:focus-visible {
+  text-decoration: underline;
+}
+
+.resource p {
+  margin: 0.35rem 0;
+}
+
+.resource-org {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.resource-org .label {
+  margin-inline-start: 0.4rem;
+}
+
+.resource-note {
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: #fff8e1;
+  border-radius: 8px;
+  padding: 0.3rem 0.6rem;
+}
+
+.resource-foot {
+  font-size: 0.88rem;
+}
+
+.resource-foot .muted {
+  margin-inline-start: 0.35em;
+}
+
+.contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0.6rem 0;
+  padding: 0;
+}
+
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.contact:hover,
+.contact:focus-visible {
+  background: #08204a;
+}
+
+.contact-text,
+.contact-chat {
+  background: var(--blue);
+}
+
+.resource.prominent .contact {
+  font-size: 1.1rem;
+  min-height: 3rem;
+}
+
+.label-origin {
+  background: #eef2f7;
+  color: var(--muted);
+}
+
+.origin-fellowship {
+  background: #eaf3ff;
+  color: var(--navy);
+}
+
+.origin-government {
+  background: #e7f3e7;
+  color: var(--green-dark);
+}
+
+.origin-independent {
+  background: #fff;
+  color: var(--muted);
+  border: 1px dashed #b9c4d3;
+}
+
+.label-access {
+  background: #e8f6e8;
+  color: var(--green-dark);
+}
+
+.access-paid {
+  background: #fff1d6;
+  color: #7a4b00;
+}
+
+.label-country {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+/* Resources page */
+.help-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block: 1.25rem;
+  padding: 0.9rem 1.2rem;
+  border: 2px solid var(--help);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.help-banner strong {
+  display: block;
+  color: var(--help-dark);
+}
+
+.button-help {
+  background: var(--help);
+  font-weight: 800;
+}
+
+.button-help:hover {
+  background: var(--help-dark);
+}
+
+.resource-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: end;
+  margin-block: 1.25rem 0.5rem;
+}
+
+.resource-filters label {
+  display: grid;
+  gap: 0.2rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.page-wide section {
+  margin-block: 1.75rem;
+}
+
+.disclaimer {
+  margin-top: 2rem;
+  font-size: 0.9rem;
+}
+
+/* Today's readings */
+.readings {
+  margin-block: 1.75rem;
+}
+
+.readings ul {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+@media (min-width: 52rem) {
+  .readings ul {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+}
+
+.reading {
+  display: grid;
+  gap: 0.2rem;
+  height: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.reading:hover,
+.reading:focus-visible {
+  border-color: var(--blue);
+}
+
+.reading strong {
+  color: var(--navy);
+  font-family: var(--font-heading);
+}
+
+.reading-org {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.reading-text {
+  font-size: 0.95rem;
+}
+
+.reading-go {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+/* Overdose guidance */
+.overdose {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--help);
+  border-radius: var(--radius);
+  padding: 0.25rem 1.25rem 1rem;
+}
+
+.overdose-columns {
+  display: grid;
+  gap: 0 2rem;
+}
+
+@media (min-width: 52rem) {
+  .overdose-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.overdose h3 {
+  margin-bottom: 0.25rem;
+}
+
+.overdose li {
+  margin-block: 0.3rem;
 }

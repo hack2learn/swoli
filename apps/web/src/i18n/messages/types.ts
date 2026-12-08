@@ -22,6 +22,8 @@ export interface Messages {
     events: string;
     stories: string;
     about: string;
+    help: string;
+    helpTitle: string;
   };
   selectors: {
     addictionLabel: string;
@@ -137,6 +139,83 @@ export interface Messages {
     meetingType: string;
     notFound: string;
     mapAttribution: string;
+  };
+  help: {
+    title: string;
+    lead: string;
+    emergencyHeading: string;
+    emergencyUnknown: string;
+    callNumber: (number: string) => string;
+    countryLabel: string;
+    countryOther: string;
+    countryApply: string;
+    countryNote: string;
+    countryGuessed: string;
+    showingFor: (country: string) => string;
+    crisisHeading: string;
+    addictionHeading: string;
+    noLocal: string;
+    elsewhereHeading: string;
+    elsewhereText: string;
+    overdoseHeading: string;
+    overdoseSigns: string;
+    overdoseSteps: string;
+    overdoseSource: (source: string) => string;
+    overdoseMore: string;
+    quickExit: string;
+    quickExitHelp: string;
+    moreHeading: string;
+    moreText: string;
+    browseResources: string;
+    disclaimer: string;
+    checked: (date: string) => string;
+    visit: string;
+  };
+  library: {
+    helpBannerTitle: string;
+    helpBannerText: string;
+    helpBannerLink: string;
+    readingsHeading: string;
+    readingsText: string;
+    readNow: string;
+    filtersHeading: string;
+    countryLabel: string;
+    anyCountry: string;
+    languageLabel: string;
+    anyLanguage: string;
+    audienceLabel: string;
+    audienceAny: string;
+    audienceRecovery: string;
+    audienceFamily: string;
+    showingFor: (topic: string) => string;
+    showingAll: string;
+    apply: string;
+    empty: string;
+    sectionHelplines: string;
+    sectionHelplinesText: string;
+    sectionTreatment: string;
+    sectionTreatmentText: string;
+    sectionProgram: string;
+    sectionProgramText: string;
+    sectionLiterature: string;
+    sectionLiteratureText: string;
+    sectionTool: string;
+    sectionToolText: string;
+    sectionGuide: string;
+    sectionGuideText: string;
+    sectionHarm: string;
+    sectionHarmText: string;
+    origin: Record<
+      "fellowship" | "government" | "nonprofit" | "university" | "independent",
+      string
+    >;
+    originTitle: Record<
+      "fellowship" | "government" | "nonprofit" | "university" | "independent",
+      string
+    >;
+    access: Record<"free" | "paid" | "audio" | "sign" | "app", string>;
+    worldwide: string;
+    credit: string;
   };
   comingSoon: {
     badge: string;

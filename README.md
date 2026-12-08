@@ -51,6 +51,16 @@ To set or rotate the password: `scripts/set-staging-password.sh swoli --generate
 
 Merging to `main` runs the whole deploy: database migrations (a Lambda inside the VPC), the meeting importer's code, the web Lambda, static files to S3, and a CDN cache clear. Infrastructure changes (anything under `infra/`: settings, schedules, permissions) are not part of it; apply them by hand with `tofu apply` in `infra/envs/staging`.
 
+## Help now and Resources
+
+`packages/resources` holds the data for the **Help now** page and the **Resources** library as typed files (`src/data/*.ts`), not in the database, so every change is reviewed in a pull request and nothing unchecked goes live. Emergency numbers are in `src/emergency.ts`; the overdose guidance (based on the CDC and SAMHSA, public domain) is in `src/overdose.ts`.
+
+- **Adding or changing an entry:** edit the file for its kind (`helplines.ts`, `programs.ts`, `library.ts`, `tools.ts`). Write the summary and note in English and Spanish (a test requires every language the site offers), give contact buttons as `tel:`/`sms:`/`https:` links, and set `verified` to the day you checked the official page. `pnpm --filter @swoli/resources test` checks the data.
+- **What goes in:** services run by governments, non-profits, universities or the fellowships themselves. Never paid referral lines, commercial apps or affiliate links. We link to a publisher's own free or store page and never copy its text, because almost all recovery literature is copyrighted. Fellowship literature is labelled "Fellowship"; anything else, like Hazelden's meditation books, is "Independent".
+- **Links:** `pnpm --filter @swoli/resources check-links` checks every link. A weekly GitHub Action (`check-links.yml`) does the same and opens an issue for broken links or entries not re-verified in 180 days. Sites that refuse scripts show as "blocked": open them in a browser.
+- **Country on Help now:** from `?country=XX`, then a cookie the visitor sets with the menu, then the region in the browser's language (`es-MX` gives Mexico). We never use IP address or location. A visitor can pick "Another country" to see worldwide directories.
+- **Adding a country:** add its emergency number to `src/emergency.ts` and its helplines to `src/data/helplines.ts`. A test fails if a country has helplines but no emergency number.
+
 ## Database
 
 PostgreSQL 17 + PostGIS on RDS, reachable only from inside the VPC. The website connects as the limited `app` role with short-lived IAM tokens, so there is no database password in the web function. Schema changes:

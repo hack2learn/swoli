@@ -21,6 +21,7 @@
     "@fontsource-variable/nunito-sans": "^5.3.1",
     "@fontsource/merriweather": "^5.3.1",
     "@swoli/db": "workspace:*",
+    "@swoli/resources": "workspace:*",
     "astro": "^7.4.14",
     "maplibre-gl": "^6.21.0",
     "react": "^19.3.1",

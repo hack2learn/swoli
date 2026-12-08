@@ -13,6 +13,8 @@ export const es: Messages = {
     events: "Eventos",
     stories: "Historias",
     about: "Acerca de",
+    help: "Ayuda ahora",
+    helpTitle: "Ayuda ahora: números de emergencia y líneas de ayuda",
   },
   selectors: {
     addictionLabel: "Tema",
@@ -56,10 +58,11 @@ export const es: Messages = {
     },
     resources: {
       card: "Recursos",
-      cardText: "Artículos, herramientas y líneas de ayuda confiables.",
+      cardText:
+        "Líneas de ayuda, lecturas de recuperación, herramientas y guías.",
       title: "Recursos",
       summary:
-        "Artículos, herramientas y líneas de ayuda confiables, actualizados automáticamente.",
+        "Líneas de ayuda, lecturas de recuperación, herramientas y guías de gobiernos, organizaciones sin fines de lucro y las propias comunidades de recuperación.",
     },
     activities: {
       card: "Actividades sobrias",
@@ -237,6 +240,114 @@ export const es: Messages = {
     meetingType: "Tipo de reunión",
     notFound: "No pudimos encontrar esa reunión. Puede que se haya eliminado.",
     mapAttribution: "Datos del mapa",
+  },
+  help: {
+    title: "Ayuda ahora",
+    lead: "Si alguien está en peligro inmediato, llame primero al número de emergencias. Todo lo que ve aquí es gratuito y nada de lo que haga en esta página se registra.",
+    emergencyHeading: "Emergencias",
+    emergencyUnknown:
+      "Todavía no tenemos el número de emergencias de este país. En muchos teléfonos móviles, el 112 conecta con los servicios de emergencia locales. Elija su país abajo para ver las líneas de ayuda locales.",
+    callNumber: (number) => `Llamar al ${number}`,
+    countryLabel: "Su país",
+    countryOther: "Otro país",
+    countryApply: "Mostrar",
+    countryNote:
+      "Se usa solo para mostrar los números correctos. Su elección se guarda en una cookie en su dispositivo, no en nuestros servidores.",
+    countryGuessed:
+      "Lo hemos deducido del idioma de su navegador. Nunca usamos su ubicación.",
+    showingFor: (country) => `Mostrando números de ${country}.`,
+    crisisHeading: "Crisis y apoyo emocional",
+    addictionHeading: "Alcohol, drogas y otras adicciones",
+    noLocal:
+      "Todavía no tenemos líneas de ayuda locales para este país. Estos directorios reúnen líneas de ayuda de todo el mundo.",
+    elsewhereHeading: "Otros países",
+    elsewhereText:
+      "Si su país no aparece, estos directorios reúnen líneas de ayuda verificadas de todo el mundo.",
+    overdoseHeading: "¿Cree que alguien tiene una sobredosis?",
+    overdoseSigns: "Señales",
+    overdoseSteps: "Qué hacer",
+    overdoseSource: (source) =>
+      `Basado en la orientación de ${source} y SAMHSA.`,
+    overdoseMore: "Leer la orientación completa",
+    quickExit: "Salida rápida",
+    quickExitHelp:
+      'Sale de este sitio al instante y reemplaza esta página en su historial, así que "Atrás" no vuelve aquí. También puede pulsar Esc tres veces.',
+    moreHeading: "Más ayuda",
+    moreText:
+      "Encuentre reuniones, lecturas de recuperación, lecturas diarias, herramientas de autoayuda y guías.",
+    browseResources: "Ver todos los recursos",
+    disclaimer:
+      "Solo incluimos servicios de gobiernos, organizaciones sin fines de lucro y las propias comunidades de recuperación, nunca líneas de derivación de pago. Los números cambian; si alguno no funciona, use el sitio web de la organización. Esta página no es consejo médico.",
+    checked: (date) => `Verificado ${date}`,
+    visit: "Visitar sitio",
+  },
+  library: {
+    helpBannerTitle: "¿Necesita ayuda ahora mismo?",
+    helpBannerText: "Números de emergencia y líneas de ayuda de su país.",
+    helpBannerLink: "Ayuda ahora",
+    readingsHeading: "Lecturas de hoy",
+    readingsText:
+      "Lecturas diarias gratuitas, en los sitios web de las propias comunidades. Enlazamos a ellas y nunca las copiamos.",
+    readNow: "Leer la lectura de hoy",
+    filtersHeading: "Filtrar",
+    countryLabel: "País",
+    anyCountry: "En todas partes",
+    languageLabel: "Idioma",
+    anyLanguage: "Cualquier idioma",
+    audienceLabel: "Para",
+    audienceAny: "Cualquiera",
+    audienceRecovery: "Personas en recuperación",
+    audienceFamily: "Familiares y amistades",
+    showingFor: (topic) => `Mostrando recursos sobre ${topic}.`,
+    showingAll: "Mostrando recursos de todos los temas.",
+    apply: "Aplicar",
+    empty:
+      "Todavía no hay nada que coincida con estos filtros. Pruebe otro tema, idioma o país.",
+    sectionHelplines: "Líneas de ayuda",
+    sectionHelplinesText:
+      "Líneas gratuitas a las que puede llamar, escribir o chatear.",
+    sectionTreatment: "Cómo encontrar tratamiento",
+    sectionTreatmentText: "Directorios y servicios de tratamiento profesional.",
+    sectionProgram: "Grupos de apoyo y reuniones en línea",
+    sectionProgramText:
+      "Comunidades de recuperación. Encuentre reuniones cerca de usted en el buscador de reuniones.",
+    sectionLiterature: "Lecturas de recuperación",
+    sectionLiteratureText:
+      "Libros y folletos, gratuitos en los sitios de las propias editoriales cuando lo ofrecen.",
+    sectionTool: "Herramientas de autoayuda",
+    sectionToolText:
+      "Aplicaciones y hojas de trabajo de gobiernos, universidades y organizaciones sin fines de lucro.",
+    sectionGuide: "Guías e información",
+    sectionGuideText:
+      "Información clara sobre sustancias, tratamiento y recuperación.",
+    sectionHarm: "Prevención de sobredosis y reducción de daños",
+    sectionHarmText:
+      "Información práctica de seguridad, pensada para mantener a las personas con vida.",
+    origin: {
+      fellowship: "Comunidad de recuperación",
+      government: "Gobierno",
+      nonprofit: "Sin fines de lucro",
+      university: "Universidad",
+      independent: "Independiente",
+    },
+    originTitle: {
+      fellowship:
+        "Publicado o gestionado por la propia comunidad de recuperación",
+      government: "Gestionado por un organismo del gobierno",
+      nonprofit: "Gestionado por una organización sin fines de lucro",
+      university: "De una universidad",
+      independent: "No publicado por una comunidad de recuperación",
+    },
+    access: {
+      free: "Gratis",
+      paid: "De pago",
+      audio: "Audio",
+      sign: "Lengua de signos",
+      app: "Aplicación",
+    },
+    worldwide: "En todo el mundo",
+    credit:
+      "Estos recursos provienen de las organizaciones enlazadas. No cobramos por incluir a nadie y que aparezcan aquí no significa que los recomendemos.",
   },
   comingSoon: {
     badge: "Próximamente",

@@ -1,0 +1,28 @@
+---
+import { getMessages } from "../i18n/index.ts";
+
+const m = getMessages(Astro.locals.locale);
+---
+
+<div class="quick-exit-box">
+  <button type="button" class="quick-exit" data-quick-exit>
+    {m.help.quickExit} ✕
+  </button>
+  <p class="quick-exit-help">{m.help.quickExitHelp}</p>
+</div>
+
+<script>
+  // Leaves at once and replaces this page in the history, so Back does not come back here.
+  const leave = () => window.location.replace("https://www.google.com/");
+
+  document.querySelector("[data-quick-exit]")?.addEventListener("click", leave);
+
+  // Esc three times within two seconds does the same.
+  let presses: number[] = [];
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const now = Date.now();
+    presses = [...presses.filter((t) => now - t < 2000), now];
+    if (presses.length >= 3) leave();
+  });
+</script>

@@ -1,13 +1,14 @@
 # Sober Way of Life: platform plan
 
-Status: agreed. Phases 0 and 1 done, Phase 2 in progress (NA meetings, search and map done; AA and other fellowships next). Last updated 2026-12-07.
+Status: agreed. Phases 0 and 1 done. Phase 2 done except the daily MedlinePlus import: the Meeting Finder (NA, AA, 20 more fellowships, friends and family), Help now and a curated Resources library are built. Phase 3 (accounts and user content) is next. Last updated 2026-12-08.
 
 ## Goals
 
 A global, privacy-first recovery site at `soberwayoflife.org`:
 
 - **Meeting Finder** (global, scraped and refreshed automatically)
-- **Resources** (scraped and refreshed automatically)
+- **Help now** (an always-visible header button: emergency numbers and helplines for the visitor's country, overdose guidance, quick exit)
+- **Resources** (a curated, reviewed library of helplines, recovery reading, daily readings, tools and guides)
 - **Sober Activities** (global; created and edited by logged-in users, only by their creator)
 - **Events** (created and edited by logged-in users)
 - **Stories** (created and edited by logged-in users)
@@ -19,19 +20,22 @@ A global, privacy-first recovery site at `soberwayoflife.org`:
 
 ## Decisions
 
-| Topic            | Decision                                                                                                                                             |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Front end        | Astro + React (React only for interactive parts), TypeScript strict, pnpm workspace                                                                  |
-| Hosting          | AWS-native, managed with OpenTofu                                                                                                                    |
-| Database         | Small RDS PostgreSQL (`db.t4g.micro`) with PostGIS, in a private VPC, one instance per environment                                                   |
-| Auth             | Amazon Cognito. Username plus passkey or password. No real name or email required                                                                    |
-| Account recovery | 10 one-time recovery codes (stored hashed with argon2id) plus an optional, verified recovery email                                                   |
-| Moderation       | A user's first 2 posts need moderator approval; after that they publish immediately. 3 reports from different users auto-hide content pending review |
-| Staging          | `staging.soberwayoflife.org`, **password only**, `noindex`, its own AWS resources and data                                                           |
-| Maps             | MapLibre with self-hosted PMTiles on S3, no third-party map provider                                                                                 |
-| Geocoding        | Amazon Location Service                                                                                                                              |
-| Scrapers         | Lambdas triggered by EventBridge Scheduler                                                                                                           |
-| Email            | Amazon SES from `no-reply@soberwayoflife.org`                                                                                                        |
+| Topic            | Decision                                                                                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Front end        | Astro + React (React only for interactive parts), TypeScript strict, pnpm workspace                                                                      |
+| Hosting          | AWS-native, managed with OpenTofu                                                                                                                        |
+| Database         | Small RDS PostgreSQL (`db.t4g.micro`) with PostGIS, in a private VPC, one instance per environment                                                       |
+| Auth             | Amazon Cognito. Username plus passkey or password. No real name or email required                                                                        |
+| Account recovery | 10 one-time recovery codes (stored hashed with argon2id) plus an optional, verified recovery email                                                       |
+| Moderation       | A user's first 2 posts need moderator approval; after that they publish immediately. 3 reports from different users auto-hide content pending review     |
+| Staging          | `staging.soberwayoflife.org`, **password only**, `noindex`, its own AWS resources and data                                                               |
+| Maps             | MapLibre with self-hosted PMTiles on S3, no third-party map provider                                                                                     |
+| Geocoding        | Amazon Location Service                                                                                                                                  |
+| Scrapers         | Lambdas triggered by EventBridge Scheduler                                                                                                               |
+| Email            | Amazon SES from `no-reply@soberwayoflife.org`                                                                                                            |
+| Resources        | Curated data files in `packages/resources`, reviewed through pull requests, each with a "last verified" date. Not scraped, because wrong help is harmful |
+| Help now         | Header button and page. Country from `?country=`, then a cookie the visitor sets, then the region in the browser language. Never location or IP          |
+| Linking          | We link to publishers' own free or store pages and never copy copyrighted text. No affiliate links, no paid-referral call centres, no commercial apps    |
 
 ## Architecture
 
@@ -69,7 +73,7 @@ EventBridge Scheduler -> scraper Lambdas -> RDS
 
 - `addictions`: small list (alcohol, narcotics, gambling, food, sex/love, nicotine, codependency, general, ...). Every content type is tagged many-to-many.
 - `meetings`: name, fellowship, PostGIS location, online URL, schedule plus timezone, source, source_id, last_seen
-- `resources`: title, url, summary, source, type, last_seen
+- `resources`: kept as typed data files in `packages/resources` (not the database): name, organisation, origin (fellowship, government, non-profit, university or independent), url, summary and note in each language, countries, languages, topics, audience, access (free, paid, audio, sign language, app), contact buttons, `verified` date
 - `activities`: title, description, location, start/recurrence, creator_id, status
 - `events`: title, description, location or online, start/end plus timezone, creator_id, status
 - `stories`: title, Markdown body, creator_id, show-as-anonymous, status
@@ -81,7 +85,7 @@ Times are stored with their timezone and displayed in the visitor's local time. 
 
 Scraped content records its source and last-seen date, so items that disappear from the source are removed.
 
-Scraper sources, each to be checked for terms of use before use: Meeting Guide JSON feeds (many AA intergroups), BMLT servers (NA worldwide), SMART Recovery, Recovery Dharma, GA, and curated RSS/public sources for resources. Prefer official feeds over HTML scraping.
+Scraper sources, each to be checked for terms of use before use: Meeting Guide JSON feeds (many AA intergroups), BMLT servers (NA worldwide), SMART Recovery, Recovery Dharma, GA, and public-domain sources for resources (MedlinePlus, SAMHSA, NIDA, NIAAA, CDC). The big helpline directories (Find A Helpline, 211) do not allow reuse, so we link to them. Prefer official feeds over HTML scraping.
 
 ## Repo layout (target)
 
@@ -127,13 +131,21 @@ GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The rep
 
 **Phase 1: App skeleton** (done): layout and brand design (colors from the banner), header with addiction selector, Home/About/404, VPC and RDS, migrations, addiction list, SSR Lambda.
 
-**Phase 2: Meeting Finder and Resources** (meeting finder for NA is built; more fellowships and Resources next): first scrapers, PostGIS "near me" and place search, map plus list, filters (day, time, online/in-person, fellowship, addiction), resources list.
+**Phase 2: Meeting Finder and Resources** (done, except the MedlinePlus import below)
 
-**Phase 3: Accounts and user content**: Cognito anonymous sign-up, recovery codes and optional email, profile and addiction preference, create/edit/delete for Activities, Events and Stories, image uploads, reporting and moderation tools, WAF on prod.
+- Meeting Finder: PostGIS "near me" and place search, map plus list, filters (day, time, online or in person, topic, language, who it is for, welcoming labels), paging, AA and 20 more fellowships through Reachout, NA through BMLT, friends and family fellowships. Staging keeps a small test sample (50 per alcohol or narcotics fellowship, 25 per other).
+- Help now: header button on every page (also on phones) and a page with the emergency number for the visitor's country, crisis and addiction helplines, CDC-based overdose guidance, a worldwide directory fallback and a quick exit button.
+- Resources: about 100 entries in English and Spanish across helplines, treatment finders, support programmes, the recovery reading library (Big Book, Twelve and Twelve, NA, Al-Anon and other fellowship literature, Hazelden as "Independent"), daily readings, tools, guides and harm reduction. "Today's readings" strip on the home page and Resources.
+- Weekly link check (GitHub Actions) that opens an issue for broken links and entries not re-verified in 180 days.
+- **Still to build:** a daily MedlinePlus import of health-topic summaries (English and Spanish) with credit.
+
+**Phase 3: Accounts and user content**: our own sign-in pages on Cognito Essentials (passkeys plus passwords, username only, no email), recovery codes (10, stored as argon2id hashes) plus an optional verified email, a session cookie backed by a database table with CSRF protection, a profile with the addiction preference stored encrypted, then Stories, Events and Activities (Events and Activities reuse the place search and map), photo uploads with EXIF/GPS removed, reports and moderation (first 2 posts approved, 3 reports hide), an invisible proof-of-work puzzle plus rate limits against sign-up bots, WAF on prod, data export and account deletion. Ask AWS to raise the Lambda concurrency limit (10) first.
 
 **Phase 4: Launch**: privacy policy, terms, accessibility and performance passes, prod deployment replacing "Stay Tuned".
 
 **Phase 5: Coaching**: sponsor/sponsee pairing, tasks, real-time chat (end-to-end encryption to be decided).
+
+**Later: treatment finder** using the FindTreatment.gov API (US). It needs an access request with our server addresses, so it is its own phase. Until then Resources link to FindTreatment.gov.
 
 ## Rough monthly cost
 
@@ -144,6 +156,8 @@ GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The rep
 ## Open items
 
 - Verify the terms of use for every scraper source.
+- Resources: re-verify every entry against its official page at least twice a year; the weekly link check reminds us. Add more countries' helplines (France, Italy, Portugal, Argentina, Colombia, Chile and others) and more languages.
+- Help now: send the visitor's country from CloudFront (`CloudFront-Viewer-Country`) instead of guessing from the browser language. It needs a custom origin request policy that still leaves out the Host header, so it is an infrastructure change to test first.
 - Move SES out of sandbox for prod (one-time AWS request).
 - Decide on end-to-end encryption for Coaching chat.
 - Optional: a portrait version of the banner for upright phones.

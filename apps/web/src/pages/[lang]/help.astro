@@ -1,0 +1,152 @@
+---
+import Base from "../../layouts/Base.astro";
+import QuickExit from "../../components/QuickExit.astro";
+import ResourceCard from "../../components/ResourceCard.astro";
+import CountrySelect from "../../components/CountrySelect.astro";
+import {
+  OVERDOSE,
+  emergencyFor,
+  helplinesFor,
+  localized,
+} from "@swoli/resources";
+import { getMessages, localePath } from "../../i18n/index.ts";
+import { countryName, resolveCountry } from "../../lib/country.ts";
+
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const h = m.help;
+
+const { country, source } = resolveCountry({
+  param: Astro.url.searchParams.get("country"),
+  cookie: Astro.locals.country,
+  acceptLanguage: Astro.request.headers.get("accept-language"),
+});
+
+const emergency = emergencyFor(country);
+const lines = helplinesFor(country);
+const hasLocal = lines.crisis.length + lines.addiction.length > 0;
+const next = Astro.url.pathname;
+---
+
+<Base title={h.title} description={h.lead}>
+  <div class="wrap page-wide help-page">
+    <div class="help-top">
+      <h1>{h.title}</h1>
+    </div>
+    <p class="lead">{h.lead}</p>
+    <QuickExit />
+
+    <section class="emergency" aria-labelledby="emergency-heading">
+      <h2 id="emergency-heading">{h.emergencyHeading}</h2>
+      {emergency ? (
+        <ul class="emergency-numbers">
+          {emergency.numbers.map((n) => (
+            <li>
+              <a class="emergency-call" href={`tel:${n.tel}`}>
+                <span class="emergency-number">{n.display}</span>
+                <span class="emergency-label">
+                  {localized(n.label, locale)}
+                </span>
+                <span class="emergency-action">{h.callNumber(n.display)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="notice">{h.emergencyUnknown}</p>
+      )}
+    </section>
+
+    <div class="country-bar">
+      <CountrySelect
+        country={country}
+        next={next}
+        otherLabel={h.countryOther}
+        label={h.countryLabel}
+      />
+      <p class="muted">
+        {[
+          country ? h.showingFor(countryName(locale, country)) : "",
+          source === "guessed" ? h.countryGuessed : "",
+          h.countryNote,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      </p>
+    </div>
+
+    {lines.crisis.length > 0 && (
+      <section aria-labelledby="crisis-heading">
+        <h2 id="crisis-heading">{h.crisisHeading}</h2>
+        <div class="resource-list">
+          {lines.crisis.map((r) => (
+            <ResourceCard resource={r} prominent />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {lines.addiction.length > 0 && (
+      <section aria-labelledby="addiction-heading">
+        <h2 id="addiction-heading">{h.addictionHeading}</h2>
+        <div class="resource-list">
+          {lines.addiction.map((r) => (
+            <ResourceCard resource={r} prominent />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section aria-labelledby="elsewhere-heading">
+      <h2 id="elsewhere-heading">{h.elsewhereHeading}</h2>
+      <p class="muted">{hasLocal ? h.elsewhereText : h.noLocal}</p>
+      <div class="resource-list">
+        {lines.elsewhere.map((r) => (
+          <ResourceCard resource={r} />
+        ))}
+      </div>
+    </section>
+
+    <section class="overdose" aria-labelledby="overdose-heading">
+      <h2 id="overdose-heading">{h.overdoseHeading}</h2>
+      <p>{localized(OVERDOSE.intro, locale)}</p>
+      <div class="overdose-columns">
+        <div>
+          <h3>{h.overdoseSigns}</h3>
+          <ul>
+            {OVERDOSE.signs.map((s) => (
+              <li>{localized(s, locale)}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3>{h.overdoseSteps}</h3>
+          <ol>
+            {OVERDOSE.steps.map((s) => (
+              <li>{localized(s, locale)}</li>
+            ))}
+          </ol>
+        </div>
+      </div>
+      <p class="muted">
+        {localized(OVERDOSE.reassurance, locale)}
+        {h.overdoseSource(OVERDOSE.source.name)}
+        <a href={OVERDOSE.source.url} rel="noopener noreferrer">
+          {h.overdoseMore}
+        </a>
+      </p>
+    </section>
+
+    <section class="more-help" aria-labelledby="more-heading">
+      <h2 id="more-heading">{h.moreHeading}</h2>
+      <p>{h.moreText}</p>
+      <p>
+        <a class="button" href={localePath(locale, "/resources")}>
+          {h.browseResources}
+        </a>
+      </p>
+    </section>
+
+    <p class="muted disclaimer">{h.disclaimer}</p>
+  </div>
+</Base>
