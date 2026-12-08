@@ -30,6 +30,25 @@ interface Props {
 
 const BOLD_FONT = ["Amazon Ember Bold,Noto Sans Bold"];
 
+/** True when the page is dark: the visitor chose dark, or the system is dark and they did not choose light. */
+function pageIsDark(): boolean {
+  const chosen = document.documentElement.dataset.theme;
+  if (chosen) return chosen === "dark";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+/** A theme color from the page's CSS variables, so the pins always match the current theme. */
+function themeColor(name: string, fallback: string): string {
+  return (
+    getComputedStyle(document.documentElement)
+      .getPropertyValue(`--${name}`)
+      .trim() || fallback
+  );
+}
+
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /** The coordinates of a clicked point feature. */
 function pointOf(feature: { geometry: unknown }): [number, number] {
   return (feature.geometry as { coordinates: [number, number] }).coordinates;
@@ -74,9 +93,11 @@ export default function MeetingMap({
       const start: [number, number] =
         center ??
         (fixedPoints?.[0] ? [fixedPoints[0].lng, fixedPoints[0].lat] : [0, 20]);
+      const dark = pageIsDark();
+      const ring = themeColor("map-ring", "#ffffff");
       const map = new maplibre.Map({
         container: container.current,
-        style: `https://maps.geo.${region}.amazonaws.com/v2/styles/Standard/descriptor?key=${apiKey}&poi-density=VerySparse`,
+        style: `https://maps.geo.${region}.amazonaws.com/v2/styles/Standard/descriptor?key=${apiKey}&poi-density=VerySparse&color-scheme=${dark ? "Dark" : "Light"}`,
         center: start,
         zoom: center || fixedPoints?.length ? 10 : 1.5,
         cooperativeGestures: true,
@@ -103,7 +124,7 @@ export default function MeetingMap({
           source: "meetings",
           filter: ["has", "point_count"],
           paint: {
-            "circle-color": "#1d7a1d",
+            "circle-color": themeColor("map-cluster", "#1d7a1d"),
             "circle-radius": [
               "step",
               ["get", "point_count"],
@@ -114,7 +135,7 @@ export default function MeetingMap({
               26,
             ],
             "circle-stroke-width": 3,
-            "circle-stroke-color": "#ffffff",
+            "circle-stroke-color": ring,
           },
         });
         map.addLayer({
@@ -135,10 +156,10 @@ export default function MeetingMap({
           source: "meetings",
           filter: ["!", ["has", "point_count"]],
           paint: {
-            "circle-color": "#2a9d2a",
+            "circle-color": themeColor("map-point", "#2a9d2a"),
             "circle-radius": 8,
             "circle-stroke-width": 2.5,
-            "circle-stroke-color": "#ffffff",
+            "circle-stroke-color": ring,
           },
         });
 
@@ -156,10 +177,10 @@ export default function MeetingMap({
             type: "circle",
             source: "origin",
             paint: {
-              "circle-color": "#1e78d2",
-              "circle-radius": 8,
+              "circle-color": themeColor("map-origin", "#1a6bbf"),
+              "circle-radius": Number(themeColor("map-origin-size", "8")),
               "circle-stroke-width": 3,
-              "circle-stroke-color": "#ffffff",
+              "circle-stroke-color": ring,
             },
           });
         }
@@ -199,6 +220,7 @@ export default function MeetingMap({
           map.easeTo({
             center: pointOf(feature),
             zoom,
+            duration: reducedMotion() ? 0 : 500,
           });
         });
 
@@ -250,7 +272,15 @@ export default function MeetingMap({
       });
     })();
 
+    // When following the system, switch the map (and the page) as soon as the system changes.
+    const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSchemeChange = () => {
+      if (!document.documentElement.dataset.theme) window.location.reload();
+    };
+    scheme.addEventListener("change", onSchemeChange);
+
     return () => {
+      scheme.removeEventListener("change", onSchemeChange);
       cancelled = true;
       popup?.remove();
       mapRef.current?.remove();

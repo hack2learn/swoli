@@ -8,5 +8,7 @@ declare namespace App {
     addiction: import("@swoli/db").AddictionSlug | null;
     /** The country the visitor chose on the Help now page (a code, or "other"), if any. */
     country: string | null;
+    /** How the visitor wants the site to look (theme and color-blind palette). */
+    display: import("./lib/display.ts").Display;
   }
 }

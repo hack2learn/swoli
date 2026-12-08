@@ -63,6 +63,15 @@ Merging to `main` runs the whole deploy: database migrations (a Lambda inside th
 - **Pages:** `/resources` shows the categories as cards; `/resources/<slug>` lists one category. The categories are in `apps/web/src/lib/resource-categories.ts`, and a test checks that every kind of entry belongs to exactly one.
 - **Adding a country:** add its emergency number to `src/emergency.ts` and its helplines to `src/data/helplines.ts`. A test fails if a country has helplines but no emergency number.
 
+## Display: dark mode and color-blind palette
+
+The header has a **Display** menu: theme (match my device, light or dark) and a color-blind friendly palette (for red-green color blindness, green and red become blue and orange). "Match my device" follows the system setting; the site also follows "increase contrast" and "reduce motion", and leaves the colors to Windows in forced-colors (high contrast) mode. The choice is saved in a `swoli_display` cookie (`dark`, `light`, `cb`, or `dark,cb`), written into the page by the server so there is no flash of the wrong theme and it works without scripts.
+
+- **Colors live in one place:** `apps/web/src/lib/themes.ts`. Every color is a CSS variable defined there for light, dark, color-blind (over each) and increased contrast, and `themeCss()` writes the stylesheet. **`global.css` must never contain a color of its own**: use a variable, and if you need a new color add it to `LIGHT` and `DARK` (and to the color-blind sets if it is a green or a red).
+- **Checks:** `themes.test.ts` tests that every text and background pair reaches WCAG AA (4.5:1) in all four combinations, that every variable the site uses is defined, and that `global.css` has no raw colors.
+- **Not by color alone:** the current page in chips and paging has a check mark or underline, map pins have a ring (and in the color-blind palette the searched place is larger), and labels carry text.
+- **Map:** the Amazon Location map uses its dark style (`color-scheme=Dark`) when the page is dark, and the pins read their colors from the theme variables.
+
 ## Health information (MedlinePlus)
 
 The **Health information** pages show plain-language summaries from [MedlinePlus](https://medlineplus.gov) (US National Library of Medicine, public domain) in English and Spanish. The list of topics, with their English and Spanish MedlinePlus ids and the site topics they belong to, is `packages/resources/src/health-topics.ts`.
