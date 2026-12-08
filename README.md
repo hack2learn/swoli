@@ -49,7 +49,7 @@ pnpm build
 
 To set or rotate the password: `scripts/set-staging-password.sh swoli --generate`. The password lives only in a CloudFront KeyValueStore, never in git or OpenTofu state.
 
-Merging to `main` runs the whole deploy: database migrations (a Lambda inside the VPC), the web Lambda, static files to S3, and a CDN cache clear.
+Merging to `main` runs the whole deploy: database migrations (a Lambda inside the VPC), the meeting importer's code, the web Lambda, static files to S3, and a CDN cache clear. Infrastructure changes (anything under `infra/`: settings, schedules, permissions) are not part of it; apply them by hand with `tofu apply` in `infra/envs/staging`.
 
 ## Database
 
