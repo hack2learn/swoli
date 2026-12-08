@@ -1,0 +1,79 @@
+---
+import { RESOURCES, countriesWithData } from "@swoli/resources";
+import { getMessages } from "../i18n/index.ts";
+import { countryOptions } from "../lib/country.ts";
+import { languageName } from "../lib/format.ts";
+import type { ResourceView } from "../lib/resource-view.ts";
+
+interface Props {
+  view: ResourceView;
+}
+
+const { view } = Astro.props;
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const l = m.library;
+
+const countries = countryOptions(locale, countriesWithData());
+const languages = [...new Set(RESOURCES.flatMap((r) => r.languages))]
+  .map((code) => ({ code, name: languageName(locale, code) }))
+  .sort((a, b) => a.name.localeCompare(b.name, locale));
+---
+
+<form class="resource-filters" method="get">
+  <h2 class="visually-hidden">{l.filtersHeading}</h2>
+  <label>
+    <span>{l.countryLabel}</span>
+    <select name="country" data-auto-submit>
+      <option value="all" selected={view.countrySelect === "all"}>
+        {l.anyCountry}
+      </option>
+      {countries.map((c) => (
+        <option value={c.code} selected={view.countrySelect === c.code}>
+          {c.name}
+        </option>
+      ))}
+      <option value="other" selected={view.countrySelect === "other"}>
+        {m.help.countryOther}
+      </option>
+    </select>
+  </label>
+  <label>
+    <span>{l.languageLabel}</span>
+    <select name="lang" data-auto-submit>
+      <option value="" selected={view.language === null}>
+        {l.anyLanguage}
+      </option>
+      {languages.map((x) => (
+        <option value={x.code} selected={view.language === x.code}>
+          {x.name}
+        </option>
+      ))}
+    </select>
+  </label>
+  <label>
+    <span>{l.audienceLabel}</span>
+    <select name="for" data-auto-submit>
+      <option value="" selected={view.audience === null}>
+        {l.audienceAny}
+      </option>
+      <option value="recovery" selected={view.audience === "recovery"}>
+        {l.audienceRecovery}
+      </option>
+      <option value="family" selected={view.audience === "family"}>
+        {l.audienceFamily}
+      </option>
+    </select>
+  </label>
+  <noscript>
+    <button type="submit">{l.apply}</button>
+  </noscript>
+</form>
+
+<script>
+  document
+    .querySelectorAll<HTMLSelectElement>("select[data-auto-submit]")
+    .forEach((select) => {
+      select.addEventListener("change", () => select.form?.requestSubmit());
+    });
+</script>

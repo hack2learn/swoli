@@ -199,6 +199,17 @@ export interface Messages {
     sectionProgramText: string;
     sectionLiterature: string;
     sectionLiteratureText: string;
+    sectionDaily: string;
+    sectionDailyText: string;
+    categoriesHeading: string;
+    allResources: string;
+    jumpTo: string;
+    count: (n: number) => string;
+    nothingYet: string;
+    passageFrom: (section: string) => string;
+    readBook: string;
+    moreReadings: string;
+    moreReadingsText: string;
     sectionTool: string;
     sectionToolText: string;
     sectionGuide: string;

@@ -1,6 +1,8 @@
 import { ADDICTIONS } from "@swoli/db";
 import { describe, expect, it } from "vitest";
 import {
+  PASSAGES,
+  PASSAGE_SOURCE,
   RESOURCES,
   countriesWithData,
   dailyReadings,
@@ -8,6 +10,7 @@ import {
   findResources,
   helplinesFor,
   localized,
+  passageForDay,
 } from "./index.ts";
 
 // The languages the site offers. Every entry must be written in each of them.
@@ -215,5 +218,57 @@ describe("Help now", () => {
     const daily = dailyReadings();
     expect(daily.length).toBeGreaterThanOrEqual(2);
     expect(daily.every((r) => r.type === "daily")).toBe(true);
+  });
+});
+
+describe("daily passages", () => {
+  it("has a unique id and both languages for each passage", () => {
+    const ids = PASSAGES.map((p) => p.id);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+    for (const p of PASSAGES) {
+      for (const lang of SITE_LANGUAGES) {
+        expect(p.text[lang]?.trim(), `${p.id} text ${lang}`).toBeTruthy();
+        expect(p.section[lang]?.trim(), `${p.id} section ${lang}`).toBeTruthy();
+      }
+    }
+  });
+
+  it("keeps each passage short, because it is an excerpt, not the book", () => {
+    for (const p of PASSAGES) {
+      for (const lang of SITE_LANGUAGES) {
+        expect(p.text[lang]!.length, `${p.id} ${lang}`).toBeLessThanOrEqual(
+          450,
+        );
+      }
+    }
+    expect(PASSAGES.length).toBeGreaterThanOrEqual(30);
+  });
+
+  it("credits the book and links to its licence in each language", () => {
+    for (const lang of SITE_LANGUAGES) {
+      expect((PASSAGE_SOURCE.credit as Record<string, string>)[lang]).toContain(
+        "Recovery Dharma",
+      );
+      expect(
+        (PASSAGE_SOURCE.licenceUrl as Record<string, string>)[lang],
+      ).toMatch(/^https:\/\/creativecommons\.org\//);
+    }
+    expect(PASSAGE_SOURCE.bookUrl).toMatch(/^https:\/\//);
+  });
+
+  it("shows the same passage all day and moves to the next at midnight UTC", () => {
+    const morning = passageForDay(new Date("2026-12-08T00:00:01Z"));
+    const night = passageForDay(new Date("2026-12-08T23:59:59Z"));
+    const next = passageForDay(new Date("2026-12-09T00:00:01Z"));
+    expect(morning.id).toBe(night.id);
+    expect(next.id).not.toBe(morning.id);
+  });
+
+  it("goes through every passage before repeating one", () => {
+    const seen = new Set<string>();
+    for (let d = 0; d < PASSAGES.length; d++) {
+      seen.add(passageForDay(new Date(Date.UTC(2026, 0, 1 + d))).id);
+    }
+    expect(seen.size).toBe(PASSAGES.length);
   });
 });

@@ -135,7 +135,8 @@ GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The rep
 
 - Meeting Finder: PostGIS "near me" and place search, map plus list, filters (day, time, online or in person, topic, language, who it is for, welcoming labels), paging, AA and 20 more fellowships through Reachout, NA through BMLT, friends and family fellowships. Staging keeps a small test sample (50 per alcohol or narcotics fellowship, 25 per other).
 - Help now: header button on every page (also on phones) and a page with the emergency number for the visitor's country, crisis and addiction helplines, CDC-based overdose guidance, a worldwide directory fallback and a quick exit button.
-- Resources: about 100 entries in English and Spanish across helplines, treatment finders, support programmes, the recovery reading library (Big Book, Twelve and Twelve, NA, Al-Anon and other fellowship literature, Hazelden as "Independent"), daily readings, tools, guides and harm reduction. "Today's readings" strip on the home page and Resources.
+- Resources: about 100 entries in English and Spanish across helplines, treatment finders, support programmes, the recovery reading library (Big Book, Twelve and Twelve, NA, Al-Anon and other fellowship literature, Hazelden as "Independent"), daily readings, tools, guides and harm reduction. The Resources page is a set of category cards (like the home page) with one page per category (`/resources/helplines`, `/resources/daily` and so on), filters for country, language and who it is for, and the site-wide topic filter.
+- Today's reading: one short passage a day from the book Recovery Dharma (CC BY-NC-SA 4.0, 40 passages in English and Spanish, quoted word for word) is shown in full on the home page and the Resources pages. AA's Daily Reflections, NA's Just for Today and Spiritual Principle a Day, and Hazelden's Thought for the Day stay as links: AA World Services and NA World Services do not allow their daily readings to be reprinted on other websites, and Hazelden requires written permission (requested; if granted, its reading moves inline with their credit line).
 - Weekly link check (GitHub Actions) that opens an issue for broken links and entries not re-verified in 180 days.
 - **Still to build:** a daily MedlinePlus import of health-topic summaries (English and Spanish) with credit.
 
@@ -157,6 +158,7 @@ GitHub authenticates to AWS with OIDC. No AWS keys are stored in GitHub. The rep
 
 - Verify the terms of use for every scraper source.
 - Resources: re-verify every entry against its official page at least twice a year; the weekly link check reminds us. Add more countries' helplines (France, Italy, Portugal, Argentina, Colombia, Chile and others) and more languages.
+- Resources: if Hazelden grants permission, show _Twenty-Four Hours a Day_ for the day inline (English, and Spanish if they agree) with the credit line they require. The Recovery Dharma passages are licensed non-commercially (CC BY-NC-SA 4.0): if the site ever carries ads or charges for anything, replace or relicense them first.
 - Help now: send the visitor's country from CloudFront (`CloudFront-Viewer-Country`) instead of guessing from the browser language. It needs a custom origin request policy that still leaves out the Host header, so it is an infrastructure change to test first.
 - Move SES out of sandbox for prod (one-time AWS request).
 - Decide on end-to-end encryption for Coaching chat.

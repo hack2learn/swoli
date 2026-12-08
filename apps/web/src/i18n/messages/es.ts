@@ -285,9 +285,8 @@ export const es: Messages = {
     helpBannerTitle: "¿Necesita ayuda ahora mismo?",
     helpBannerText: "Números de emergencia y líneas de ayuda de su país.",
     helpBannerLink: "Ayuda ahora",
-    readingsHeading: "Lecturas de hoy",
-    readingsText:
-      "Lecturas diarias gratuitas, en los sitios web de las propias comunidades. Enlazamos a ellas y nunca las copiamos.",
+    readingsHeading: "Lectura de hoy",
+    readingsText: "Un breve pasaje para hoy y enlaces a más lecturas diarias.",
     readNow: "Leer la lectura de hoy",
     filtersHeading: "Filtrar",
     countryLabel: "País",
@@ -314,6 +313,19 @@ export const es: Messages = {
     sectionLiterature: "Lecturas de recuperación",
     sectionLiteratureText:
       "Libros y folletos, gratuitos en los sitios de las propias editoriales cuando lo ofrecen.",
+    sectionDaily: "Lecturas diarias",
+    sectionDailyText:
+      "Una breve lectura para hoy. Una se muestra aquí completa; las demás están en los sitios web de sus editoriales.",
+    categoriesHeading: "¿Qué está buscando?",
+    allResources: "Todos los recursos",
+    jumpTo: "Otros tipos de recursos",
+    count: (n) => (n === 1 ? "1 recurso" : `${n} recursos`),
+    nothingYet: "Todavía no hay nada para este tema",
+    passageFrom: (section) => `Dharma de Recuperación · ${section}`,
+    readBook: "Leer el libro",
+    moreReadings: "Más lecturas diarias",
+    moreReadingsText:
+      "Están en los sitios web de las propias comunidades. Enlazamos a ellas y nunca las copiamos.",
     sectionTool: "Herramientas de autoayuda",
     sectionToolText:
       "Aplicaciones y hojas de trabajo de gobiernos, universidades y organizaciones sin fines de lucro.",

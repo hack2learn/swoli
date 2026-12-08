@@ -1,32 +1,73 @@
 ---
-import { findResources, localized } from "@swoli/resources";
+import {
+  PASSAGE_SOURCE,
+  findResources,
+  localized,
+  passageForDay,
+} from "@swoli/resources";
 import { getMessages } from "../i18n/index.ts";
 
+interface Props {
+  /** Also list the daily readings that are on other sites. */
+  links?: boolean;
+}
+
+const { links = true } = Astro.props;
 const locale = Astro.locals.locale;
 const m = getMessages(locale);
 
-// Only readings for the visitor's topic. With no topic chosen, all of them.
-const readings = findResources({
-  type: "daily",
-  topic: Astro.locals.addiction,
-}).sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
+const passage = passageForDay();
+// A language we have not translated yet shows the English text, marked as English for screen readers.
+const textLang = passage.text[locale] ? locale : "en";
+
+const others = links
+  ? findResources({ type: "daily", topic: Astro.locals.addiction }).sort(
+      (a, b) => (a.order ?? 100) - (b.order ?? 100),
+    )
+  : [];
 ---
 
-{readings.length > 0 && (
-  <section class="readings" aria-labelledby="readings-heading">
-    <h2 id="readings-heading">{m.library.readingsHeading}</h2>
-    <p class="muted">{m.library.readingsText}</p>
-    <ul>
-      {readings.map((r) => (
-        <li>
-          <a class="reading" href={r.url} rel="noopener noreferrer">
-            <strong>{r.name}</strong>
-            <span class="reading-org">{r.organization}</span>
-            <span class="reading-text">{localized(r.summary, locale)}</span>
-            <span class="reading-go">{m.library.readNow} →</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-)}
+<section class="readings" aria-labelledby="readings-heading">
+  <h2 id="readings-heading">{m.library.readingsHeading}</h2>
+
+  <figure class="passage">
+    <blockquote lang={textLang}>
+      <p>{localized(passage.text, locale)}</p>
+    </blockquote>
+    <figcaption>
+      {m.library.passageFrom(localized(passage.section, locale))}
+    </figcaption>
+  </figure>
+  <p class="passage-credit">
+    <span>{localized(PASSAGE_SOURCE.credit, locale)}</span>
+    <a href={PASSAGE_SOURCE.bookUrl} rel="noopener noreferrer">
+      {m.library.readBook}
+    </a>
+    <span aria-hidden="true">·</span>
+    <a
+      href={localized(PASSAGE_SOURCE.licenceUrl, locale)}
+      rel="license noopener noreferrer"
+    >
+      {PASSAGE_SOURCE.licenceName}
+    </a>
+  </p>
+
+  {others.length > 0 && (
+    <div class="more-readings">
+      <h3>{m.library.moreReadings}</h3>
+      <p class="muted">{m.library.moreReadingsText}</p>
+      <ul>
+        {others.map((r) => (
+          <li>
+            <a class="reading" href={r.url} rel="noopener noreferrer">
+              <strong>{r.name}</strong>
+              <span class="reading-org">{r.organization}</span>
+              <span class="reading-text">{localized(r.summary, locale)}</span>
+              <span class="reading-go">{m.library.readNow} →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</section>

@@ -274,9 +274,9 @@ export const en: Messages = {
     helpBannerTitle: "Need help right now?",
     helpBannerText: "Emergency numbers and helplines for your country.",
     helpBannerLink: "Help now",
-    readingsHeading: "Today's readings",
+    readingsHeading: "Today's reading",
     readingsText:
-      "Free daily readings, on the fellowships' own websites. We link to them and never copy them.",
+      "A short passage for today, and links to more daily readings.",
     readNow: "Read today's reading",
     filtersHeading: "Filter",
     countryLabel: "Country",
@@ -303,6 +303,19 @@ export const en: Messages = {
     sectionLiterature: "Recovery reading",
     sectionLiteratureText:
       "Books and pamphlets, free to read on the publishers' own sites wherever they offer that.",
+    sectionDaily: "Daily readings",
+    sectionDailyText:
+      "A short reading for today. One is shown here in full; the others are on the publishers' own websites.",
+    categoriesHeading: "What are you looking for?",
+    allResources: "All resources",
+    jumpTo: "Other kinds of resources",
+    count: (n) => (n === 1 ? "1 resource" : `${n} resources`),
+    nothingYet: "Nothing for this topic yet",
+    passageFrom: (section) => `Recovery Dharma · ${section}`,
+    readBook: "Read the book",
+    moreReadings: "More daily readings",
+    moreReadingsText:
+      "These are on the fellowships' own websites. We link to them and never copy them.",
     sectionTool: "Self-help tools",
     sectionToolText:
       "Apps and worksheets from governments, universities and non-profits.",
