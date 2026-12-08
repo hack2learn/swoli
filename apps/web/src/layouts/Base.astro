@@ -6,7 +6,10 @@ import headingFont from "@fontsource/merriweather/files/merriweather-latin-700-n
 import bodyFont from "@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 import AddictionSelect from "../components/AddictionSelect.astro";
+import DisplayMenu from "../components/DisplayMenu.astro";
 import LanguageSelect from "../components/LanguageSelect.astro";
+import { THEME_COLORS } from "../lib/display.ts";
+import { themeCss } from "../lib/themes.ts";
 import {
   LOCALES,
   getMessages,
@@ -32,6 +35,9 @@ const {
 const fullTitle =
   title === messages.siteName ? title : `${title} · ${messages.siteName}`;
 
+const display = Astro.locals.display;
+const themeAttr = display.theme === "system" ? undefined : display.theme;
+
 const { path } = splitLocale(Astro.url.pathname);
 const nav = [
   { href: "/meetings", label: messages.nav.meetings },
@@ -44,7 +50,12 @@ const nav = [
 ---
 
 <!doctype html>
-<html lang={locale} dir={localeDirection(locale)}>
+<html
+  lang={locale}
+  dir={localeDirection(locale)}
+  data-theme={themeAttr}
+  data-cb={display.colorBlind ? "" : undefined}
+>
   <head>
     <meta charset="utf-8" />
     <meta
@@ -52,7 +63,24 @@ const nav = [
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#1e78d2" />
+    {display.theme === "system" ? (
+      <>
+        <meta
+          name="theme-color"
+          content={THEME_COLORS.light}
+          media="(prefers-color-scheme: light)"
+        />
+        <meta
+          name="theme-color"
+          content={THEME_COLORS.dark}
+          media="(prefers-color-scheme: dark)"
+        />
+      </>
+    ) : (
+      <meta name="theme-color" content={THEME_COLORS[display.theme]} />
+    )}
+    <meta name="color-scheme" content="light dark" />
+    <style is:inline set:html={themeCss()}></style>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link
@@ -122,6 +150,7 @@ const nav = [
         </a>
         <AddictionSelect />
         <LanguageSelect />
+        <DisplayMenu />
       </div>
     </header>
 

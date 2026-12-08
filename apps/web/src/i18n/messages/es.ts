@@ -22,6 +22,17 @@ export const es: Messages = {
     languageLabel: "Idioma",
     apply: "Aplicar",
   },
+  display: {
+    label: "Pantalla",
+    theme: "Tema",
+    system: "Igual que mi dispositivo",
+    light: "Claro",
+    dark: "Oscuro",
+    colorBlind: "Apto para daltonismo",
+    colorBlindHint:
+      "Para el daltonismo rojo-verde: el verde y el rojo pasan a azul y naranja.",
+    apply: "Aplicar",
+  },
   addictions: {
     alcohol: "Alcohol",
     narcotics: "Drogas y narcóticos",

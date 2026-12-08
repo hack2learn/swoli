@@ -21,6 +21,17 @@ export const en: Messages = {
     languageLabel: "Language",
     apply: "Apply",
   },
+  display: {
+    label: "Display",
+    theme: "Theme",
+    system: "Match my device",
+    light: "Light",
+    dark: "Dark",
+    colorBlind: "Color-blind friendly",
+    colorBlindHint:
+      "For red-green color blindness: green and red become blue and orange.",
+    apply: "Apply",
+  },
   addictions: {
     alcohol: "Alcohol",
     narcotics: "Drugs & narcotics",

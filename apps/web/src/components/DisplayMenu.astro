@@ -1,0 +1,87 @@
+---
+import { getMessages, splitLocale } from "../i18n/index.ts";
+
+const locale = Astro.locals.locale;
+const d = getMessages(locale).display;
+const { theme, colorBlind } = Astro.locals.display;
+const next = splitLocale(Astro.url.pathname).path + Astro.url.search;
+const themes = [
+  { value: "system", label: d.system },
+  { value: "light", label: d.light },
+  { value: "dark", label: d.dark },
+];
+---
+
+<form class="display-menu" method="post" action="/preferences/display">
+  <input type="hidden" name="next" value={next} />
+  <details>
+    <summary aria-label={d.label} title={d.label}>
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+      </svg>
+    </summary>
+    <div class="display-panel">
+      <fieldset>
+        <legend>{d.theme}</legend>
+        {themes.map((t) => (
+          <label>
+            <input
+              type="radio"
+              name="theme"
+              value={t.value}
+              checked={theme === t.value}
+            />
+            <span>{t.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <label class="display-cb">
+        <input type="checkbox" name="cb" value="on" checked={colorBlind} />
+        <span>
+          {d.colorBlind}
+          <small>{d.colorBlindHint}</small>
+        </span>
+      </label>
+      <button type="submit">{d.apply}</button>
+    </div>
+  </details>
+</form>
+
+<script>
+  const menus = () =>
+    document.querySelectorAll<HTMLDetailsElement>(".display-menu details");
+
+  document.addEventListener("click", (event) => {
+    menus().forEach((menu) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    menus().forEach((menu) => {
+      if (menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  });
+
+  // With scripts on, a choice applies straight away; without, the Apply button does the same.
+  document
+    .querySelectorAll<HTMLFormElement>(".display-menu")
+    .forEach((form) => {
+      form.addEventListener("change", () => form.requestSubmit());
+      form.querySelector<HTMLButtonElement>("button[type=submit]")!.hidden =
+        true;
+    });
+</script>

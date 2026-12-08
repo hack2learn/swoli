@@ -31,6 +31,16 @@ export interface Messages {
     languageLabel: string;
     apply: string;
   };
+  display: {
+    label: string;
+    theme: string;
+    system: string;
+    light: string;
+    dark: string;
+    colorBlind: string;
+    colorBlindHint: string;
+    apply: string;
+  };
   addictions: Record<AddictionSlug, string>;
   home: {
     tagline: string;
