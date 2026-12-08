@@ -2,15 +2,13 @@
 import Base from "../../../layouts/Base.astro";
 import MeetingCard from "../../../components/MeetingCard.astro";
 import MeetingFinderForm from "../../../components/MeetingFinderForm.astro";
-import MeetingMap, { type MapPoint } from "../../../components/MeetingMap.tsx";
+import MeetingMap from "../../../components/MeetingMap.tsx";
 import { addictionName, getMessages, localePath } from "../../../i18n/index.ts";
 import { getAddictions } from "../../../lib/addictions.ts";
 import {
   distanceUnit,
-  formatTime,
   languageName,
   visitorLanguages,
-  weekdayName,
 } from "../../../lib/format.ts";
 import { getMeetingLanguages } from "../../../lib/languages.ts";
 import { geocodePlace } from "../../../lib/geocode.ts";
@@ -31,11 +29,9 @@ import {
 import {
   databaseConfigured,
   describeDbError,
-  searchMeetingPoints,
-  searchMeetings,
-  type MeetingPoint,
   type MeetingSummary,
 } from "@swoli/db";
+import { cachedSearchMeetings } from "../../../lib/meeting-search.ts";
 
 const locale = Astro.locals.locale;
 const messages = getMessages(locale);
@@ -44,7 +40,12 @@ const section = messages.sections.meetings;
 const acceptLanguage = Astro.request.headers.get("accept-language");
 const unit = distanceUnit(acceptLanguage);
 const visitor = [...visitorLanguages(acceptLanguage, locale)];
-const languageCounts = await getMeetingLanguages();
+const topicSlug = Astro.locals.addiction;
+// Both lists are cached, and when they are not they load side by side.
+const [languageCounts, addictions] = await Promise.all([
+  getMeetingLanguages(),
+  topicSlug ? getAddictions() : Promise.resolve([]),
+]);
 // Languages that have meetings: the visitor's own first, then by how many meetings there are.
 const languageChoices = languageCounts
   .map((l) => ({
@@ -71,8 +72,6 @@ if (query.place && query.lat == null && query.venue !== "online") {
 }
 
 const wantsResults = query.lat != null || query.venue === "online";
-const topicSlug = Astro.locals.addiction;
-const addictions = topicSlug ? await getAddictions() : [];
 const topic = addictions.find((a) => a.slug === topicSlug);
 const topicName = topic
   ? addictionName(messages, topic.slug, topic.name)
@@ -84,7 +83,6 @@ const showMap =
   Boolean(mapKey) && query.lat != null && query.venue !== "online";
 
 let results: MeetingSummary[] = [];
-let mapPoints: MeetingPoint[] = [];
 let total = 0;
 let unavailable = false;
 if (wantsResults) {
@@ -93,18 +91,13 @@ if (wantsResults) {
   } else {
     try {
       const search = toSearch(query, topicSlug, visitor);
-      const [page, pointRows] = await Promise.all([
-        searchMeetings({
-          ...search,
-          limit: paging.size,
-          offset: (paging.page - 1) * paging.size,
-        }),
-        // The map shows every match (up to a few hundred), not just the page being read.
-        showMap ? searchMeetingPoints(search) : Promise.resolve([]),
-      ]);
+      const page = await cachedSearchMeetings({
+        ...search,
+        limit: paging.size,
+        offset: (paging.page - 1) * paging.size,
+      });
       results = page.meetings;
       total = page.total;
-      mapPoints = pointRows;
     } catch (error) {
       console.error("Meeting search failed", describeDbError(error));
       unavailable = true;
@@ -129,18 +122,14 @@ const heading =
       ? f.resultsNear(query.place)
       : f.resultsNearYou;
 
-const points: MapPoint[] = mapPoints.map((m) => ({
-  id: m.id,
-  name: m.name,
-  lng: m.longitude,
-  lat: m.latitude,
-  when: `${weekdayName(locale, m.weekday)}, ${formatTime(locale, m.startTime)}`,
-  href: localePath(locale, `/meetings/${m.id}`),
-}));
-
 const center: [number, number] | null =
   query.lat != null && query.lng != null ? [query.lng, query.lat] : null;
 const onlineHref = `${basePath}?${finderParams({ venue: "online" })}`;
+// The map loads its pins after the page, for the same filters (but not the page number).
+const pointsUrl = `/api/meeting-points?${new URLSearchParams([
+  ...hiddenParams,
+  ["lang", locale],
+])}`;
 const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
 ---
 
@@ -280,7 +269,7 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
               apiKey={mapKey}
               region={process.env.MAP_REGION ?? "us-east-1"}
               center={center}
-              points={points}
+              pointsUrl={pointsUrl}
               searchPath={searchPath}
               radii={[...RADII_KM]}
               labels={{

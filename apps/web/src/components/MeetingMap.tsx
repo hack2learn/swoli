@@ -18,7 +18,10 @@ interface Props {
   region: string;
   /** The searched place, shown as a blue dot. */
   center: [number, number] | null;
-  points: MapPoint[];
+  /** Where the pins come from. They load after the map appears, so the page does not wait for them. */
+  pointsUrl?: string;
+  /** Pins known in advance (a single meeting), used instead of a URL. */
+  points?: MapPoint[];
   /** Where "search this area" goes; latitude, longitude and radius are added. */
   searchPath: string;
   radii: number[];
@@ -42,7 +45,8 @@ export default function MeetingMap({
   apiKey,
   region,
   center,
-  points,
+  pointsUrl,
+  points: fixedPoints,
   searchPath,
   radii,
   labels,
@@ -55,18 +59,26 @@ export default function MeetingMap({
     let cancelled = false;
     let popup: Popup | null = null;
 
+    // Start fetching the pins now; the map library loads at the same time.
+    const pointsRequest: Promise<MapPoint[]> = pointsUrl
+      ? fetch(pointsUrl, { credentials: "same-origin" })
+          .then((r) => (r.ok ? r.json() : []))
+          .catch(() => [])
+      : Promise.resolve(fixedPoints ?? []);
+
     (async () => {
       const maplibre = await import("maplibre-gl");
       maplibre.setWorkerUrl(workerUrl);
       if (cancelled || !container.current) return;
 
       const start: [number, number] =
-        center ?? (points[0] ? [points[0].lng, points[0].lat] : [0, 20]);
+        center ??
+        (fixedPoints?.[0] ? [fixedPoints[0].lng, fixedPoints[0].lat] : [0, 20]);
       const map = new maplibre.Map({
         container: container.current,
         style: `https://maps.geo.${region}.amazonaws.com/v2/styles/Standard/descriptor?key=${apiKey}&poi-density=VerySparse`,
         center: start,
-        zoom: center || points.length ? 10 : 1.5,
+        zoom: center || fixedPoints?.length ? 10 : 1.5,
         cooperativeGestures: true,
         attributionControl: { compact: true },
       });
@@ -82,19 +94,7 @@ export default function MeetingMap({
           cluster: true,
           clusterRadius: 45,
           clusterMaxZoom: 13,
-          data: {
-            type: "FeatureCollection",
-            features: points.map((p) => ({
-              type: "Feature",
-              geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-              properties: {
-                id: p.id,
-                name: p.name,
-                when: p.when,
-                href: p.href,
-              },
-            })),
-          },
+          data: { type: "FeatureCollection", features: [] },
         });
 
         map.addLayer({
@@ -164,13 +164,30 @@ export default function MeetingMap({
           });
         }
 
-        const bounds = new maplibre.LngLatBounds();
-        points.forEach((p) => bounds.extend([p.lng, p.lat]));
-        if (center) bounds.extend(center);
-        if (points.length > 1)
-          map.fitBounds(bounds, { padding: 50, maxZoom: 14, duration: 0 });
-        else if (points.length === 1)
-          map.jumpTo({ center: [points[0].lng, points[0].lat], zoom: 15 });
+        pointsRequest.then((points) => {
+          if (cancelled || mapRef.current !== map) return;
+          (map.getSource("meetings") as GeoJSONSource).setData({
+            type: "FeatureCollection",
+            features: points.map((p) => ({
+              type: "Feature",
+              geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+              properties: {
+                id: p.id,
+                name: p.name,
+                when: p.when,
+                href: p.href,
+              },
+            })),
+          });
+
+          const bounds = new maplibre.LngLatBounds();
+          points.forEach((p) => bounds.extend([p.lng, p.lat]));
+          if (center) bounds.extend(center);
+          if (points.length > 1)
+            map.fitBounds(bounds, { padding: 50, maxZoom: 14, duration: 0 });
+          else if (points.length === 1)
+            map.jumpTo({ center: [points[0].lng, points[0].lat], zoom: 15 });
+        });
 
         map.on("click", "clusters", async (e) => {
           const feature = e.features?.[0];
@@ -239,7 +256,7 @@ export default function MeetingMap({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [apiKey, region, center, points, labels.details]);
+  }, [apiKey, region, center, pointsUrl, fixedPoints, labels.details]);
 
   function searchHere() {
     const map = mapRef.current;
