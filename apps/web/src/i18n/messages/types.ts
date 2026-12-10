@@ -250,6 +250,17 @@ export interface Messages {
     healthNotAdvice: string;
     healthEmpty: string;
     healthBack: string;
+    copingTitle: string;
+    copingText: string;
+    copingGuides: string;
+    copingTherapies: string;
+    copingTherapiesText: string;
+    copingReadMore: (source: string) => string;
+    copingBack: string;
+    copingNotAdvice: string;
+    copingCrisis: string;
+    copingCrisisLink: string;
+    copingDraft: string;
   };
   comingSoon: {
     badge: string;

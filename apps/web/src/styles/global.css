@@ -1454,6 +1454,8 @@ button.secondary:hover {
   font-size: 0.92rem;
   font-weight: 700;
   text-decoration: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .chip:hover,

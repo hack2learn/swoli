@@ -1,0 +1,52 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import { findCopingGuide, localized } from "@swoli/resources";
+import { getMessages, localePath } from "../../../../i18n/index.ts";
+import { showDrafts } from "../../../../lib/coping.ts";
+import { filterQuery } from "../../../../lib/resource-view.ts";
+
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const l = m.library;
+
+const guide = findCopingGuide(
+  Astro.params.slug ?? "",
+  showDrafts(Astro.url.hostname),
+);
+const query = filterQuery(Astro.url.searchParams);
+if (!guide) {
+  return Astro.redirect(
+    `${localePath(locale, "/resources/coping")}${query}`,
+    302,
+  );
+}
+---
+
+<Base
+  title={localized(guide.title, locale)}
+  description={localized(guide.summary, locale)}
+>
+  <div class="wrap page-wide">
+    <p class="crumb">
+      <a href={`${localePath(locale, "/resources/coping")}${query}`}>
+        ← {l.copingBack}
+      </a>
+    </p>
+    <h1>{localized(guide.title, locale)}</h1>
+    {!guide.reviewed && <p class="notice">{l.copingDraft}</p>}
+    <div class="health-body">
+      <p>{localized(guide.intro, locale)}</p>
+      <ol>
+        {guide.steps.map((s) => (
+          <li>{localized(s, locale)}</li>
+        ))}
+      </ol>
+      <p>{localized(guide.closing, locale)}</p>
+    </div>
+    <p class="notice">
+      {l.copingCrisis}{" "}
+      <a href={localePath(locale, "/help")}>{l.copingCrisisLink}</a>
+    </p>
+    <p class="muted disclaimer">{l.copingNotAdvice}</p>
+  </div>
+</Base>

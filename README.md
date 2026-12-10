@@ -75,6 +75,14 @@ The header has a **Display** menu: theme (match my device, light or dark) and a 
 - **Logo:** dark pages use `logo-dark-320.webp` (white figure), light pages `logo-320.webp`. When the visitor follows the system, both are in a `<picture>` and the browser downloads the one that matches; an explicit choice sends just one. The color-blind palette does not change the logo. The full-size transparent source of the dark logo is `apps/web/design/logo-dark-background.png` (kept out of `public/` so it is not deployed); to regenerate the small file: `sharp("design/logo-dark-background.png").resize(320).webp({quality: 88, alphaQuality: 95})`.
 - **Map:** the Amazon Location map uses its dark style (`color-scheme=Dark`) when the page is dark, and the pins read their colors from the theme variables.
 
+## Coping skills and therapy
+
+`/resources/coping` has guides written for this site (cravings, HALT, triggers, saying no, holidays, routines, relationships, supporting someone) and short descriptions of common therapies (CBT, DBT, motivational interviewing, EMDR, family therapy, medication-assisted treatment), each linking to a trusted source. Both are in `packages/resources/src/coping.ts`, in English and Spanish. Guides are general information, not medical advice, and each page points to Help now.
+
+- **Review before publishing:** a guide has `reviewed: false` until a person has read and approved it. Unreviewed guides show (marked "Draft") only on staging and localhost (`showDrafts` in `apps/web/src/lib/coping.ts`); the public site shows only reviewed ones. Set `reviewed: true` to publish. The Spanish needs a native-speaker check too.
+- **Therapies:** described in our own words, never copied; add a `url`, `source` and `verified` date.
+- Related MedlinePlus topics (anxiety, panic disorder, PTSD, bereavement, exercise, stress, sleep, depression) are under Health information.
+
 ## Health information (MedlinePlus)
 
 The **Health information** pages show plain-language summaries from [MedlinePlus](https://medlineplus.gov) (US National Library of Medicine, public domain) in English and Spanish. The list of topics, with their English and Spanish MedlinePlus ids and the site topics they belong to, is `packages/resources/src/health-topics.ts`.
