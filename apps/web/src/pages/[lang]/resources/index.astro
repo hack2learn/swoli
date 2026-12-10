@@ -7,6 +7,7 @@ import { addictionName, getMessages, localePath } from "../../../i18n/index.ts";
 import { getAddictions } from "../../../lib/addictions.ts";
 import { RESOURCE_CATEGORIES } from "../../../lib/resource-categories.ts";
 import { healthEntries } from "../../../lib/health.ts";
+import { copingCount, showDrafts } from "../../../lib/coping.ts";
 import { filterQuery, parseResourceView } from "../../../lib/resource-view.ts";
 
 const locale = Astro.locals.locale;
@@ -39,6 +40,13 @@ const cards = RESOURCE_CATEGORIES.map((c) => {
     text: l[c.text] as string,
     count,
   };
+});
+// Coping skills and therapy are written for this site, so they sit just before health information.
+cards.splice(cards.length - 1, 0, {
+  href: `${localePath(locale, "/resources/coping")}${query}`,
+  title: l.copingTitle,
+  text: l.copingText,
+  count: copingCount(topicSlug, showDrafts(Astro.url.hostname)),
 });
 // Health information comes from MedlinePlus, not the resource list; it sits just before harm reduction.
 cards.splice(cards.length - 1, 0, {

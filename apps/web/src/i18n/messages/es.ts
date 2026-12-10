@@ -384,6 +384,20 @@ export const es: Messages = {
       "Información general, no es consejo médico. Si piensa dejar el alcohol o algunas drogas, hable primero con un médico, porque dejarlos de golpe puede ser peligroso.",
     healthEmpty: "Todavía no hay información de salud para este tema.",
     healthBack: "Toda la información de salud",
+    copingTitle: "Habilidades de afrontamiento y terapia",
+    copingText:
+      "Guías prácticas para antojos, detonantes y situaciones sociales, y descripciones sencillas de terapias comunes.",
+    copingGuides: "Habilidades de afrontamiento",
+    copingTherapies: "Tipos de terapia",
+    copingTherapiesText:
+      "Descripciones breves con nuestras palabras. Cada una enlaza a una fuente confiable. Un médico o consejero puede ayudarte a elegir.",
+    copingReadMore: (source) => `Leer más en ${source}`,
+    copingBack: "Todas las habilidades",
+    copingNotAdvice:
+      "Información general, no consejo médico. No sustituye a un médico, un consejero ni a tu red de apoyo.",
+    copingCrisis:
+      "¿Estás en peligro o piensas hacerte daño? Usa «Ayuda ahora».",
+    copingDraft: "Borrador, aún sin revisar. Solo visible en pruebas.",
     credit:
       "Estos recursos provienen de las organizaciones enlazadas. No cobramos por incluir a nadie y que aparezcan aquí no significa que los recomendemos.",
   },

@@ -1,0 +1,86 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import { copingGuidesFor, localized, therapiesFor } from "@swoli/resources";
+import {
+  addictionName,
+  getMessages,
+  localePath,
+} from "../../../../i18n/index.ts";
+import { getAddictions } from "../../../../lib/addictions.ts";
+import { showDrafts } from "../../../../lib/coping.ts";
+import {
+  filterQuery,
+  parseResourceView,
+} from "../../../../lib/resource-view.ts";
+import ResourceChips from "../../../../components/ResourceChips.astro";
+
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const l = m.library;
+
+const topicSlug = Astro.locals.addiction;
+const addictions = topicSlug ? await getAddictions() : [];
+const topic = addictions.find((a) => a.slug === topicSlug);
+const topicName = topic ? addictionName(m, topic.slug, topic.name) : null;
+
+const query = filterQuery(Astro.url.searchParams);
+const view = parseResourceView(Astro.url.searchParams, Astro.locals.country);
+const drafts = showDrafts(Astro.url.hostname);
+const guides = copingGuidesFor(topicSlug, drafts);
+const therapies = therapiesFor(topicSlug);
+---
+
+<Base title={l.copingTitle} description={l.copingText}>
+  <div class="wrap page-wide">
+    <p class="crumb">
+      <a href={`${localePath(locale, "/resources")}${query}`}>
+        ← {l.allResources}
+      </a>
+    </p>
+    <h1>{l.copingTitle}</h1>
+    <p class="lead">{l.copingText}</p>
+    <ResourceChips view={view} current="coping" />
+
+    <p class="muted">{topicName ? l.showingFor(topicName) : l.showingAll}</p>
+    <p class="notice">
+      {l.copingCrisis}
+      <a href={localePath(locale, "/help")}>{m.help.title}</a>
+    </p>
+
+    {guides.length > 0 && (
+      <>
+        <h2>{l.copingGuides}</h2>
+        <div class="cards resource-cards">
+          {guides.map((g) => (
+            <a
+              class="card"
+              href={`${localePath(locale, `/resources/coping/${g.slug}`)}${query}`}
+            >
+              <h3>{localized(g.title, locale)}</h3>
+              <p>{localized(g.summary, locale)}</p>
+              {!g.reviewed && <p class="card-count">{l.copingDraft}</p>}
+            </a>
+          ))}
+        </div>
+      </>
+    )}
+
+    <h2>{l.copingTherapies}</h2>
+    <p class="muted">{l.copingTherapiesText}</p>
+    <div class="resource-list">
+      {therapies.map((t) => (
+        <article class="resource">
+          <h3>{localized(t.name, locale)}</h3>
+          <p>{localized(t.summary, locale)}</p>
+          <p>
+            <a href={t.url} rel="noopener noreferrer">
+              {l.copingReadMore(t.source)}
+            </a>
+          </p>
+        </article>
+      ))}
+    </div>
+
+    <p class="muted disclaimer">{l.copingNotAdvice}</p>
+  </div>
+</Base>

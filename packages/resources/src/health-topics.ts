@@ -184,6 +184,26 @@ export const HEALTH_TOPICS: readonly HealthTopicSpec[] = [
     order: 92,
   },
   { slug: "depression", ids: { en: 113, es: 1848 }, topics: "all", order: 93 },
+  { slug: "anxiety", ids: { en: 144, es: 1752 }, topics: "all", order: 94 },
+  {
+    slug: "panic-disorder",
+    ids: { en: 601, es: 2076 },
+    topics: "all",
+    order: 95,
+  },
+  {
+    slug: "post-traumatic-stress-disorder",
+    ids: { en: 367, es: 2099 },
+    topics: "all",
+    order: 96,
+  },
+  { slug: "bereavement", ids: { en: 159, es: 1770 }, topics: "all", order: 97 },
+  {
+    slug: "benefits-of-exercise",
+    ids: { en: 6601, es: 6602 },
+    topics: "all",
+    order: 98,
+  },
 ];
 
 export function findHealthTopic(slug: string): HealthTopicSpec | undefined {

@@ -2,6 +2,7 @@
 import { findResources } from "@swoli/resources";
 import { getMessages, localePath } from "../i18n/index.ts";
 import { healthEntries } from "../lib/health.ts";
+import { copingCount, showDrafts } from "../lib/coping.ts";
 import { RESOURCE_CATEGORIES } from "../lib/resource-categories.ts";
 import { filterQuery, type ResourceView } from "../lib/resource-view.ts";
 
@@ -31,6 +32,12 @@ const chips = RESOURCE_CATEGORIES.map((c) => ({
       audience: view.audience,
     }).length + (c.slug === "daily" ? 1 : 0),
 }));
+chips.splice(chips.length - 1, 0, {
+  slug: "coping",
+  title: l.copingTitle,
+  href: `${localePath(locale, "/resources/coping")}${query}`,
+  count: copingCount(topicSlug, showDrafts(Astro.url.hostname)),
+});
 // Health information comes from MedlinePlus, not the resource list; it sits just before harm reduction.
 chips.splice(chips.length - 1, 0, {
   slug: "health",

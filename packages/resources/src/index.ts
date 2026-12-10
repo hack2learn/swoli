@@ -15,6 +15,15 @@ export {
   healthTopicsFor,
   type HealthTopicSpec,
 } from "./health-topics.ts";
+export {
+  COPING_GUIDES,
+  THERAPIES,
+  copingGuidesFor,
+  findCopingGuide,
+  therapiesFor,
+  type CopingGuide,
+  type Therapy,
+} from "./coping.ts";
 export { firstParagraphPreview, htmlToText, sanitizeHtml } from "./sanitize.ts";
 export {
   PASSAGES,
