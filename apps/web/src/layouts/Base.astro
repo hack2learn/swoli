@@ -119,7 +119,26 @@ const nav = [
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href={localePath(locale, "/")}>
-          <img src="/images/logo-320.webp" alt="" width="64" height="64" />
+          {display.theme === "system" ? (
+            <picture>
+              <source
+                srcset="/images/logo-dark-320.webp"
+                media="(prefers-color-scheme: dark)"
+              />
+              <img src="/images/logo-320.webp" alt="" width="96" height="64" />
+            </picture>
+          ) : (
+            <img
+              src={
+                display.theme === "dark"
+                  ? "/images/logo-dark-320.webp"
+                  : "/images/logo-320.webp"
+              }
+              alt=""
+              width="96"
+              height="64"
+            />
+          )}
           <span>
             Sober Way <em>of</em> Life
           </span>

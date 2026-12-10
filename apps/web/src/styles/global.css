@@ -91,6 +91,10 @@ h3 {
   font-size: 1.1rem;
 }
 
+.brand picture {
+  display: flex;
+}
+
 .brand img {
   height: 2.4rem;
   width: auto;
