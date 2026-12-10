@@ -39,6 +39,10 @@ export interface Messages {
     dark: string;
     colorBlind: string;
     colorBlindHint: string;
+    textSize: string;
+    sizeDefault: string;
+    sizeLarge: string;
+    sizeLarger: string;
     apply: string;
   };
   addictions: Record<AddictionSlug, string>;

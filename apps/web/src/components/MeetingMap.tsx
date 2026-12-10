@@ -46,6 +46,12 @@ function themeColor(name: string, fallback: string): string {
   );
 }
 
+/** How much larger the page's text is than 16px (phones, the device setting, or the Display menu). */
+function textScale(): number {
+  const px = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return Math.min(Math.max(px / 16, 1), 1.6);
+}
+
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -95,6 +101,8 @@ export default function MeetingMap({
         (fixedPoints?.[0] ? [fixedPoints[0].lng, fixedPoints[0].lat] : [0, 20]);
       const dark = pageIsDark();
       const ring = themeColor("map-ring", "#ffffff");
+      // The map draws text and circles in pixels, so they are scaled by hand to follow the text size.
+      const scale = textScale();
       const map = new maplibre.Map({
         container: container.current,
         style: `https://maps.geo.${region}.amazonaws.com/v2/styles/Standard/descriptor?key=${apiKey}&poi-density=VerySparse&color-scheme=${dark ? "Dark" : "Light"}`,
@@ -128,11 +136,11 @@ export default function MeetingMap({
             "circle-radius": [
               "step",
               ["get", "point_count"],
-              16,
+              16 * scale,
               10,
-              20,
+              20 * scale,
               50,
-              26,
+              26 * scale,
             ],
             "circle-stroke-width": 3,
             "circle-stroke-color": ring,
@@ -146,7 +154,7 @@ export default function MeetingMap({
           layout: {
             "text-field": ["get", "point_count_abbreviated"],
             "text-font": BOLD_FONT,
-            "text-size": 13,
+            "text-size": 13 * scale,
           },
           paint: { "text-color": "#ffffff" },
         });
@@ -157,7 +165,7 @@ export default function MeetingMap({
           filter: ["!", ["has", "point_count"]],
           paint: {
             "circle-color": themeColor("map-point", "#2a9d2a"),
-            "circle-radius": 8,
+            "circle-radius": 8 * scale,
             "circle-stroke-width": 2.5,
             "circle-stroke-color": ring,
           },
@@ -178,7 +186,8 @@ export default function MeetingMap({
             source: "origin",
             paint: {
               "circle-color": themeColor("map-origin", "#1a6bbf"),
-              "circle-radius": Number(themeColor("map-origin-size", "8")),
+              "circle-radius":
+                Number(themeColor("map-origin-size", "8")) * scale,
               "circle-stroke-width": 3,
               "circle-stroke-color": ring,
             },

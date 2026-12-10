@@ -30,6 +30,10 @@ export const en: Messages = {
     colorBlind: "Color-blind friendly",
     colorBlindHint:
       "For red-green color blindness: green and red become blue and orange.",
+    textSize: "Text size",
+    sizeDefault: "Default",
+    sizeLarge: "Large",
+    sizeLarger: "Larger",
     apply: "Apply",
   },
   addictions: {

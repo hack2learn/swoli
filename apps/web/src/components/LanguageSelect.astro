@@ -65,6 +65,7 @@ const next = splitLocale(Astro.url.pathname).path + Astro.url.search;
 </form>
 
 <script>
+  import { keepOnScreen } from "../lib/menu-fit.ts";
   const menus = () =>
     document.querySelectorAll<HTMLDetailsElement>(".language-menu details");
 
@@ -83,4 +84,14 @@ const next = splitLocale(Astro.url.pathname).path + Astro.url.search;
       }
     });
   });
+
+  document
+    .querySelectorAll<HTMLDetailsElement>(".language-menu details")
+    .forEach((menu) => {
+      const panel = menu.querySelector<HTMLElement>("ul");
+      if (!panel) return;
+      const fit = () => menu.open && keepOnScreen(panel);
+      menu.addEventListener("toggle", () => requestAnimationFrame(fit));
+      window.addEventListener("resize", fit);
+    });
 </script>
