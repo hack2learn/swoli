@@ -14,22 +14,9 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 40rem) {
-  :root {
-    --min-text: 14px;
-  }
-}
-
 html {
   -webkit-text-size-adjust: 100%;
   font-size: 100%;
-}
-
-/* Phones get a larger base size (17px instead of 16px). */
-@media (max-width: 40rem) {
-  html {
-    font-size: 106.25%;
-  }
 }
 
 /*

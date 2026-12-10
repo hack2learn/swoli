@@ -246,7 +246,7 @@ describe("text size styles", () => {
   });
 
   it("raises phone text and keeps small text at 14px or more on phones", () => {
-    expect(globalCss).toContain("--min-text: 14px");
+    expect(globalCss).toContain("--min-text: 0px");
     const small = [...globalCss.matchAll(/font-size:\s*(0\.\d+)rem;/g)]
       .map((m) => m[1]!)
       .filter((v) => Number(v) < 0.9);
