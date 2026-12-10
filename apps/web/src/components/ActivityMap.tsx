@@ -177,7 +177,7 @@ export default function ActivityMap({
               name: p.name,
               detail: p.detail,
               href: p.href,
-              count: p.count,
+              count: p.count == null ? "" : String(p.count),
             },
           })),
         });
