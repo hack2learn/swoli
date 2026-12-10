@@ -44,7 +44,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "riding-out-a-craving",
     topics: "all",
     order: 10,
-    reviewed: false,
+    reviewed: true,
     title: { en: "Riding out a craving", es: "Cómo sobrellevar un antojo" },
     summary: {
       en: "A craving is strong, but it rises and passes. Here is a way to get through it without acting on it.",
@@ -89,7 +89,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "the-halt-check",
     topics: "all",
     order: 20,
-    reviewed: false,
+    reviewed: true,
     title: { en: "The HALT check", es: "El chequeo HALT" },
     summary: {
       en: "Hungry, angry, lonely, tired: four common states that make urges harder. Check them first.",
@@ -126,7 +126,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "handling-triggers",
     topics: "all",
     order: 30,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Handling triggers and risky situations",
       es: "Cómo manejar los detonantes y las situaciones de riesgo",
@@ -170,7 +170,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "saying-no",
     topics: "all",
     order: 40,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Saying no to a drink, a drug or a bet",
       es: "Cómo decir que no a un trago, una droga o una apuesta",
@@ -214,7 +214,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "holidays-and-social-events",
     topics: "all",
     order: 50,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Getting through holidays and social events",
       es: "Cómo pasar las fiestas y los eventos sociales",
@@ -258,7 +258,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "building-a-routine",
     topics: "all",
     order: 60,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Building a daily routine",
       es: "Cómo crear una rutina diaria",
@@ -302,7 +302,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "rebuilding-relationships",
     topics: "all",
     order: 70,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Rebuilding relationships and trust",
       es: "Cómo reconstruir relaciones y la confianza",
@@ -346,7 +346,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "supporting-someone",
     topics: "all",
     order: 80,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Supporting a friend or family member",
       es: "Cómo apoyar a un amigo o familiar",
