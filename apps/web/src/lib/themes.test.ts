@@ -121,7 +121,13 @@ describe("theme colors", () => {
 
 describe("the stylesheet", () => {
   const defined = new Set(Object.keys(LIGHT));
-  const fromStyles = new Set(["radius", "max", "font-heading", "font-body"]);
+  const fromStyles = new Set([
+    "radius",
+    "max",
+    "font-heading",
+    "font-body",
+    "min-text",
+  ]);
 
   it("only uses variables that every theme defines", () => {
     const text = [
@@ -175,30 +181,41 @@ describe("the stylesheet", () => {
 });
 
 describe("display choice", () => {
-  it("defaults to following the system", () => {
+  const display = (
+    theme: "system" | "light" | "dark",
+    colorBlind = false,
+    textSize: "default" | "large" | "larger" = "default",
+  ) => ({ theme, colorBlind, textSize });
+
+  it("defaults to following the system, with normal text", () => {
     expect(parseDisplay(undefined)).toEqual(DEFAULT_DISPLAY);
     expect(parseDisplay("")).toEqual(DEFAULT_DISPLAY);
+    expect(DEFAULT_DISPLAY.textSize).toBe("default");
   });
 
   it("reads the cookie and ignores anything unexpected", () => {
-    expect(parseDisplay("dark")).toEqual({ theme: "dark", colorBlind: false });
-    expect(parseDisplay("light,cb")).toEqual({
-      theme: "light",
-      colorBlind: true,
-    });
-    expect(parseDisplay("cb")).toEqual({ theme: "system", colorBlind: true });
-    expect(parseDisplay("purple,<script>")).toEqual(DEFAULT_DISPLAY);
+    expect(parseDisplay("dark")).toEqual(display("dark"));
+    expect(parseDisplay("light,cb")).toEqual(display("light", true));
+    expect(parseDisplay("cb")).toEqual(display("system", true));
+    expect(parseDisplay("large")).toEqual(display("system", false, "large"));
+    expect(parseDisplay("dark,cb,larger")).toEqual(
+      display("dark", true, "larger"),
+    );
+    expect(parseDisplay("purple,<script>,huge")).toEqual(DEFAULT_DISPLAY);
   });
 
   it("writes the cookie, or nothing when everything is the default", () => {
     expect(serializeDisplay(DEFAULT_DISPLAY)).toBeNull();
-    expect(serializeDisplay({ theme: "dark", colorBlind: true })).toBe(
-      "dark,cb",
-    );
-    expect(serializeDisplay({ theme: "system", colorBlind: true })).toBe("cb");
-    expect(
-      parseDisplay(serializeDisplay({ theme: "light", colorBlind: true })),
-    ).toEqual({ theme: "light", colorBlind: true });
+    expect(serializeDisplay(display("dark", true))).toBe("dark,cb");
+    expect(serializeDisplay(display("system", true))).toBe("cb");
+    expect(serializeDisplay(display("system", false, "large"))).toBe("large");
+    for (const d of [
+      display("light", true),
+      display("dark", true, "larger"),
+      display("system", false, "large"),
+    ]) {
+      expect(parseDisplay(serializeDisplay(d))).toEqual(d);
+    }
   });
 
   it("reads the menu's form", () => {
@@ -207,11 +224,42 @@ describe("display choice", () => {
       for (const [k, v] of Object.entries(entries)) f.set(k, v);
       return f;
     };
-    expect(displayFromForm(form({ theme: "dark", cb: "on" }))).toEqual({
-      theme: "dark",
-      colorBlind: true,
-    });
-    expect(displayFromForm(form({ theme: "nope" }))).toEqual(DEFAULT_DISPLAY);
+    expect(
+      displayFromForm(form({ theme: "dark", cb: "on", size: "larger" })),
+    ).toEqual(display("dark", true, "larger"));
+    expect(displayFromForm(form({ size: "large" }))).toEqual(
+      display("system", false, "large"),
+    );
+    expect(displayFromForm(form({ theme: "nope", size: "huge" }))).toEqual(
+      DEFAULT_DISPLAY,
+    );
     expect(displayFromForm(form({}))).toEqual(DEFAULT_DISPLAY);
+  });
+});
+
+describe("text size styles", () => {
+  it("scales everything with the root size: no font size in pixels except the phone minimum", () => {
+    const pixelSizes = [...globalCss.matchAll(/font-size:\s*([^;]*px[^;]*);/g)]
+      .map((m) => m[1]!)
+      .filter((v) => !/^max\([\d.]+rem, var\(--min-text\)\)$/.test(v));
+    expect(pixelSizes).toEqual([]);
+  });
+
+  it("raises phone text and keeps small text at 14px or more on phones", () => {
+    expect(globalCss).toContain("--min-text: 14px");
+    const small = [...globalCss.matchAll(/font-size:\s*(0\.\d+)rem;/g)]
+      .map((m) => m[1]!)
+      .filter((v) => Number(v) < 0.9);
+    // A size below 0.9rem has to go through the phone minimum, max(..., var(--min-text)).
+    expect(small).toEqual([]);
+  });
+
+  it("follows the iPhone text size only on touch devices, and lets the visitor's choice win", () => {
+    expect(globalCss).toMatch(
+      /@supports \(font: -apple-system-body\) \{\s*@media \(hover: none\) and \(pointer: coarse\)/,
+    );
+    expect(globalCss.indexOf("-apple-system-body")).toBeLessThan(
+      globalCss.indexOf('html[data-text="large"]'),
+    );
   });
 });

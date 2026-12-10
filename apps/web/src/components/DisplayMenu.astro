@@ -3,12 +3,17 @@ import { getMessages, splitLocale } from "../i18n/index.ts";
 
 const locale = Astro.locals.locale;
 const d = getMessages(locale).display;
-const { theme, colorBlind } = Astro.locals.display;
+const { theme, colorBlind, textSize } = Astro.locals.display;
 const next = splitLocale(Astro.url.pathname).path + Astro.url.search;
 const themes = [
   { value: "system", label: d.system },
   { value: "light", label: d.light },
   { value: "dark", label: d.dark },
+];
+const sizes = [
+  { value: "default", label: d.sizeDefault },
+  { value: "large", label: d.sizeLarge },
+  { value: "larger", label: d.sizeLarger },
 ];
 ---
 
@@ -44,6 +49,20 @@ const themes = [
           </label>
         ))}
       </fieldset>
+      <fieldset>
+        <legend>{d.textSize}</legend>
+        {sizes.map((z) => (
+          <label>
+            <input
+              type="radio"
+              name="size"
+              value={z.value}
+              checked={textSize === z.value}
+            />
+            <span>{z.label}</span>
+          </label>
+        ))}
+      </fieldset>
       <label class="display-cb">
         <input type="checkbox" name="cb" value="on" checked={colorBlind} />
         <span>
@@ -57,6 +76,7 @@ const themes = [
 </form>
 
 <script>
+  import { keepOnScreen } from "../lib/menu-fit.ts";
   const menus = () =>
     document.querySelectorAll<HTMLDetailsElement>(".display-menu details");
 
@@ -83,5 +103,15 @@ const themes = [
       form.addEventListener("change", () => form.requestSubmit());
       form.querySelector<HTMLButtonElement>("button[type=submit]")!.hidden =
         true;
+    });
+
+  document
+    .querySelectorAll<HTMLDetailsElement>(".display-menu details")
+    .forEach((menu) => {
+      const panel = menu.querySelector<HTMLElement>(".display-panel");
+      if (!panel) return;
+      const fit = () => menu.open && keepOnScreen(panel);
+      menu.addEventListener("toggle", () => requestAnimationFrame(fit));
+      window.addEventListener("resize", fit);
     });
 </script>

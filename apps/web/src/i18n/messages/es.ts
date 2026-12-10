@@ -31,6 +31,10 @@ export const es: Messages = {
     colorBlind: "Apto para daltonismo",
     colorBlindHint:
       "Para el daltonismo rojo-verde: el verde y el rojo pasan a azul y naranja.",
+    textSize: "Tamaño del texto",
+    sizeDefault: "Predeterminado",
+    sizeLarge: "Grande",
+    sizeLarger: "Más grande",
     apply: "Aplicar",
   },
   addictions: {

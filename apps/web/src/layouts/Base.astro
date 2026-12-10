@@ -55,6 +55,7 @@ const nav = [
   dir={localeDirection(locale)}
   data-theme={themeAttr}
   data-cb={display.colorBlind ? "" : undefined}
+  data-text={display.textSize === "default" ? undefined : display.textSize}
 >
   <head>
     <meta charset="utf-8" />
