@@ -384,7 +384,8 @@ export const en: Messages = {
     copingBack: "All coping skills",
     copingNotAdvice:
       "General information, not medical advice. It does not replace a doctor, counsellor or your own support network.",
-    copingCrisis: "In danger, or thinking of harming yourself? Use Help now.",
+    copingCrisis: "In danger, or thinking of harming yourself?",
+    copingCrisisLink: "Use Help now.",
     copingDraft: "Draft, not yet reviewed. Only visible on staging.",
     credit:
       "These resources come from the organisations linked. We do not take payment to list anyone, and listing is not an endorsement.",

@@ -44,7 +44,7 @@ const therapies = therapiesFor(topicSlug);
     <p class="muted">{topicName ? l.showingFor(topicName) : l.showingAll}</p>
     <p class="notice">
       {l.copingCrisis}
-      <a href={localePath(locale, "/help")}>{m.help.title}</a>
+      <a href={localePath(locale, "/help")}>{l.copingCrisisLink}</a>
     </p>
 
     {guides.length > 0 && (

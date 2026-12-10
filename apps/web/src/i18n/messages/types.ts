@@ -259,6 +259,7 @@ export interface Messages {
     copingBack: string;
     copingNotAdvice: string;
     copingCrisis: string;
+    copingCrisisLink: string;
     copingDraft: string;
   };
   comingSoon: {

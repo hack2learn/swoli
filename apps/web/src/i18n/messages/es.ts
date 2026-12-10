@@ -395,8 +395,8 @@ export const es: Messages = {
     copingBack: "Todas las habilidades",
     copingNotAdvice:
       "Información general, no consejo médico. No sustituye a un médico, un consejero ni a tu red de apoyo.",
-    copingCrisis:
-      "¿Estás en peligro o piensas hacerte daño? Usa «Ayuda ahora».",
+    copingCrisis: "¿Estás en peligro o piensas hacerte daño?",
+    copingCrisisLink: "Usa «Ayuda ahora».",
     copingDraft: "Borrador, aún sin revisar. Solo visible en pruebas.",
     credit:
       "Estos recursos provienen de las organizaciones enlazadas. No cobramos por incluir a nadie y que aparezcan aquí no significa que los recomendemos.",
