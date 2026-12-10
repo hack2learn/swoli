@@ -1,0 +1,282 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ActivityCard from "../../../components/ActivityCard.astro";
+import ActivityIcon from "../../../components/ActivityIcon.astro";
+import ActivityMap from "../../../components/ActivityMap.tsx";
+import {
+  ACTIVITY_CATEGORIES,
+  activitiesInCity,
+  activityAreas,
+  findActivityCity,
+  localized,
+} from "@swoli/resources";
+import { getMessages, localePath } from "../../../i18n/index.ts";
+import {
+  BOROUGHS,
+  COST_BANDS,
+  activityHref,
+  categoryLabel,
+  checkedLabel,
+  filterActivities,
+  hasActivityFilters,
+  parseActivityFilters,
+  priceLabel,
+} from "../../../lib/activities.ts";
+
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
+const l = messages.activities;
+
+const city = findActivityCity(Astro.params.city ?? "");
+if (!city) {
+  return Astro.redirect(localePath(locale, "/activities"), 302);
+}
+
+const cityName = localized(city.name, locale);
+const base = localePath(locale, `/activities/${city.slug}`);
+const worldPath = localePath(locale, "/activities");
+
+const filters = parseActivityFilters(Astro.url.searchParams);
+const all = activitiesInCity(city.slug);
+const areas = activityAreas(city.slug);
+if (filters.area && !areas.includes(filters.area)) filters.area = null;
+
+const filtered = filterActivities(all, filters, locale);
+const pinned = filtered.filter(
+  (activity) => activity.lat != null && activity.lng != null,
+);
+const citywide = filtered.filter(
+  (activity) => activity.lat == null || activity.lng == null,
+);
+
+const apiKey = process.env.MAP_API_KEY;
+const region = process.env.MAP_REGION ?? "us-east-1";
+
+const priceLabels = {
+  free: l.free,
+  varies: l.varies,
+  about: l.aboutPrice,
+  from: l.fromPrice,
+  perMonth: l.perMonth,
+};
+
+const mapPoints = pinned.map((activity) => ({
+  id: activity.slug,
+  name: localized(activity.name, locale),
+  detail: `${priceLabel(activity.price, priceLabels)} · ${categoryLabel(activity.category, l.categories)}`,
+  lng: activity.lng!,
+  lat: activity.lat!,
+  href: `#activity-${activity.slug}`,
+}));
+---
+
+<Base
+  title={`${cityName} · ${l.title}`}
+  description={localized(city.summary, locale)}
+>
+  <div class="wrap page-wide activities-page city-page">
+    <p class="crumb">
+      <a href={worldPath}>← {l.backToWorld}</a>
+    </p>
+
+    <header class="activities-hero city-hero">
+      <p class="activity-kicker">{l.title}</p>
+      <h1>{cityName}</h1>
+      <p class="lead">{localized(city.summary, locale)}</p>
+      <p class="muted">{l.checked(checkedLabel(city.verified, locale))}</p>
+
+      <form class="activity-search" method="get" action={base} role="search">
+        <label class="visually-hidden" for="activity-search">
+          {l.searchLabel}
+        </label>
+        <input
+          id="activity-search"
+          type="search"
+          name="q"
+          value={filters.q}
+          placeholder={l.searchCityPlaceholder(cityName)}
+        />
+        {filters.category && (
+          <input type="hidden" name="category" value={filters.category} />
+        )}
+        {filters.cost && (
+          <input type="hidden" name="cost" value={filters.cost} />
+        )}
+        {filters.borough && (
+          <input type="hidden" name="borough" value={filters.borough} />
+        )}
+        {filters.area && (
+          <input type="hidden" name="area" value={filters.area} />
+        )}
+        <button class="button" type="submit">
+          {l.search}
+        </button>
+      </form>
+    </header>
+
+    <div class="activity-cats" role="group" aria-label={l.category}>
+      <a
+        class:list={["chip", filters.category == null && "is-current"]}
+        href={activityHref(base, filters, { category: null })}
+        aria-current={filters.category == null ? "page" : undefined}
+      >
+        {l.all}
+      </a>
+      {ACTIVITY_CATEGORIES.map((category) => (
+        <a
+          class:list={[
+            "chip",
+            `chip-${category}`,
+            filters.category === category && "is-current",
+          ]}
+          href={activityHref(base, filters, { category })}
+          aria-current={filters.category === category ? "page" : undefined}
+        >
+          <ActivityIcon category={category} size={15} />
+          {categoryLabel(category, l.categories)}
+        </a>
+      ))}
+    </div>
+
+    <form class="activity-selects" method="get" action={base}>
+      <input type="hidden" name="q" value={filters.q} />
+      {filters.category && (
+        <input type="hidden" name="category" value={filters.category} />
+      )}
+      <label>
+        <span>{l.cost}</span>
+        <select name="cost" data-activity-filter>
+          <option value="" selected={!filters.cost}>
+            {l.allCosts}
+          </option>
+          {COST_BANDS.map((band) => (
+            <option value={band} selected={filters.cost === band}>
+              {l.costs[band]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>{l.borough}</span>
+        <select name="borough" data-activity-filter>
+          <option value="" selected={!filters.borough}>
+            {l.allBoroughs}
+          </option>
+          {BOROUGHS.map((borough) => (
+            <option value={borough} selected={filters.borough === borough}>
+              {l.boroughs[borough]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>{l.area}</span>
+        <select name="area" data-activity-filter>
+          <option value="" selected={!filters.area}>
+            {l.allAreas}
+          </option>
+          {areas.map((area) => (
+            <option value={area} selected={filters.area === area}>
+              {area}
+            </option>
+          ))}
+        </select>
+      </label>
+      <noscript>
+        <button class="button" type="submit">
+          {l.search}
+        </button>
+      </noscript>
+    </form>
+
+    <div class="activity-results-head">
+      <p class="muted">{l.cityCount(filtered.length)}</p>
+      {hasActivityFilters(filters) && (
+        <a class="activity-clear" href={base}>
+          {l.clearAll}
+        </a>
+      )}
+    </div>
+
+    <div class="city-layout">
+      <aside class="city-map-panel">
+        {apiKey ? (
+          <ActivityMap
+            client:only="react"
+            apiKey={apiKey}
+            region={region}
+            mode="city"
+            center={city.center}
+            zoom={city.zoom}
+            points={mapPoints}
+            labels={{
+              map: l.mapLabelFor(cityName),
+              details: l.seeDetails,
+            }}
+          />
+        ) : (
+          <p class="notice">{l.mapKeyMissing}</p>
+        )}
+        {citywide.length > 0 && (
+          <p class="map-citywide-badge">
+            {l.cityCount(citywide.length)} · {l.acrossCity}
+          </p>
+        )}
+      </aside>
+
+      <section class="city-results" id="results" aria-label={l.title}>
+        {pinned.length > 0 && (
+          <>
+            <h2>{l.onTheMap}</h2>
+            <div class="activity-list">
+              {pinned.map((activity) => (
+                <ActivityCard activity={activity} locale={locale} labels={l} />
+              ))}
+            </div>
+          </>
+        )}
+
+        {citywide.length > 0 && (
+          <>
+            <h2>{l.acrossCity}</h2>
+            <div class="activity-list">
+              {citywide.map((activity) => (
+                <ActivityCard activity={activity} locale={locale} labels={l} />
+              ))}
+            </div>
+          </>
+        )}
+
+        {filtered.length === 0 && (
+          <div class="activity-empty">
+            <h2>{l.noResults}</h2>
+            <p>{l.noResultsText}</p>
+            <a href={base}>{l.clearAll}</a>
+          </div>
+        )}
+      </section>
+    </div>
+
+    <footer class="activity-notes">
+      <p class="muted">{l.verifiedNote}</p>
+      <p class="muted">{l.pricesNote}</p>
+      <p class="muted">{l.externalNote}</p>
+    </footer>
+  </div>
+</Base>
+
+<script>
+  document
+    .querySelectorAll<HTMLSelectElement>("select[data-activity-filter]")
+    .forEach((select) => {
+      select.addEventListener("change", () => {
+        const params = new URLSearchParams(window.location.search);
+        if (select.value) params.set(select.name, select.value);
+        else params.delete(select.name);
+        const query = params.toString();
+        window.location.assign(
+          `${window.location.pathname}${query ? `?${query}` : ""}`,
+        );
+      });
+    });
+</script>

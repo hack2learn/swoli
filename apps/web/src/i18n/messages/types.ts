@@ -1,4 +1,10 @@
 import type { AddictionSlug, MeetingFormat } from "@swoli/db";
+import type {
+  ActivityAudience,
+  ActivityCategory,
+  ActivityOrgType,
+  Borough,
+} from "@swoli/resources";
 
 export interface SectionText {
   /** Card title on the home page. */
@@ -184,6 +190,61 @@ export interface Messages {
     disclaimer: string;
     checked: (date: string) => string;
     visit: string;
+  };
+  activities: {
+    title: string;
+    lead: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    searchCityPlaceholder: (city: string) => string;
+    search: string;
+    cities: string;
+    cityCount: (count: number) => string;
+    viewCity: (city: string) => string;
+    worldMapLabel: string;
+    mapLabelFor: (city: string) => string;
+    onTheMap: string;
+    acrossCity: string;
+    checked: (date: string) => string;
+    free: string;
+    varies: string;
+    aboutPrice: (amount: string) => string;
+    fromPrice: (amount: string) => string;
+    perMonth: string;
+    filters: string;
+    all: string;
+    allCosts: string;
+    allBoroughs: string;
+    allAreas: string;
+    category: string;
+    cost: string;
+    borough: string;
+    area: string;
+    clearAll: string;
+    categories: Record<ActivityCategory, string>;
+    costs: Record<"free" | "under-25" | "25-to-75" | "over-75", string>;
+    boroughs: Record<Borough, string>;
+    orgTypes: Record<ActivityOrgType, string>;
+    audiences: Record<ActivityAudience, string>;
+    noResults: string;
+    noResultsText: string;
+    backToWorld: string;
+    backToCity: (city: string) => string;
+    useLocation: string;
+    locating: string;
+    locationFailed: string;
+    nearYou: (city: string, distance: string) => string;
+    noCityNear: string;
+    km: string;
+    mapKeyMissing: string;
+    skipToResults: string;
+    verifiedNote: string;
+    pricesNote: string;
+    externalNote: string;
+    addNote: string;
+    visitSite: string;
+    seeDetails: string;
+    suggestCity: string;
   };
   library: {
     helpBannerTitle: string;

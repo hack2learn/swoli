@@ -1,14 +1,222 @@
 ---
 import Base from "../../layouts/Base.astro";
-import ComingSoon from "../../components/ComingSoon.astro";
-import { getMessages } from "../../i18n/index.ts";
+import ActivityMap from "../../components/ActivityMap.tsx";
+import { ACTIVITY_CITIES, activityCount, localized } from "@swoli/resources";
+import { getMessages, localePath } from "../../i18n/index.ts";
+import { checkedLabel } from "../../lib/activities.ts";
 
-const messages = getMessages(Astro.locals.locale);
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
+const l = messages.activities;
+const base = localePath(locale, "/activities");
+
+const query = (Astro.url.searchParams.get("q") ?? "").trim();
+const needle = query.toLocaleLowerCase(locale);
+const cities = ACTIVITY_CITIES.filter((city) =>
+  localized(city.name, locale).toLocaleLowerCase(locale).includes(needle),
+);
+const total = ACTIVITY_CITIES.reduce(
+  (sum, city) => sum + activityCount(city.slug),
+  0,
+);
+
+const apiKey = process.env.MAP_API_KEY;
+const region = process.env.MAP_REGION ?? "us-east-1";
+
+const cityPoints = cities.map((city) => ({
+  id: city.slug,
+  name: localized(city.name, locale),
+  detail: l.cityCount(activityCount(city.slug)),
+  count: activityCount(city.slug),
+  lng: city.center[0],
+  lat: city.center[1],
+  href: localePath(locale, `/activities/${city.slug}`),
+}));
+
+const locationData = JSON.stringify(
+  ACTIVITY_CITIES.map((city) => ({
+    name: localized(city.name, locale),
+    lat: city.center[1],
+    lng: city.center[0],
+    href: localePath(locale, `/activities/${city.slug}`),
+  })),
+);
 ---
 
-<Base
-  title={messages.sections.activities.title}
-  description={messages.sections.activities.summary}
->
-  <ComingSoon section="activities" />
+<Base title={l.title} description={l.lead}>
+  <div class="wrap page-wide activities-page">
+    <header class="activities-hero">
+      <p class="activity-kicker">{l.title}</p>
+      <h1>{l.title}</h1>
+      <p class="lead">{l.lead}</p>
+
+      <form class="activity-search" method="get" action={base} role="search">
+        <label class="visually-hidden" for="city-search">
+          {l.searchLabel}
+        </label>
+        <input
+          id="city-search"
+          type="search"
+          name="q"
+          value={query}
+          placeholder={l.searchPlaceholder}
+        />
+        <button class="button" type="submit">
+          {l.search}
+        </button>
+      </form>
+
+      <div class="activity-location">
+        <button
+          type="button"
+          id="use-location"
+          class="button button-quiet"
+          data-cities={locationData}
+          data-locating={l.locating}
+          data-fail={l.locationFailed}
+          data-none={l.noCityNear}
+          data-near={l.nearYou("{city}", "{distance}")}
+        >
+          {l.useLocation}
+        </button>
+        <p
+          id="location-status"
+          class="muted"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </div>
+    </header>
+
+    {apiKey ? (
+      <div class="world-map activity-map-panel">
+        <ActivityMap
+          client:only="react"
+          apiKey={apiKey}
+          region={region}
+          mode="world"
+          center={[-30, 30]}
+          zoom={1.4}
+          points={cityPoints}
+          labels={{ map: l.worldMapLabel, details: l.viewCity("") }}
+        />
+        {total > 0 && <p class="world-map-caption">{l.cityCount(total)}</p>}
+      </div>
+    ) : (
+      <p class="notice">{l.mapKeyMissing}</p>
+    )}
+
+    <section class="city-section" aria-labelledby="cities-heading">
+      <div class="section-heading">
+        <h2 id="cities-heading">{l.cities}</h2>
+        <p class="muted">{l.suggestCity}</p>
+      </div>
+
+      <div class="city-grid">
+        {cities.map((city) => {
+          const href = localePath(locale, `/activities/${city.slug}`);
+          return (
+            <a class="city-card" href={href}>
+              <span class="city-card-country">{city.country}</span>
+              <h3>{localized(city.name, locale)}</h3>
+              <p>{localized(city.summary, locale)}</p>
+              <p class="city-card-foot">
+                <span class="city-count">
+                  {l.cityCount(activityCount(city.slug))}
+                </span>
+                <span class="city-explore">
+                  {l.viewCity(localized(city.name, locale))} →
+                </span>
+              </p>
+              <span class="city-checked">
+                {l.checked(checkedLabel(city.verified, locale))}
+              </span>
+            </a>
+          );
+        })}
+        {cities.length === 0 && (
+          <div class="city-card is-empty">
+            <h3>{l.noResults}</h3>
+            <p>{l.noResultsText}</p>
+            <a href={base}>{l.clearAll}</a>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <footer class="activity-notes">
+      <p class="muted">{l.verifiedNote}</p>
+      <p class="muted">{l.pricesNote}</p>
+      <p class="muted">{l.addNote}</p>
+    </footer>
+  </div>
 </Base>
+
+<script>
+  const button = document.getElementById("use-location");
+  const status = document.getElementById("location-status");
+
+  function distanceKm(
+    lat1: number,
+    lng1: number,
+    lat2: number,
+    lng2: number,
+  ): number {
+    const toRad = (value: number) => (value * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  if (button && status) {
+    button.addEventListener("click", () => {
+      const cities = JSON.parse(button.getAttribute("data-cities") ?? "[]") as {
+        name: string;
+        lat: number;
+        lng: number;
+        href: string;
+      }[];
+      if (!navigator.geolocation) {
+        status.textContent = button.getAttribute("data-fail");
+        return;
+      }
+      status.textContent = button.getAttribute("data-locating");
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          let nearest:
+            | {
+                name: string;
+                lat: number;
+                lng: number;
+                href: string;
+                km: number;
+              }
+            | undefined;
+          for (const city of cities) {
+            const km = distanceKm(latitude, longitude, city.lat, city.lng);
+            if (!nearest || km < nearest.km) nearest = { ...city, km };
+          }
+          if (!nearest) {
+            status.textContent = button.getAttribute("data-none");
+            return;
+          }
+          if (nearest.km <= 300) {
+            window.location.assign(nearest.href);
+            return;
+          }
+          status.textContent = (button.getAttribute("data-near") ?? "")
+            .replace("{city}", nearest.name)
+            .replace("{distance}", `${Math.round(nearest.km)} km`);
+        },
+        () => {
+          status.textContent = button.getAttribute("data-fail");
+        },
+        { maximumAge: 600000, timeout: 10000 },
+      );
+    });
+  }
+</script>
