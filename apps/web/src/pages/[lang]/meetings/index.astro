@@ -297,23 +297,32 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
 
         const lat = card.getAttribute("data-lat");
         const lng = card.getAttribute("data-lng");
+        const id = card.getAttribute("data-meeting-id");
 
-        if (!lat || !lng) return;
+        if (!lat || !lng || !id) return;
 
         // Dispatch event for the map to listen to
         const event = new CustomEvent("focus-meeting", {
-          detail: { lat: parseFloat(lat), lng: parseFloat(lng) },
+          detail: {
+            id: parseInt(id, 10),
+            lat: parseFloat(lat),
+            lng: parseFloat(lng),
+          },
           bubbles: true,
           composed: true,
         });
-        
+
         // Dispatch on document so it bubbles to all listeners
         document.dispatchEvent(event);
-        
+
         // Also try again after a brief delay in case React is still mounting
         setTimeout(() => {
           const retryEvent = new CustomEvent("focus-meeting", {
-            detail: { lat: parseFloat(lat), lng: parseFloat(lng) },
+            detail: {
+              id: parseInt(id, 10),
+              lat: parseFloat(lat),
+              lng: parseFloat(lng),
+            },
             bubbles: true,
             composed: true,
           });

@@ -63,6 +63,7 @@ export default function ActivityMap({
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const focusedRef = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -149,8 +150,18 @@ export default function ActivityMap({
             type: "circle",
             source: "activities",
             paint: {
-              "circle-color": themeColor("map-point", "#2a9d2a"),
-              "circle-radius": 10 * scale,
+              "circle-color": [
+                "case",
+                ["==", ["get", "id"], ["literal", focusedRef.current]],
+                themeColor("navy", "#0d2f6b"), // Focused pin: dark blue
+                themeColor("map-point", "#2a9d2a"), // Default: green
+              ],
+              "circle-radius": [
+                "case",
+                ["==", ["get", "id"], ["literal", focusedRef.current]],
+                14 * scale, // Focused: larger
+                10 * scale, // Default
+              ],
               "circle-stroke-width": 3,
               "circle-stroke-color": ring,
             },
@@ -246,12 +257,52 @@ export default function ActivityMap({
 
   // Listen for card clicks to pan map to that pin
   useEffect(() => {
-    // Use a wrapper that always has access to current mapRef
+    // Use a wrapper that always has access to current mapRef and focusedRef
     const handleFocusActivity = (
       event: Event & { detail?: { id: string; lat: number; lng: number } },
     ) => {
-      const { lat, lng } = (event as CustomEvent).detail || {};
-      if (lat === undefined || lng === undefined || !mapRef.current) return;
+      const { id, lat, lng } = (event as CustomEvent).detail || {};
+      if (lat === undefined || lng === undefined || !mapRef.current || !id)
+        return;
+
+      // Store the focused pin ID
+      focusedRef.current = id;
+
+      // Update the layer paint to highlight this pin
+      if (mapRef.current.getLayer("activity-points")) {
+        mapRef.current.setPaintProperty(
+          "activity-points",
+          "circle-color",
+          [
+            "case",
+            ["==", ["get", "id"], ["literal", id]],
+            themeColor("navy", "#0d2f6b"), // Focused: dark blue
+            themeColor("map-point", "#2a9d2a"), // Default: green
+          ],
+        );
+        mapRef.current.setPaintProperty(
+          "activity-points",
+          "circle-radius",
+          [
+            "case",
+            ["==", ["get", "id"], ["literal", id]],
+            14 * textScale(), // Focused: larger
+            10 * textScale(), // Default
+          ],
+        );
+      } else if (mapRef.current.getLayer("city-points")) {
+        // World view - highlight city
+        mapRef.current.setPaintProperty(
+          "city-points",
+          "circle-color",
+          [
+            "case",
+            ["==", ["get", "id"], ["literal", id]],
+            themeColor("navy", "#0d2f6b"),
+            themeColor("map-cluster", "#1d7a1d"),
+          ],
+        );
+      }
 
       // Smoothly pan to the activity
       mapRef.current.flyTo({
