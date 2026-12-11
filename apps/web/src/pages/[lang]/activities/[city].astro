@@ -544,10 +544,10 @@ const mapPoints = pinned.map((activity) => ({
           bubbles: true,
           composed: true,
         });
-        
+
         // Dispatch on document so it bubbles to all listeners
         document.dispatchEvent(event);
-        
+
         // Also try again after a brief delay in case React is still mounting
         setTimeout(() => {
           const retryEvent = new CustomEvent("focus-activity", {

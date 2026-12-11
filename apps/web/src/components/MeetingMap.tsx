@@ -299,10 +299,7 @@ export default function MeetingMap({
 
   // Listen for card clicks to pan map to that meeting
   useEffect(() => {
-    const resultsSection =
-      document.querySelector<HTMLElement>(".results-container");
-    if (!resultsSection || !mapRef.current) return;
-
+    // Use a wrapper that always has access to current mapRef
     const handleFocusMeeting = (
       event: Event & { detail?: { lat: number; lng: number } },
     ) => {
@@ -317,14 +314,17 @@ export default function MeetingMap({
       });
     };
 
-    resultsSection.addEventListener(
+    // Attach listener on document with capture mode for better reliability
+    document.addEventListener(
       "focus-meeting",
       handleFocusMeeting as EventListener,
+      true,
     );
     return () => {
-      resultsSection.removeEventListener(
+      document.removeEventListener(
         "focus-meeting",
         handleFocusMeeting as EventListener,
+        true,
       );
     };
   }, []);

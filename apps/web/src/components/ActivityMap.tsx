@@ -262,8 +262,12 @@ export default function ActivityMap({
     };
 
     // Attach listener immediately (map might not be ready yet, but that's ok)
-    document.addEventListener("focus-activity", handleFocusActivity as EventListener, true);
-    
+    document.addEventListener(
+      "focus-activity",
+      handleFocusActivity as EventListener,
+      true,
+    );
+
     return () => {
       document.removeEventListener(
         "focus-activity",

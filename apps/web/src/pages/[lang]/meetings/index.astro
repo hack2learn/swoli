@@ -290,21 +290,35 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
   document
     .querySelectorAll<HTMLElement>("[data-meeting-id]")
     .forEach((card) => {
-      card.addEventListener("click", () => {
+      card.addEventListener("click", (e) => {
+        // Skip if click is on a link inside the card
+        const target = e.target as HTMLElement;
+        if (target.closest("a")) return;
+
         const lat = card.getAttribute("data-lat");
         const lng = card.getAttribute("data-lng");
 
         if (!lat || !lng) return;
 
         // Dispatch event for the map to listen to
-        const resultsSection =
-          document.querySelector<HTMLElement>(".results-container");
-        if (resultsSection) {
-          const event = new CustomEvent("focus-meeting", {
+        const event = new CustomEvent("focus-meeting", {
+          detail: { lat: parseFloat(lat), lng: parseFloat(lng) },
+          bubbles: true,
+          composed: true,
+        });
+        
+        // Dispatch on document so it bubbles to all listeners
+        document.dispatchEvent(event);
+        
+        // Also try again after a brief delay in case React is still mounting
+        setTimeout(() => {
+          const retryEvent = new CustomEvent("focus-meeting", {
             detail: { lat: parseFloat(lat), lng: parseFloat(lng) },
+            bubbles: true,
+            composed: true,
           });
-          resultsSection.dispatchEvent(event);
-        }
+          document.dispatchEvent(retryEvent);
+        }, 100);
       });
     });
 </script>
