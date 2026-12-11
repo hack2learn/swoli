@@ -6,7 +6,6 @@ import ActivityMap from "../../../components/ActivityMap.tsx";
 import {
   ACTIVITY_CATEGORIES,
   activitiesInCity,
-  activityAreas,
   findActivityCity,
   localized,
 } from "@swoli/resources";
@@ -38,7 +37,14 @@ const worldPath = localePath(locale, "/activities");
 
 const filters = parseActivityFilters(Astro.url.searchParams);
 const all = activitiesInCity(city.slug);
-const areas = activityAreas(city.slug);
+const areas = [
+  ...new Set(
+    all
+      .filter((a) => !filters.borough || a.borough === filters.borough)
+      .map((a) => a.neighbourhood)
+      .filter((n): n is string => Boolean(n)),
+  ),
+].sort((a, b) => a.localeCompare(b));
 if (filters.area && !areas.includes(filters.area)) filters.area = null;
 
 const filtered = filterActivities(all, filters, locale);
