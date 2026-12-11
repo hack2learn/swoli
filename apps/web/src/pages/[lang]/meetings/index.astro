@@ -297,9 +297,8 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
         if (!lat || !lng) return;
 
         // Dispatch event for the map to listen to
-        const resultsSection = document.querySelector<HTMLElement>(
-          ".results-container",
-        );
+        const resultsSection =
+          document.querySelector<HTMLElement>(".results-container");
         if (resultsSection) {
           const event = new CustomEvent("focus-meeting", {
             detail: { lat: parseFloat(lat), lng: parseFloat(lng) },

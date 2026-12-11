@@ -373,13 +373,30 @@ const mapPoints = pinned.map((activity) => ({
 
       // A second press puts the list back the way the guide has it.
       if (originalOrder) {
-        // Clear the borough filter and reload
+        for (const card of originalOrder) {
+          nearbyList.append(card);
+          card.hidden = false; // Show all cards again
+        }
+        originalOrder = null;
+        clearDistances();
+        locate.textContent = useLabel;
+        setStatus(locate.dataset.restored ?? "");
+
+        // Clear the borough filter from URL
         const params = new URLSearchParams(window.location.search);
         params.delete("borough");
         const query = params.toString();
-        window.location.assign(
+        window.history.replaceState(
+          null,
+          "",
           `${window.location.pathname}${query ? `?${query}` : ""}`,
         );
+        // Reset the borough select to "All"
+        const boroughSelect = document.querySelector<HTMLSelectElement>(
+          'select[name="borough"]',
+        );
+        if (boroughSelect) boroughSelect.value = "";
+
         return;
       }
 

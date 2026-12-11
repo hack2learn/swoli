@@ -299,9 +299,8 @@ export default function MeetingMap({
 
   // Listen for card clicks to pan map to that meeting
   useEffect(() => {
-    const resultsSection = document.querySelector<HTMLElement>(
-      ".results-container",
-    );
+    const resultsSection =
+      document.querySelector<HTMLElement>(".results-container");
     if (!resultsSection || !mapRef.current) return;
 
     const handleFocusMeeting = (
