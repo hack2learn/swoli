@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 // The map draws in a background worker; the bundler needs to be told where its file is.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap, Popup, LngLatBounds } from "maplibre-gl";
 
 export interface ActivityMapPoint {
   id: string;
@@ -243,6 +243,85 @@ export default function ActivityMap({
       mapRef.current = null;
     };
   }, [apiKey, region, mode, center, zoom, points, labels.details]);
+
+  // Listen for activity filter changes from geolocation
+  useEffect(() => {
+    const mapPanel = document.querySelector<HTMLElement>(
+      "[data-all-map-points]",
+    );
+    if (!mapPanel || !mapRef.current) return;
+
+    const handleFilterChange = async (
+      event: Event & { detail?: { visibleSlugs: string[] | null } },
+    ) => {
+      const { visibleSlugs } = (event as CustomEvent).detail || {};
+      const source = mapRef.current?.getSource(
+        "activities",
+      ) as GeoJSONSource | undefined;
+      if (!source) return;
+
+      if (!visibleSlugs) {
+        // Restore all points
+        source.setData({
+          type: "FeatureCollection",
+          features: points.map((p) => ({
+            type: "Feature",
+            geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+            properties: {
+              name: p.name,
+              detail: p.detail,
+              href: p.href,
+              count: p.count == null ? "" : String(p.count),
+            },
+          })),
+        });
+        return;
+      }
+
+      // Show only visible pins
+      const visibleSet = new Set(visibleSlugs);
+      const filteredPoints = points.filter((p) => visibleSet.has(p.id));
+
+      source.setData({
+        type: "FeatureCollection",
+        features: filteredPoints.map((p) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+          properties: {
+            name: p.name,
+            detail: p.detail,
+            href: p.href,
+            count: p.count == null ? "" : String(p.count),
+          },
+        })),
+      });
+
+      // Zoom to the filtered bounds
+      if (mode === "city" && filteredPoints.length > 0) {
+        const maplibre = await import("maplibre-gl");
+        const bounds = new maplibre.LngLatBounds();
+        filteredPoints.forEach((p: ActivityMapPoint) =>
+          bounds.extend([p.lng, p.lat]),
+        );
+        mapRef.current?.fitBounds(bounds, {
+          padding: 60,
+          maxZoom: 13,
+          duration: 300,
+        });
+      }
+    };
+
+    mapPanel.addEventListener(
+      "activity-filter-changed",
+      handleFilterChange as EventListener,
+    );
+    return () => {
+      mapPanel.removeEventListener(
+        "activity-filter-changed",
+        handleFilterChange as EventListener,
+      );
+    };
+  }, [mode, points]);
 
   return (
     <div
