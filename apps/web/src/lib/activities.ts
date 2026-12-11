@@ -206,3 +206,16 @@ export function checkedLabel(date: string, locale: string): string {
     year: "numeric",
   }).format(parsed);
 }
+
+/** Sort places by distance from a coordinate. Returns array of {place, km}. */
+export function sortByDistance<T extends { lat: number; lng: number }>(
+  places: T[],
+  from: { lat: number; lng: number },
+): { place: T; km: number }[] {
+  return places
+    .map((place) => ({
+      place,
+      km: Math.hypot(place.lat - from.lat, place.lng - from.lng) * 111.2, // approx km per degree
+    }))
+    .sort((a, b) => a.km - b.km);
+}

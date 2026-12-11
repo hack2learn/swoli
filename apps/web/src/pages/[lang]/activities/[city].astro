@@ -112,7 +112,32 @@ const mapPoints = pinned.map((activity) => ({
         <button class="button" type="submit">
           {l.search}
         </button>
+        {pinned.length > 0 && (
+          <button
+            type="button"
+            class="button button-quiet"
+            data-activity-locate
+            data-locating-nearby={l.locatingNearby}
+            data-location-failed-nearby={l.locationFailedNearby}
+            data-sorted-by-distance={l.sortedByDistance}
+            data-restored={l.guideOrder}
+            data-clear-nearby={l.clearNearby}
+            data-away={l.away("{distance}")}
+            hidden
+          >
+            {l.useLocation}
+          </button>
+        )}
       </form>
+      {pinned.length > 0 && (
+        <p
+          class="activity-place-status muted"
+          data-location-status
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
+      )}
     </header>
 
     <div class="activity-cats" role="group" aria-label={l.category}>
@@ -229,7 +254,7 @@ const mapPoints = pinned.map((activity) => ({
         {pinned.length > 0 && (
           <>
             <h2>{l.onTheMap}</h2>
-            <div class="activity-list">
+            <div class="activity-list" data-nearby-list>
               {pinned.map((activity) => (
                 <ActivityCard activity={activity} locale={locale} labels={l} />
               ))}
@@ -280,4 +305,216 @@ const mapPoints = pinned.map((activity) => ({
         );
       });
     });
+
+  // "Use my location" button to sort pinned activities by distance
+  const locate = document.querySelector<HTMLButtonElement>(
+    "[data-activity-locate]",
+  );
+  const locationStatus = document.querySelector<HTMLElement>(
+    "[data-location-status]",
+  );
+  const nearbyList = document.querySelector<HTMLElement>("[data-nearby-list]");
+
+  if (locate && locationStatus && nearbyList && "geolocation" in navigator) {
+    locate.hidden = false;
+
+    const useLabel = locate.textContent?.trim() ?? "";
+    const cards = Array.from(
+      nearbyList.querySelectorAll<HTMLElement>(".activity-card"),
+    );
+    let originalOrder: HTMLElement[] | null = null;
+    let asking = false;
+
+    const setStatus = (text: string) => {
+      locationStatus.hidden = false;
+      locationStatus.textContent = text;
+    };
+
+    const clearDistances = () => {
+      for (const label of nearbyList.querySelectorAll<HTMLElement>(
+        "[data-distance]",
+      )) {
+        label.hidden = true;
+        label.textContent = "";
+      }
+    };
+
+    // Inline distanceKm from activities.ts
+    function distanceKm(
+      lat1: number,
+      lng1: number,
+      lat2: number,
+      lng2: number,
+    ): number {
+      const toRad = (value: number) => (value * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // Inline sortByDistance
+    function sortByDistance<T extends { lat: number; lng: number }>(
+      places: T[],
+      from: { lat: number; lng: number },
+    ): { place: T; km: number }[] {
+      return places
+        .map((place) => ({
+          place,
+          km: distanceKm(from.lat, from.lng, place.lat, place.lng),
+        }))
+        .sort((a, b) => a.km - b.km);
+    }
+
+    locate.addEventListener("click", () => {
+      if (asking) return;
+
+      // A second press puts the list back the way the guide has it.
+      if (originalOrder) {
+        for (const card of originalOrder) {
+          nearbyList.append(card);
+          card.hidden = false; // Show all cards again
+        }
+        originalOrder = null;
+        clearDistances();
+        locate.textContent = useLabel;
+        setStatus(locate.dataset.restored ?? "");
+
+        // Clear the borough filter and reset select
+        const params = new URLSearchParams(window.location.search);
+        params.delete("borough");
+        const query = params.toString();
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${query ? `?${query}` : ""}`,
+        );
+        // Reset the borough select to "All"
+        const boroughSelect = document.querySelector<HTMLSelectElement>(
+          'select[name="borough"]',
+        );
+        if (boroughSelect) boroughSelect.value = "";
+        return;
+      }
+
+      asking = true;
+      locate.disabled = true;
+      setStatus(locate.dataset.locatingNearby ?? locate.dataset.locating ?? "");
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          asking = false;
+          locate.disabled = false;
+
+          interface Place {
+            card: HTMLElement;
+            lat: number;
+            lng: number;
+            borough?: string;
+          }
+
+          const places: Place[] = cards.map((card) => ({
+            card,
+            lat: parseFloat(card.dataset.lat ?? "0"),
+            lng: parseFloat(card.dataset.lng ?? "0"),
+            borough: card.dataset.borough,
+          }));
+
+          // Find the nearest activity and determine the user's borough
+          const nearest = places.reduce((min, place) =>
+            distanceKm(
+              place.lat,
+              place.lng,
+              position.coords.latitude,
+              position.coords.longitude,
+            ) <
+            distanceKm(
+              min.lat,
+              min.lng,
+              position.coords.latitude,
+              position.coords.longitude,
+            )
+              ? place
+              : min,
+          );
+          const userBorough = nearest?.borough;
+
+          originalOrder = cards.slice();
+          const MAX_DISTANCE_KM = 15; // Show activities within 15km
+
+          // Filter to only the user's borough, then sort by distance
+          const inBorough = places.filter(
+            (place) => !userBorough || place.borough === userBorough,
+          );
+
+          const nearby: { place: Place; km: number }[] = [];
+          for (const { place, km } of sortByDistance(inBorough, {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          })) {
+            if (km <= MAX_DISTANCE_KM) {
+              nearby.push({ place, km });
+              nearbyList.append(place.card);
+              const distance =
+                place.card.querySelector<HTMLElement>("[data-distance]");
+              if (distance) {
+                distance.hidden = false;
+                distance.textContent = (locate.dataset.away ?? "").replace(
+                  "{distance}",
+                  `${Math.round(km)} km`,
+                );
+              }
+            }
+          }
+
+          // Hide cards not in the user's borough or beyond the distance radius
+          for (const place of places) {
+            const isHidden =
+              (userBorough && place.borough !== userBorough) ||
+              distanceKm(
+                place.lat,
+                place.lng,
+                position.coords.latitude,
+                position.coords.longitude,
+              ) > MAX_DISTANCE_KM;
+            if (isHidden) {
+              place.card.hidden = true;
+            }
+          }
+
+          // Apply borough filter to URL and update select
+          if (userBorough) {
+            const params = new URLSearchParams(window.location.search);
+            params.set("borough", userBorough);
+            const query = params.toString();
+            window.history.replaceState(
+              null,
+              "",
+              `${window.location.pathname}${query ? `?${query}` : ""}`,
+            );
+            // Update the borough select to show the applied filter
+            const boroughSelect = document.querySelector<HTMLSelectElement>(
+              'select[name="borough"]',
+            );
+            if (boroughSelect) boroughSelect.value = userBorough;
+          }
+
+          locate.textContent = locate.dataset.clearNearby ?? useLabel;
+          setStatus(locate.dataset.sortedByDistance ?? "");
+        },
+        () => {
+          asking = false;
+          locate.disabled = false;
+          setStatus(
+            locate.dataset.locationFailedNearby ??
+              locate.dataset.locationFailed ??
+              "",
+          );
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+      );
+    });
+  }
 </script>

@@ -353,11 +353,18 @@ export const en: Messages = {
     backToCity: (city) => `Back to ${city}`,
     useLocation: "Use my location",
     locating: "Finding your city…",
+    locatingNearby: "Finding places near you…",
     locationFailed:
       "We could not get your location. You can still browse the cities below.",
+    locationFailedNearby:
+      "We could not get your location. The list is still in the usual order.",
     nearYou: (city, distance) =>
       `${city} is the nearest covered city, about ${distance} away.`,
     noCityNear: "There is no covered city near you yet.",
+    sortedByDistance: "Showing the nearest places first.",
+    guideOrder: "Back to the usual order.",
+    clearNearby: "Show usual order",
+    away: (distance: string) => `${distance} away`,
     km: "km",
     mapKeyMissing: "The map is not available right now. Use the list below.",
     skipToResults: "Skip to the list",

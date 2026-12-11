@@ -365,11 +365,18 @@ export const es: Messages = {
     backToCity: (city) => `Volver a ${city}`,
     useLocation: "Usar mi ubicación",
     locating: "Buscando tu ciudad…",
+    locatingNearby: "Buscando lugares cerca de ti…",
     locationFailed:
       "No pudimos obtener tu ubicación. Aun así puedes explorar las ciudades de abajo.",
+    locationFailedNearby:
+      "No pudimos obtener tu ubicación. La lista sigue en el orden habitual.",
     nearYou: (city, distance) =>
       `${city} es la ciudad cubierta más cercana, a unos ${distance}.`,
     noCityNear: "Todavía no hay ninguna ciudad cubierta cerca de ti.",
+    sortedByDistance: "Mostrando primero los lugares más cercanos.",
+    guideOrder: "De vuelta al orden habitual.",
+    clearNearby: "Mostrar orden habitual",
+    away: (distance: string) => `a ${distance}`,
     km: "km",
     mapKeyMissing:
       "El mapa no está disponible ahora mismo. Usa la lista de abajo.",
