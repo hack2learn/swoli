@@ -225,7 +225,7 @@ const mapPoints = pinned.map((activity) => ({
     </div>
 
     <div class="city-layout">
-      <aside class="city-map-panel" data-all-map-points={JSON.stringify(mapPoints)}>
+      <aside class="city-map-panel">
         {apiKey ? (
           <ActivityMap
             client:only="react"
@@ -373,41 +373,13 @@ const mapPoints = pinned.map((activity) => ({
 
       // A second press puts the list back the way the guide has it.
       if (originalOrder) {
-        for (const card of originalOrder) {
-          nearbyList.append(card);
-          card.hidden = false; // Show all cards again
-        }
-        originalOrder = null;
-        clearDistances();
-        locate.textContent = useLabel;
-        setStatus(locate.dataset.restored ?? "");
-
-        // Clear the borough filter and reset select
+        // Clear the borough filter and reload
         const params = new URLSearchParams(window.location.search);
         params.delete("borough");
         const query = params.toString();
-        window.history.replaceState(
-          null,
-          "",
+        window.location.assign(
           `${window.location.pathname}${query ? `?${query}` : ""}`,
         );
-        // Reset the borough select to "All"
-        const boroughSelect = document.querySelector<HTMLSelectElement>(
-          'select[name="borough"]',
-        );
-        if (boroughSelect) boroughSelect.value = "";
-
-        // Restore map to show all pins
-        const mapPanel = document.querySelector<HTMLElement>(
-          "[data-all-map-points]",
-        );
-        if (mapPanel) {
-          mapPanel.removeAttribute("data-visible-pins");
-          const event = new CustomEvent("activity-filter-changed", {
-            detail: { visibleSlugs: null }, // null = show all
-          });
-          mapPanel.dispatchEvent(event);
-        }
         return;
       }
 
@@ -496,46 +468,14 @@ const mapPoints = pinned.map((activity) => ({
             }
           }
 
-          // Apply borough filter to URL and update select
+          // Apply borough filter to URL - reload the page like the select does
           if (userBorough) {
             const params = new URLSearchParams(window.location.search);
             params.set("borough", userBorough);
             const query = params.toString();
-            window.history.replaceState(
-              null,
-              "",
+            window.location.assign(
               `${window.location.pathname}${query ? `?${query}` : ""}`,
             );
-            // Update the borough select to show the applied filter
-            const boroughSelect = document.querySelector<HTMLSelectElement>(
-              'select[name="borough"]',
-            );
-            if (boroughSelect) boroughSelect.value = userBorough;
-          }
-
-          // Update map to show only visible activities
-          const mapPanel = document.querySelector<HTMLElement>(
-            "[data-all-map-points]",
-          );
-          if (mapPanel) {
-            // Get the visible activity slugs
-            const visibleSlugs = new Set<string>();
-            for (const card of cards) {
-              if (!card.hidden) {
-                const slug = card.id.replace("activity-", "");
-                visibleSlugs.add(slug);
-              }
-            }
-            // Store visible pins so the map component can filter itself
-            mapPanel.setAttribute(
-              "data-visible-pins",
-              JSON.stringify(Array.from(visibleSlugs)),
-            );
-            // Dispatch a custom event for the map to listen to
-            const event = new CustomEvent("activity-filter-changed", {
-              detail: { visibleSlugs: Array.from(visibleSlugs) },
-            });
-            mapPanel.dispatchEvent(event);
           }
 
           locate.textContent = locate.dataset.clearNearby ?? useLabel;
