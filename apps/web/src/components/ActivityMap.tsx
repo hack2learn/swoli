@@ -101,48 +101,68 @@ export default function ActivityMap({
       map.on("load", () => {
         map.addSource("activities", {
           type: "geojson",
+          cluster: mode === "world",
+          clusterRadius: mode === "world" ? 45 : undefined,
+          clusterMaxZoom: mode === "world" ? 13 : undefined,
           data: { type: "FeatureCollection", features: [] },
         });
 
         if (mode === "world") {
           map.addLayer({
-            id: "city-points",
+            id: "clusters",
             type: "circle",
             source: "activities",
+            filter: ["has", "point_count"],
             paint: {
               "circle-color": themeColor("map-cluster", "#1d7a1d"),
-              "circle-radius": 22 * scale,
+              "circle-radius": [
+                "step",
+                ["get", "point_count"],
+                18 * scale,
+                5,
+                22 * scale,
+                15,
+                28 * scale,
+              ],
               "circle-stroke-width": 3,
               "circle-stroke-color": ring,
             },
           });
           map.addLayer({
-            id: "city-count",
+            id: "cluster-count",
             type: "symbol",
             source: "activities",
+            filter: ["has", "point_count"],
             layout: {
-              "text-field": ["get", "count"],
+              "text-field": ["get", "point_count_abbreviated"],
               "text-font": BOLD_FONT,
               "text-size": 13 * scale,
             },
             paint: { "text-color": "#ffffff" },
           });
           map.addLayer({
-            id: "city-name",
+            id: "activity-points",
+            type: "circle",
+            source: "activities",
+            filter: ["!", ["has", "point_count"]],
+            paint: {
+              "circle-color": themeColor("map-point", "#2a9d2a"),
+              "circle-radius": 10 * scale,
+              "circle-stroke-width": 3,
+              "circle-stroke-color": ring,
+            },
+          });
+          map.addLayer({
+            id: "activity-symbol",
             type: "symbol",
             source: "activities",
+            filter: ["!", ["has", "point_count"]],
             layout: {
-              "text-field": ["get", "name"],
+              "text-field": "•",
               "text-font": BOLD_FONT,
-              "text-size": 14 * scale,
-              "text-offset": [0, 2.3],
-              "text-anchor": "top",
+              "text-size": 16 * scale,
             },
-            paint: {
-              "text-color": themeColor("navy", "#0d2f6b"),
-              "text-halo-color": themeColor("bg", "#f6faff"),
-              "text-halo-width": 2,
-            },
+            paint: { "text-color": "#ffffff" },
           });
         } else {
           map.addLayer({
@@ -199,7 +219,28 @@ export default function ActivityMap({
           map.fitBounds(bounds, { padding: 60, maxZoom: 13, duration: 0 });
         }
 
-        const layer = mode === "world" ? "city-points" : "activity-points";
+        // Handle cluster clicks: zoom in on cluster
+        if (mode === "world") {
+          map.on("click", "clusters", (e) => {
+            const feature = e.features?.[0];
+            if (!feature?.properties?.cluster_id) return;
+            const clusterId = feature.properties.cluster_id;
+            const source = map.getSource("activities") as any;
+            source.getClusterExpansionZoom(
+              clusterId,
+              (err: any, zoom: number) => {
+                if (err) return;
+                map.easeTo({
+                  center: (feature.geometry as any).coordinates,
+                  zoom,
+                  duration: 500,
+                });
+              },
+            );
+          });
+        }
+
+        const layer = mode === "world" ? "activity-points" : "activity-points";
 
         map.on("click", layer, (e) => {
           const feature = e.features?.[0];
