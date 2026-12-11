@@ -35,6 +35,8 @@ export interface ActivityFilters {
   cost: CostBand | null;
   borough: Borough | null;
   area: string | null;
+  /** Places that serve alcohol are hidden unless this is on. */
+  alcohol: boolean;
 }
 
 export function parseActivityFilters(params: URLSearchParams): ActivityFilters {
@@ -51,6 +53,7 @@ export function parseActivityFilters(params: URLSearchParams): ActivityFilters {
       ? (borough as Borough)
       : null,
     area: (params.get("area") ?? "").trim() || null,
+    alcohol: params.get("alcohol") === "1",
   };
 }
 
@@ -76,6 +79,8 @@ export function filterActivities(
     }
     if (filters.borough && activity.borough !== filters.borough) return false;
     if (filters.area && activity.neighbourhood !== filters.area) return false;
+    if (!filters.alcohol && activity.audience?.includes("has-alcohol"))
+      return false;
     if (!query) return true;
     const haystack = normalise(
       [
@@ -97,7 +102,8 @@ export function hasActivityFilters(filters: ActivityFilters): boolean {
     filters.category ||
     filters.cost ||
     filters.borough ||
-    filters.area,
+    filters.area ||
+    filters.alcohol,
   );
 }
 
@@ -109,6 +115,7 @@ export function activityFilterQuery(filters: ActivityFilters): string {
   if (filters.cost) params.set("cost", filters.cost);
   if (filters.borough) params.set("borough", filters.borough);
   if (filters.area) params.set("area", filters.area);
+  if (filters.alcohol) params.set("alcohol", "1");
   const query = params.toString();
   return query ? `?${query}` : "";
 }

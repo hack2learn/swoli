@@ -2417,3 +2417,9 @@ h3,
   border-color: var(--amber-text);
   font-weight: 700;
 }
+
+.activity-alcohol-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

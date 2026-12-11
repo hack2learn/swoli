@@ -115,6 +115,7 @@ const mapPoints = pinned.map((activity) => ({
         {filters.area && (
           <input type="hidden" name="area" value={filters.area} />
         )}
+        {filters.alcohol && <input type="hidden" name="alcohol" value="1" />}
         <button class="button" type="submit">
           {l.search}
         </button>
@@ -214,6 +215,16 @@ const mapPoints = pinned.map((activity) => ({
           ))}
         </select>
       </label>
+      <label class="activity-alcohol-toggle">
+        <input
+          type="checkbox"
+          name="alcohol"
+          value="1"
+          checked={filters.alcohol}
+          data-activity-filter
+        />
+        <span>{l.showAlcohol}</span>
+      </label>
       <noscript>
         <button class="button" type="submit">
           {l.search}
@@ -299,11 +310,17 @@ const mapPoints = pinned.map((activity) => ({
 
 <script>
   document
-    .querySelectorAll<HTMLSelectElement>("select[data-activity-filter]")
+    .querySelectorAll<HTMLSelectElement | HTMLInputElement>(
+      "select[data-activity-filter], input[data-activity-filter]",
+    )
     .forEach((select) => {
       select.addEventListener("change", () => {
         const params = new URLSearchParams(window.location.search);
-        if (select.value) params.set(select.name, select.value);
+        const on =
+          select instanceof HTMLInputElement && select.type === "checkbox"
+            ? select.checked
+            : Boolean(select.value);
+        if (on) params.set(select.name, select.value);
         else params.delete(select.name);
         const query = params.toString();
         window.location.assign(

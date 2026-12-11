@@ -310,6 +310,7 @@ export const en: Messages = {
     allCosts: "All costs",
     allBoroughs: "All boroughs",
     allAreas: "All neighbourhoods",
+    showAlcohol: "Include places that serve alcohol",
     category: "Category",
     cost: "Cost",
     borough: "Borough",
