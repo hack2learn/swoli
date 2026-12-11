@@ -6,7 +6,6 @@ import ActivityMap from "../../../components/ActivityMap.tsx";
 import {
   ACTIVITY_CATEGORIES,
   activitiesInCity,
-  activityAreas,
   findActivityCity,
   localized,
 } from "@swoli/resources";
@@ -38,8 +37,7 @@ const worldPath = localePath(locale, "/activities");
 
 const filters = parseActivityFilters(Astro.url.searchParams);
 const all = activitiesInCity(city.slug);
-const areas = activityAreas(city.slug);
-if (filters.area && !areas.includes(filters.area)) filters.area = null;
+filters.area = null;
 
 const filtered = filterActivities(all, filters, locale);
 const pinned = filtered.filter(
@@ -105,9 +103,6 @@ const mapPoints = pinned.map((activity) => ({
         )}
         {filters.borough && (
           <input type="hidden" name="borough" value={filters.borough} />
-        )}
-        {filters.area && (
-          <input type="hidden" name="area" value={filters.area} />
         )}
         <button class="button" type="submit">
           {l.search}
@@ -191,19 +186,6 @@ const mapPoints = pinned.map((activity) => ({
           {BOROUGHS.map((borough) => (
             <option value={borough} selected={filters.borough === borough}>
               {l.boroughs[borough]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        <span>{l.area}</span>
-        <select name="area" data-activity-filter>
-          <option value="" selected={!filters.area}>
-            {l.allAreas}
-          </option>
-          {areas.map((area) => (
-            <option value={area} selected={filters.area === area}>
-              {area}
             </option>
           ))}
         </select>
