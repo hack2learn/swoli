@@ -309,6 +309,13 @@ const mapPoints = pinned.map((activity) => ({
 </Base>
 
 <script>
+  const SCROLL_KEY = "activity-scroll";
+  const savedScroll = sessionStorage.getItem(SCROLL_KEY);
+  if (savedScroll !== null) {
+    sessionStorage.removeItem(SCROLL_KEY);
+    window.scrollTo(0, Number(savedScroll));
+  }
+
   document
     .querySelectorAll<HTMLSelectElement | HTMLInputElement>(
       "select[data-activity-filter], input[data-activity-filter]",
@@ -323,6 +330,7 @@ const mapPoints = pinned.map((activity) => ({
         if (on) params.set(select.name, select.value);
         else params.delete(select.name);
         const query = params.toString();
+        sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
         window.location.assign(
           `${window.location.pathname}${query ? `?${query}` : ""}`,
         );
