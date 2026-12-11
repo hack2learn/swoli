@@ -244,17 +244,15 @@ export default function ActivityMap({
           if (!feature?.properties?.cluster_id) return;
           const clusterId = feature.properties.cluster_id;
           const source = map.getSource("activities") as any;
-          source.getClusterExpansionZoom(
-            clusterId,
-            (err: any, zoom: number) => {
-              if (err) return;
+          Promise.resolve(source.getClusterExpansionZoom(clusterId))
+            .then((zoom: number) => {
               map.easeTo({
                 center: (feature.geometry as any).coordinates,
                 zoom,
                 duration: 500,
               });
-            },
-          );
+            })
+            .catch(() => {});
         });
 
         const layer = mode === "world" ? "city-points" : "activity-points";
