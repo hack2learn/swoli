@@ -297,6 +297,39 @@ export default function MeetingMap({
     };
   }, [apiKey, region, center, pointsUrl, fixedPoints, labels.details]);
 
+  // Listen for card clicks to pan map to that meeting
+  useEffect(() => {
+    const resultsSection = document.querySelector<HTMLElement>(
+      ".results-container",
+    );
+    if (!resultsSection || !mapRef.current) return;
+
+    const handleFocusMeeting = (
+      event: Event & { detail?: { lat: number; lng: number } },
+    ) => {
+      const { lat, lng } = (event as CustomEvent).detail || {};
+      if (lat === undefined || lng === undefined || !mapRef.current) return;
+
+      // Smoothly pan to the meeting
+      mapRef.current.flyTo({
+        center: [lng, lat],
+        zoom: 15,
+        duration: reducedMotion() ? 0 : 1000,
+      });
+    };
+
+    resultsSection.addEventListener(
+      "focus-meeting",
+      handleFocusMeeting as EventListener,
+    );
+    return () => {
+      resultsSection.removeEventListener(
+        "focus-meeting",
+        handleFocusMeeting as EventListener,
+      );
+    };
+  }, []);
+
   function searchHere() {
     const map = mapRef.current;
     if (!map) return;

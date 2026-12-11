@@ -512,7 +512,11 @@ const mapPoints = pinned.map((activity) => ({
         );
         if (mapPanel) {
           const event = new CustomEvent("focus-activity", {
-            detail: { id: activityId, lat: parseFloat(lat), lng: parseFloat(lng) },
+            detail: {
+              id: activityId,
+              lat: parseFloat(lat),
+              lng: parseFloat(lng),
+            },
           });
           mapPanel.dispatchEvent(event);
         }

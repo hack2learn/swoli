@@ -284,3 +284,28 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
     )}
   </div>
 </Base>
+
+<script>
+  // Click a meeting card to pan/zoom the map to that meeting
+  document
+    .querySelectorAll<HTMLElement>("[data-meeting-id]")
+    .forEach((card) => {
+      card.addEventListener("click", () => {
+        const lat = card.getAttribute("data-lat");
+        const lng = card.getAttribute("data-lng");
+
+        if (!lat || !lng) return;
+
+        // Dispatch event for the map to listen to
+        const resultsSection = document.querySelector<HTMLElement>(
+          ".results-container",
+        );
+        if (resultsSection) {
+          const event = new CustomEvent("focus-meeting", {
+            detail: { lat: parseFloat(lat), lng: parseFloat(lng) },
+          });
+          resultsSection.dispatchEvent(event);
+        }
+      });
+    });
+</script>

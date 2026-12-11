@@ -26,7 +26,13 @@ const tags = plainTags(meeting.formats)
   .filter(Boolean);
 ---
 
-<li class="meeting-card" id={`m${meeting.id}`}>
+<li
+  class="meeting-card"
+  id={`m${meeting.id}`}
+  data-meeting-id={meeting.id}
+  data-lat={meeting.latitude}
+  data-lng={meeting.longitude}
+>
   <MeetingLabels meeting={meeting} />
   <h3>
     <a href={localePath(locale, `/meetings/${meeting.id}`)}>{meeting.name}</a>
