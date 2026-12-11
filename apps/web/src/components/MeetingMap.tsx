@@ -168,7 +168,7 @@ export default function MeetingMap({
             "circle-color": [
               "case",
               ["==", ["get", "id"], ["literal", focusedRef.current]],
-              themeColor("navy", "#0d2f6b"), // Focused: dark blue
+              themeColor("help", "#c23b1e"), // Focused: colorblind-friendly orange-red
               themeColor("map-point", "#2a9d2a"), // Default: green
             ],
             "circle-radius": [
@@ -315,7 +315,12 @@ export default function MeetingMap({
       event: Event & { detail?: { id: number; lat: number; lng: number } },
     ) => {
       const { id, lat, lng } = (event as CustomEvent).detail || {};
-      if (lat === undefined || lng === undefined || !mapRef.current || id === undefined)
+      if (
+        lat === undefined ||
+        lng === undefined ||
+        !mapRef.current ||
+        id === undefined
+      )
         return;
 
       // Store the focused pin ID
@@ -323,26 +328,18 @@ export default function MeetingMap({
 
       // Update the layer paint to highlight this pin
       if (mapRef.current.getLayer("meeting-points")) {
-        mapRef.current.setPaintProperty(
-          "meeting-points",
-          "circle-color",
-          [
-            "case",
-            ["==", ["get", "id"], ["literal", id]],
-            themeColor("navy", "#0d2f6b"), // Focused: dark blue
-            themeColor("map-point", "#2a9d2a"), // Default: green
-          ],
-        );
-        mapRef.current.setPaintProperty(
-          "meeting-points",
-          "circle-radius",
-          [
-            "case",
-            ["==", ["get", "id"], ["literal", id]],
-            11 * textScale(), // Focused: larger
-            8 * textScale(), // Default
-          ],
-        );
+        mapRef.current.setPaintProperty("meeting-points", "circle-color", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          themeColor("help", "#c23b1e"), // Focused: colorblind-friendly orange-red
+          themeColor("map-point", "#2a9d2a"), // Default: green
+        ]);
+        mapRef.current.setPaintProperty("meeting-points", "circle-radius", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          11 * textScale(), // Focused: larger
+          8 * textScale(), // Default
+        ]);
       }
 
       // Smoothly pan to the meeting

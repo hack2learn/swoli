@@ -153,7 +153,7 @@ export default function ActivityMap({
               "circle-color": [
                 "case",
                 ["==", ["get", "id"], ["literal", focusedRef.current]],
-                themeColor("navy", "#0d2f6b"), // Focused pin: dark blue
+                themeColor("help", "#c23b1e"), // Focused pin: colorblind-friendly orange-red
                 themeColor("map-point", "#2a9d2a"), // Default: green
               ],
               "circle-radius": [
@@ -270,38 +270,26 @@ export default function ActivityMap({
 
       // Update the layer paint to highlight this pin
       if (mapRef.current.getLayer("activity-points")) {
-        mapRef.current.setPaintProperty(
-          "activity-points",
-          "circle-color",
-          [
-            "case",
-            ["==", ["get", "id"], ["literal", id]],
-            themeColor("navy", "#0d2f6b"), // Focused: dark blue
-            themeColor("map-point", "#2a9d2a"), // Default: green
-          ],
-        );
-        mapRef.current.setPaintProperty(
-          "activity-points",
-          "circle-radius",
-          [
-            "case",
-            ["==", ["get", "id"], ["literal", id]],
-            14 * textScale(), // Focused: larger
-            10 * textScale(), // Default
-          ],
-        );
+        mapRef.current.setPaintProperty("activity-points", "circle-color", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          themeColor("help", "#c23b1e"), // Focused: colorblind-friendly orange-red
+          themeColor("map-point", "#2a9d2a"), // Default: green
+        ]);
+        mapRef.current.setPaintProperty("activity-points", "circle-radius", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          14 * textScale(), // Focused: larger
+          10 * textScale(), // Default
+        ]);
       } else if (mapRef.current.getLayer("city-points")) {
         // World view - highlight city
-        mapRef.current.setPaintProperty(
-          "city-points",
-          "circle-color",
-          [
-            "case",
-            ["==", ["get", "id"], ["literal", id]],
-            themeColor("navy", "#0d2f6b"),
-            themeColor("map-cluster", "#1d7a1d"),
-          ],
-        );
+        mapRef.current.setPaintProperty("city-points", "circle-color", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          themeColor("help", "#c23b1e"), // Focused: colorblind-friendly orange-red
+          themeColor("map-cluster", "#1d7a1d"),
+        ]);
       }
 
       // Smoothly pan to the activity
