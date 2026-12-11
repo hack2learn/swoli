@@ -378,6 +378,16 @@ const mapPoints = pinned.map((activity) => ({
         clearDistances();
         locate.textContent = useLabel;
         setStatus(locate.dataset.restored ?? "");
+
+        // Clear the borough filter
+        const params = new URLSearchParams(window.location.search);
+        params.delete("borough");
+        const query = params.toString();
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${query ? `?${query}` : ""}`,
+        );
         return;
       }
 
@@ -450,6 +460,18 @@ const mapPoints = pinned.map((activity) => ({
             if (userBorough && place.borough !== userBorough) {
               place.card.hidden = true;
             }
+          }
+
+          // Apply borough filter to URL
+          if (userBorough) {
+            const params = new URLSearchParams(window.location.search);
+            params.set("borough", userBorough);
+            const query = params.toString();
+            window.history.replaceState(
+              null,
+              "",
+              `${window.location.pathname}${query ? `?${query}` : ""}`,
+            );
           }
 
           locate.textContent = locate.dataset.clearNearby ?? useLabel;
