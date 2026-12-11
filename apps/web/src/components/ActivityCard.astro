@@ -41,6 +41,12 @@ const where = activity.address
   id={`activity-${activity.slug}`}
   data-category={activity.category}
   data-org={activity.orgType}
+  {...(activity.lat &&
+    activity.lng && {
+      "data-lat": activity.lat.toString(),
+      "data-lng": activity.lng.toString(),
+    })}
+  {...(activity.borough && { "data-borough": activity.borough })}
 >
   <div class="activity-card-top">
     <span class={`activity-cat activity-cat-${activity.category}`}>
@@ -84,6 +90,8 @@ const where = activity.address
       {where}
     </p>
   )}
+
+  <p class="activity-distance muted" data-distance hidden></p>
 
   {activity.audience && activity.audience.length > 0 && (
     <p class="activity-badges">

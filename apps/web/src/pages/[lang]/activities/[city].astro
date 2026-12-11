@@ -373,13 +373,16 @@ const mapPoints = pinned.map((activity) => ({
 
       // A second press puts the list back the way the guide has it.
       if (originalOrder) {
-        for (const card of originalOrder) nearbyList.append(card);
+        for (const card of originalOrder) {
+          nearbyList.append(card);
+          card.hidden = false; // Show all cards again
+        }
         originalOrder = null;
         clearDistances();
         locate.textContent = useLabel;
         setStatus(locate.dataset.restored ?? "");
 
-        // Clear the borough filter
+        // Clear the borough filter and reset select
         const params = new URLSearchParams(window.location.search);
         params.delete("borough");
         const query = params.toString();
@@ -388,6 +391,11 @@ const mapPoints = pinned.map((activity) => ({
           "",
           `${window.location.pathname}${query ? `?${query}` : ""}`,
         );
+        // Reset the borough select to "All"
+        const boroughSelect = document.querySelector<HTMLSelectElement>(
+          'select[name="borough"]',
+        );
+        if (boroughSelect) boroughSelect.value = "";
         return;
       }
 
@@ -434,35 +442,49 @@ const mapPoints = pinned.map((activity) => ({
           const userBorough = nearest?.borough;
 
           originalOrder = cards.slice();
+          const MAX_DISTANCE_KM = 15; // Show activities within 15km
+
           // Filter to only the user's borough, then sort by distance
           const inBorough = places.filter(
             (place) => !userBorough || place.borough === userBorough,
           );
 
+          const nearby: { place: Place; km: number }[] = [];
           for (const { place, km } of sortByDistance(inBorough, {
             lat: position.coords.latitude,
             lng: position.coords.longitude,
           })) {
-            nearbyList.append(place.card);
-            const distance =
-              place.card.querySelector<HTMLElement>("[data-distance]");
-            if (distance) {
-              distance.hidden = false;
-              distance.textContent = (locate.dataset.away ?? "").replace(
-                "{distance}",
-                `${Math.round(km)} km`,
-              );
+            if (km <= MAX_DISTANCE_KM) {
+              nearby.push({ place, km });
+              nearbyList.append(place.card);
+              const distance =
+                place.card.querySelector<HTMLElement>("[data-distance]");
+              if (distance) {
+                distance.hidden = false;
+                distance.textContent = (locate.dataset.away ?? "").replace(
+                  "{distance}",
+                  `${Math.round(km)} km`,
+                );
+              }
             }
           }
 
-          // Hide cards not in the user's borough
+          // Hide cards not in the user's borough or beyond the distance radius
           for (const place of places) {
-            if (userBorough && place.borough !== userBorough) {
+            const isHidden =
+              (userBorough && place.borough !== userBorough) ||
+              distanceKm(
+                place.lat,
+                place.lng,
+                position.coords.latitude,
+                position.coords.longitude,
+              ) > MAX_DISTANCE_KM;
+            if (isHidden) {
               place.card.hidden = true;
             }
           }
 
-          // Apply borough filter to URL
+          // Apply borough filter to URL and update select
           if (userBorough) {
             const params = new URLSearchParams(window.location.search);
             params.set("borough", userBorough);
@@ -472,6 +494,11 @@ const mapPoints = pinned.map((activity) => ({
               "",
               `${window.location.pathname}${query ? `?${query}` : ""}`,
             );
+            // Update the borough select to show the applied filter
+            const boroughSelect = document.querySelector<HTMLSelectElement>(
+              'select[name="borough"]',
+            );
+            if (boroughSelect) boroughSelect.value = userBorough;
           }
 
           locate.textContent = locate.dataset.clearNearby ?? useLabel;

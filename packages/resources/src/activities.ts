@@ -1145,31 +1145,6 @@ export const ACTIVITIES: readonly Activity[] = [
     },
     verified: CHECKED,
   },
-  // Neighborhood markets & arcades
-  {
-    slug: "grand-bazaar-nyc",
-    city: "new-york",
-    name: { en: "Grand Bazaar NYC", es: "Grand Bazaar NYC" },
-    organization: "Grand Bazaar NYC",
-    orgType: "nonprofit",
-    category: "culture",
-    summary: {
-      en: "NYC's largest weekly curated market on the Upper West Side every Sunday with 100+ vendors: antiques, vintage, art, food.",
-      es: "El mercado semanal más grande de NYC los domingos en Upper West Side con 100+ vendedores: antigüedades, vintage, arte, comida.",
-    },
-    address: "100 W 77th St, New York, NY 10024",
-    borough: "manhattan",
-    lat: 40.7819,
-    lng: -73.9793,
-    price: { kind: "free" },
-    url: "https://grandbazaarnyc.org/",
-    source: "Grand Bazaar NYC",
-    note: {
-      en: "Nonprofit market. Open every Sunday, indoors and outdoors, 10 AM–5 PM. Profits support 4 NYC public schools.",
-      es: "Mercado sin fines de lucro. Abierto todos los domingos, adentro y afuera, 10 AM–5 PM. Las ganancias apoyan 4 escuelas públicas de NYC.",
-    },
-    verified: CHECKED,
-  },
   {
     slug: "rab-s-country-lanes",
     city: "new-york",
