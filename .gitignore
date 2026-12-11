@@ -46,6 +46,9 @@ terraform.rc
 # macOS
 .DS_Store
 
+# OpenCode
+.opencode/
+
 # Node
 node_modules/
 dist/

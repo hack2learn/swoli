@@ -64,9 +64,6 @@ const locationData = JSON.stringify(
         <button class="button" type="submit">
           {l.search}
         </button>
-      </form>
-
-      <div class="activity-location">
         <button
           type="button"
           id="use-location"
@@ -79,13 +76,14 @@ const locationData = JSON.stringify(
         >
           {l.useLocation}
         </button>
-        <p
-          id="location-status"
-          class="muted"
-          role="status"
-          aria-live="polite"
-        ></p>
-      </div>
+      </form>
+
+      <p
+        id="location-status"
+        class="muted"
+        role="status"
+        aria-live="polite"
+      ></p>
     </header>
 
     {apiKey ? (
