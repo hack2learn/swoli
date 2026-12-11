@@ -246,11 +246,7 @@ export default function ActivityMap({
 
   // Listen for card clicks to pan map to that pin
   useEffect(() => {
-    const mapPanel = document.querySelector<HTMLElement>(
-      "[data-all-map-points]",
-    );
-    if (!mapPanel || !mapRef.current) return;
-
+    // Use a wrapper that always has access to current mapRef
     const handleFocusActivity = (
       event: Event & { detail?: { id: string; lat: number; lng: number } },
     ) => {
@@ -265,14 +261,14 @@ export default function ActivityMap({
       });
     };
 
-    mapPanel.addEventListener(
-      "focus-activity",
-      handleFocusActivity as EventListener,
-    );
+    // Attach listener immediately (map might not be ready yet, but that's ok)
+    document.addEventListener("focus-activity", handleFocusActivity as EventListener, true);
+    
     return () => {
-      mapPanel.removeEventListener(
+      document.removeEventListener(
         "focus-activity",
         handleFocusActivity as EventListener,
+        true,
       );
     };
   }, []);

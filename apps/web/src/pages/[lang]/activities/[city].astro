@@ -535,11 +535,22 @@ const mapPoints = pinned.map((activity) => ({
         if (!activityId || !lat || !lng) return;
 
         // Dispatch event for the map to listen to
-        const mapPanel = document.querySelector<HTMLElement>(
-          "[data-all-map-points]",
-        );
-        if (mapPanel) {
-          const event = new CustomEvent("focus-activity", {
+        const event = new CustomEvent("focus-activity", {
+          detail: {
+            id: activityId,
+            lat: parseFloat(lat),
+            lng: parseFloat(lng),
+          },
+          bubbles: true,
+          composed: true,
+        });
+        
+        // Dispatch on document so it bubbles to all listeners
+        document.dispatchEvent(event);
+        
+        // Also try again after a brief delay in case React is still mounting
+        setTimeout(() => {
+          const retryEvent = new CustomEvent("focus-activity", {
             detail: {
               id: activityId,
               lat: parseFloat(lat),
@@ -548,24 +559,8 @@ const mapPoints = pinned.map((activity) => ({
             bubbles: true,
             composed: true,
           });
-          // Dispatch the event multiple times with a small delay to ensure React hydration
-          mapPanel.dispatchEvent(event);
-          // Also try after a brief delay in case React is still mounting
-          setTimeout(() => {
-            if (mapPanel) {
-              const retryEvent = new CustomEvent("focus-activity", {
-                detail: {
-                  id: activityId,
-                  lat: parseFloat(lat),
-                  lng: parseFloat(lng),
-                },
-                bubbles: true,
-                composed: true,
-              });
-              mapPanel.dispatchEvent(retryEvent);
-            }
-          }, 100);
-        }
+          document.dispatchEvent(retryEvent);
+        }, 100);
       });
     });
 </script>
