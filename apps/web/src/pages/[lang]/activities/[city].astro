@@ -460,7 +460,7 @@ const mapPoints = pinned.map((activity) => ({
           const userBorough = nearest?.borough;
 
           originalOrder = cards.slice();
-          const MAX_DISTANCE_KM = 15; // Show activities within 15km
+          const MAX_DISTANCE_KM = 15; // Show activities within about 9 miles
 
           // Filter to only the user's borough, then sort by distance
           const inBorough = places.filter(
@@ -481,7 +481,7 @@ const mapPoints = pinned.map((activity) => ({
                 distance.hidden = false;
                 distance.textContent = (locate.dataset.away ?? "").replace(
                   "{distance}",
-                  `${Math.round(km)} km`,
+                  `${(km * 0.621371).toFixed(1)} mi`,
                 );
               }
             }
