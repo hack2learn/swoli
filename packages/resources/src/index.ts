@@ -24,6 +24,25 @@ export {
   type CopingGuide,
   type Therapy,
 } from "./coping.ts";
+export {
+  ACTIVITIES,
+  ACTIVITY_CATEGORIES,
+  ACTIVITY_CITIES,
+  ACTIVITY_ORG_TYPES,
+  activityAreas,
+  activityCount,
+  activityPriceBand,
+  activitiesInCity,
+  findActivityCity,
+  type Activity,
+  type ActivityAudience,
+  type ActivityCategory,
+  type ActivityCity,
+  type ActivityOrgType,
+  type ActivityPrice,
+  type ActivityPriceBand,
+  type Borough,
+} from "./activities.ts";
 export { firstParagraphPreview, htmlToText, sanitizeHtml } from "./sanitize.ts";
 export {
   PASSAGES,

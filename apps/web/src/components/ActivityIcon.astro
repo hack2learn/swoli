@@ -1,0 +1,54 @@
+---
+import type { ActivityCategory } from "@swoli/resources";
+
+interface Props {
+  category: ActivityCategory;
+  size?: number;
+}
+
+const { category, size = 20 } = Astro.props;
+---
+
+<svg
+  class="activity-icon"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {category === "active" && (
+    <>
+      <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+    </>
+  )}
+  {category === "social" && (
+    <>
+      <circle cx="9" cy="8" r="3" />
+      <path d="M3.5 20a5.5 5.5 0 0 1 11 0" />
+      <path d="M16 5.5a3 3 0 0 1 0 5.8" />
+      <path d="M17.5 14.5A5.5 5.5 0 0 1 21 20" />
+    </>
+  )}
+  {category === "culture" && (
+    <>
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    </>
+  )}
+  {category === "outdoors" && (
+    <>
+      <path d="M12 2 5 12h4l-3 6h12l-3-6h4z" />
+      <path d="M12 18v3" />
+    </>
+  )}
+  {category === "volunteering" && (
+    <>
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.9 8.9 8.9-8.9a5.5 5.5 0 0 0 0-7.8z" />
+    </>
+  )}
+</svg>

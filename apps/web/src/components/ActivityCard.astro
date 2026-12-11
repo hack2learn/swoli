@@ -1,0 +1,110 @@
+---
+import { localized, type Activity } from "@swoli/resources";
+import {
+  audienceLabel,
+  categoryLabel,
+  checkedLabel,
+  orgTypeLabel,
+  priceLabel,
+} from "../lib/activities.ts";
+import ActivityIcon from "./ActivityIcon.astro";
+import type { Messages } from "../i18n/messages/types.ts";
+
+interface Props {
+  activity: Activity;
+  locale: string;
+  labels: Messages["activities"];
+}
+
+const { activity, locale, labels } = Astro.props;
+
+const price = priceLabel(activity.price, {
+  free: labels.free,
+  suggested: labels.suggested,
+  varies: labels.varies,
+  about: labels.aboutPrice,
+  from: labels.fromPrice,
+  perMonth: labels.perMonth,
+});
+
+const category = categoryLabel(activity.category, labels.categories);
+const orgType = orgTypeLabel(activity.orgType, labels.orgTypes);
+const where = activity.address
+  ? [activity.neighbourhood, activity.address].filter(Boolean).join(" · ")
+  : [localized(activity.where ?? { en: "" }, locale), activity.neighbourhood]
+      .filter(Boolean)
+      .join(" · ");
+---
+
+<article
+  class="activity-card"
+  id={`activity-${activity.slug}`}
+  data-category={activity.category}
+  data-org={activity.orgType}
+>
+  <div class="activity-card-top">
+    <span class={`activity-cat activity-cat-${activity.category}`}>
+      <ActivityIcon category={activity.category} size={15} />
+      {category}
+    </span>
+    <span class="activity-price">{price}</span>
+  </div>
+
+  <h3>
+    <a href={activity.url} rel="noopener noreferrer">
+      {localized(activity.name, locale)}
+    </a>
+  </h3>
+
+  <p class="activity-org">
+    {activity.organization}
+    <span class:list={["activity-org-type", `is-${activity.orgType}`]}>
+      {orgType}
+    </span>
+  </p>
+
+  <p class="activity-summary">{localized(activity.summary, locale)}</p>
+
+  {where && (
+    <p class="activity-where">
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+      {where}
+    </p>
+  )}
+
+  {activity.audience && activity.audience.length > 0 && (
+    <p class="activity-badges">
+      {activity.audience.map((audience) => (
+        <span class="activity-badge">
+          {audienceLabel(audience, labels.audiences)}
+        </span>
+      ))}
+    </p>
+  )}
+
+  {activity.note && (
+    <p class="activity-note">{localized(activity.note, locale)}</p>
+  )}
+
+  <p class="activity-foot">
+    <a href={activity.url} rel="noopener noreferrer">
+      {labels.visitSite} <span aria-hidden="true">↗</span>
+    </a>
+    <span class="activity-checked">
+      {labels.checked(checkedLabel(activity.verified, locale))}
+    </span>
+  </p>
+</article>

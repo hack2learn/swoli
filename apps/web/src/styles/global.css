@@ -1805,3 +1805,600 @@ h3,
 .country-select {
   overflow-wrap: anywhere;
 }
+
+/* ---------------------------------------------------------------- Activities */
+
+.activities-page {
+  padding-block: 2rem 3rem;
+}
+
+.activities-hero {
+  max-width: 46rem;
+  margin-bottom: 1.5rem;
+}
+
+.activities-hero h1 {
+  margin: 0.15rem 0 0.5rem;
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.activity-kicker {
+  margin: 0;
+  color: var(--green-text);
+  font-size: max(0.82rem, var(--min-text));
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.activity-search {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.activity-search input[type="search"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.activity-search input[type="search"]:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+  border-color: var(--blue);
+}
+
+.activity-search .button {
+  flex: none;
+}
+
+.button-quiet {
+  background: var(--card);
+  color: var(--navy);
+  border: 1px solid var(--line);
+}
+
+.button-quiet:hover {
+  background: var(--tint-blue);
+}
+
+.activity-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.activity-location p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.world-map {
+  position: relative;
+  margin-block: 1.5rem;
+}
+
+.world-map .meeting-map-canvas {
+  height: 18rem;
+  box-shadow: var(--shadow-card);
+}
+
+.world-map-caption {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--navy);
+  font-weight: 800;
+  box-shadow: var(--shadow-float);
+}
+
+.city-section {
+  margin-top: 2.5rem;
+}
+
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.section-heading h2 {
+  margin: 0;
+}
+
+.section-heading p {
+  margin: 0;
+  max-width: 34rem;
+}
+
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.city-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-tiny);
+  transition:
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+
+.city-card:hover {
+  border-color: var(--green);
+  transform: translateY(-2px);
+}
+
+.city-card-country {
+  color: var(--muted);
+  font-size: max(0.78rem, var(--min-text));
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.city-card h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.city-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.city-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.city-count {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.city-explore {
+  color: var(--green-text);
+  font-weight: 700;
+  margin-inline-start: auto;
+}
+
+.city-checked {
+  color: var(--muted);
+  font-size: max(0.82rem, var(--min-text));
+}
+
+.city-card.is-empty {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.activity-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem 0.75rem;
+}
+
+.activity-cats .chip {
+  gap: 0.35rem;
+  font-size: max(0.88rem, var(--min-text));
+  padding: 0.35rem 0.75rem;
+}
+
+.activity-cats .chip-active {
+  background: var(--tint-green);
+  border-color: var(--tint-green-line);
+  color: var(--green-text);
+}
+
+.activity-cats .chip-social {
+  background: var(--tint-blue);
+  color: var(--blue);
+}
+
+.activity-cats .chip-culture {
+  background: var(--purple-bg);
+  border-color: var(--purple-line);
+  color: var(--purple-text);
+}
+
+.activity-cats .chip-outdoors {
+  background: var(--teal-bg);
+  border-color: var(--teal-line);
+  color: var(--teal-text);
+}
+
+.activity-cats .chip-volunteering {
+  background: var(--amber-bg);
+  border-color: var(--note-line);
+  color: var(--amber-text);
+}
+
+.activity-cats .chip[aria-current="page"] {
+  background: var(--navy-fill);
+  border-color: var(--navy-fill);
+  color: var(--on-fill);
+}
+
+.activity-selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.activity-selects label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 9rem;
+  min-width: 0;
+  color: var(--muted);
+  font-size: max(0.85rem, var(--min-text));
+  font-weight: 700;
+}
+
+.activity-selects select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.activity-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.activity-results-head p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.activity-clear {
+  font-weight: 700;
+}
+
+.city-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.city-map-panel {
+  position: relative;
+}
+
+.city-map-panel .meeting-map-canvas {
+  height: 20rem;
+  box-shadow: var(--shadow-card);
+}
+
+.map-citywide-badge {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--navy);
+  font-size: max(0.85rem, var(--min-text));
+  font-weight: 700;
+  box-shadow: var(--shadow-float);
+}
+
+.city-results h2 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.city-results h2:not(:first-child) {
+  margin-top: 2rem;
+}
+
+.activity-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.activity-card {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-tiny);
+  scroll-margin-top: 5rem;
+  transition: border-color 120ms ease;
+}
+
+.activity-card:target,
+.activity-card:hover {
+  border-color: var(--green);
+}
+
+.activity-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+}
+
+.activity-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: max(0.8rem, var(--min-text));
+  font-weight: 800;
+}
+
+.activity-cat-active {
+  background: var(--tint-green);
+  border-color: var(--tint-green-line);
+  color: var(--green-text);
+}
+
+.activity-cat-social {
+  background: var(--tint-blue);
+  color: var(--blue);
+}
+
+.activity-cat-culture {
+  background: var(--purple-bg);
+  border-color: var(--purple-line);
+  color: var(--purple-text);
+}
+
+.activity-cat-outdoors {
+  background: var(--teal-bg);
+  border-color: var(--teal-line);
+  color: var(--teal-text);
+}
+
+.activity-cat-volunteering {
+  background: var(--amber-bg);
+  border-color: var(--note-line);
+  color: var(--amber-text);
+}
+
+.activity-price {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--neutral-bg);
+  color: var(--navy);
+  font-size: max(0.85rem, var(--min-text));
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.activity-card h3 {
+  margin: 0.55rem 0 0.15rem;
+  font-size: 1.15rem;
+}
+
+.activity-card h3 a {
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.activity-card h3 a:hover,
+.activity-card h3 a:focus-visible {
+  text-decoration: underline;
+}
+
+.activity-org {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: max(0.88rem, var(--min-text));
+}
+
+.activity-org-type {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--neutral-bg);
+  color: var(--muted);
+  font-size: max(0.72rem, var(--min-text));
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.activity-org-type.is-commercial {
+  background: var(--amber-bg);
+  color: var(--amber-text);
+}
+
+.activity-summary {
+  margin: 0.6rem 0;
+}
+
+.activity-where {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.activity-where svg {
+  flex: none;
+  margin-top: 0.2rem;
+}
+
+.activity-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+}
+
+.activity-badge {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: max(0.78rem, var(--min-text));
+  font-weight: 700;
+}
+
+.activity-note {
+  margin: 0 0 0.75rem;
+  padding-left: 0.65rem;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+  font-size: max(0.88rem, var(--min-text));
+}
+
+.activity-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+  font-size: max(0.85rem, var(--min-text));
+}
+
+.activity-foot a {
+  font-weight: 700;
+}
+
+.activity-checked {
+  color: var(--muted);
+}
+
+.activity-empty {
+  padding: 1.5rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.activity-empty h2 {
+  margin-top: 0;
+}
+
+.activity-notes {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.activity-notes p {
+  margin: 0.2rem 0;
+  font-size: max(0.88rem, var(--min-text));
+}
+
+@media (min-width: 52rem) {
+  .world-map .meeting-map-canvas {
+    height: 26rem;
+  }
+
+  .activity-selects label {
+    flex: 0 1 12rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .city-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: start;
+  }
+
+  .city-map-panel {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 1rem;
+  }
+
+  .city-map-panel .meeting-map-canvas {
+    height: min(calc(100dvh - 11rem), 40rem);
+  }
+
+  .city-results {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 40rem) {
+  .activities-page {
+    padding-block: 1.25rem 2rem;
+  }
+
+  .activity-search {
+    flex-wrap: wrap;
+  }
+
+  .activity-search input[type="search"] {
+    flex: 1 1 100%;
+  }
+
+  .activity-search .button {
+    flex: 1 1 auto;
+  }
+
+  .city-explore {
+    margin-inline-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-card,
+  .activity-card {
+    transition: none;
+  }
+
+  .city-card:hover {
+    transform: none;
+  }
+}

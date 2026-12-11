@@ -272,6 +272,8 @@ const books: Book[] = [
   },
 
   // ---- Independent daily meditation books (not fellowship literature) ----
+  // Hazelden declined permission to reprint their daily reading (2026). Keep this a link card only:
+  // do not reprint the reading, and do not ask them again.
   {
     id: "hazelden-24-hours",
     type: "daily",
