@@ -32,7 +32,7 @@ export type Borough =
   "manhattan" | "brooklyn" | "queens" | "bronx" | "staten-island";
 
 export type ActivityAudience =
-  "18-plus" | "young-adults" | "wheelchair" | "spanish";
+  "18-plus" | "young-adults" | "wheelchair" | "spanish" | "has-alcohol";
 
 /**
  * What it costs. `amount` is in the city's own currency (US dollars for New York City). `about` and `from`
@@ -905,6 +905,7 @@ export const ACTIVITIES: readonly Activity[] = [
       prefix: "about",
       unit: "visit",
     },
+    audience: ["has-alcohol"],
     url: "https://melodylanesny.com/",
     source: "Melody Lanes",
     note: {
@@ -934,6 +935,7 @@ export const ACTIVITIES: readonly Activity[] = [
       prefix: "about",
       unit: "visit",
     },
+    audience: ["has-alcohol"],
     url: "https://bowl360astoria.nyc/",
     source: "Bowl 360 Astoria",
     note: {
@@ -963,6 +965,7 @@ export const ACTIVITIES: readonly Activity[] = [
       prefix: "about",
       unit: "visit",
     },
+    audience: ["has-alcohol"],
     url: "https://funfestmillbasin.com/",
     source: "Funfest Mill Basin Bowl",
     note: {
@@ -1107,6 +1110,7 @@ export const ACTIVITIES: readonly Activity[] = [
       prefix: "about",
       unit: "visit",
     },
+    audience: ["has-alcohol"],
     url: "https://beatthebomb.com/brooklyn",
     source: "Beat The Bomb Brooklyn",
     note: {

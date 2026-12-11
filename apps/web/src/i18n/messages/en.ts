@@ -346,6 +346,7 @@ export const en: Messages = {
       "young-adults": "Young adults",
       wheelchair: "Wheelchair accessible",
       spanish: "Spanish spoken",
+      "has-alcohol": "Alcohol available",
     },
     noResults: "Nothing matches those filters",
     noResultsText: "Try removing a filter or searching for something else.",

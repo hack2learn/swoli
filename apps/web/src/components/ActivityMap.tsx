@@ -2,11 +2,7 @@ import { useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 // The map draws in a background worker; the bundler needs to be told where its file is.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import type {
-  GeoJSONSource,
-  Map as MapLibreMap,
-  Popup,
-} from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
 
 export interface ActivityMapPoint {
   id: string;
