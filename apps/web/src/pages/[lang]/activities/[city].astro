@@ -6,7 +6,6 @@ import ActivityMap from "../../../components/ActivityMap.tsx";
 import {
   ACTIVITY_CATEGORIES,
   activitiesInCity,
-  activityAreas,
   findActivityCity,
   localized,
 } from "@swoli/resources";
@@ -38,7 +37,14 @@ const worldPath = localePath(locale, "/activities");
 
 const filters = parseActivityFilters(Astro.url.searchParams);
 const all = activitiesInCity(city.slug);
-const areas = activityAreas(city.slug);
+const areas = [
+  ...new Set(
+    all
+      .filter((a) => !filters.borough || a.borough === filters.borough)
+      .map((a) => a.neighbourhood)
+      .filter((n): n is string => Boolean(n)),
+  ),
+].sort((a, b) => a.localeCompare(b));
 if (filters.area && !areas.includes(filters.area)) filters.area = null;
 
 const filtered = filterActivities(all, filters, locale);
@@ -306,6 +312,22 @@ const mapPoints = pinned.map((activity) => ({
       });
     });
 
+  const fitMap = (visibleOnly: boolean) => {
+    const points: [number, number][] = [];
+    document
+      .querySelectorAll<HTMLElement>(".activity-card[data-lat]")
+      .forEach((card) => {
+        if (visibleOnly && card.hidden) return;
+        points.push([
+          parseFloat(card.dataset.lng ?? "0"),
+          parseFloat(card.dataset.lat ?? "0"),
+        ]);
+      });
+    document.dispatchEvent(
+      new CustomEvent("fit-activities", { detail: { points } }),
+    );
+  };
+
   // "Use my location" button to sort pinned activities by distance
   const locate = document.querySelector<HTMLButtonElement>(
     "[data-activity-locate]",
@@ -381,8 +403,22 @@ const mapPoints = pinned.map((activity) => ({
         clearDistances();
         locate.textContent = useLabel;
         setStatus(locate.dataset.restored ?? "");
+        const areaSel = document.querySelector<HTMLSelectElement>(
+          'select[name="area"]',
+        );
+        if (areaSel) {
+          const all = [
+            ...new Set(
+              cards.map((c) => c.dataset.area).filter((n): n is string => !!n),
+            ),
+          ].sort();
+          areaSel.replaceChildren(areaSel.options[0]);
+          for (const n of all) areaSel.add(new Option(n, n));
+          areaSel.value = "";
+        }
+        setTimeout(() => fitMap(false), 0);
 
-        // Clear the borough filter and reset select
+        // Clear the borough filter from URL
         const params = new URLSearchParams(window.location.search);
         params.delete("borough");
         const query = params.toString();
@@ -396,6 +432,7 @@ const mapPoints = pinned.map((activity) => ({
           'select[name="borough"]',
         );
         if (boroughSelect) boroughSelect.value = "";
+
         return;
       }
 
@@ -442,7 +479,7 @@ const mapPoints = pinned.map((activity) => ({
           const userBorough = nearest?.borough;
 
           originalOrder = cards.slice();
-          const MAX_DISTANCE_KM = 15; // Show activities within 15km
+          const MAX_DISTANCE_KM = 15; // Show activities within about 9 miles
 
           // Filter to only the user's borough, then sort by distance
           const inBorough = places.filter(
@@ -463,7 +500,7 @@ const mapPoints = pinned.map((activity) => ({
                 distance.hidden = false;
                 distance.textContent = (locate.dataset.away ?? "").replace(
                   "{distance}",
-                  `${Math.round(km)} km`,
+                  `${(km * 0.621371).toFixed(1)} mi`,
                 );
               }
             }
@@ -484,7 +521,7 @@ const mapPoints = pinned.map((activity) => ({
             }
           }
 
-          // Apply borough filter to URL and update select
+          // Apply borough filter to URL without reloading (use history.replaceState like the reset does)
           if (userBorough) {
             const params = new URLSearchParams(window.location.search);
             params.set("borough", userBorough);
@@ -501,6 +538,23 @@ const mapPoints = pinned.map((activity) => ({
             if (boroughSelect) boroughSelect.value = userBorough;
           }
 
+          const areaSelect = document.querySelector<HTMLSelectElement>(
+            'select[name="area"]',
+          );
+          if (areaSelect) {
+            const names = [
+              ...new Set(
+                places
+                  .filter((p) => !p.card.hidden && p.card.dataset.area)
+                  .map((p) => p.card.dataset.area as string),
+              ),
+            ].sort();
+            const first = areaSelect.options[0];
+            areaSelect.replaceChildren(first);
+            for (const n of names) areaSelect.add(new Option(n, n));
+            areaSelect.value = "";
+          }
+          fitMap(true);
           locate.textContent = locate.dataset.clearNearby ?? useLabel;
           setStatus(locate.dataset.sortedByDistance ?? "");
         },
@@ -517,4 +571,49 @@ const mapPoints = pinned.map((activity) => ({
       );
     });
   }
+
+  // Click an activity card to pan/zoom the map to that pin
+  document
+    .querySelectorAll<HTMLElement>("[data-activity-id]")
+    .forEach((card) => {
+      card.addEventListener("click", (e) => {
+        // Skip if click is on a link inside the card
+        const target = e.target as HTMLElement;
+        if (target.closest("a")) return;
+
+        const activityId = card.getAttribute("data-activity-id");
+        const lat = card.getAttribute("data-lat");
+        const lng = card.getAttribute("data-lng");
+
+        if (!activityId || !lat || !lng) return;
+
+        // Dispatch event for the map to listen to
+        const event = new CustomEvent("focus-activity", {
+          detail: {
+            id: activityId,
+            lat: parseFloat(lat),
+            lng: parseFloat(lng),
+          },
+          bubbles: true,
+          composed: true,
+        });
+
+        // Dispatch on document so it bubbles to all listeners
+        document.dispatchEvent(event);
+
+        // Also try again after a brief delay in case React is still mounting
+        setTimeout(() => {
+          const retryEvent = new CustomEvent("focus-activity", {
+            detail: {
+              id: activityId,
+              lat: parseFloat(lat),
+              lng: parseFloat(lng),
+            },
+            bubbles: true,
+            composed: true,
+          });
+          document.dispatchEvent(retryEvent);
+        }, 100);
+      });
+    });
 </script>

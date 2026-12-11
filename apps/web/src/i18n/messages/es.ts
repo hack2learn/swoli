@@ -358,6 +358,7 @@ export const es: Messages = {
       "young-adults": "Adultos jóvenes",
       wheelchair: "Accesible en silla de ruedas",
       spanish: "Se habla español",
+      "has-alcohol": "Se sirve alcohol",
     },
     noResults: "Nada coincide con esos filtros",
     noResultsText: "Prueba a quitar un filtro o buscar otra cosa.",

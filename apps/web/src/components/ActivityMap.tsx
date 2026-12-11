@@ -63,6 +63,7 @@ export default function ActivityMap({
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const focusedRef = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,6 +101,9 @@ export default function ActivityMap({
       map.on("load", () => {
         map.addSource("activities", {
           type: "geojson",
+          cluster: mode === "city",
+          clusterRadius: 45,
+          clusterMaxZoom: 13,
           data: { type: "FeatureCollection", features: [] },
         });
 
@@ -144,13 +148,57 @@ export default function ActivityMap({
             },
           });
         } else {
+          // City mode: show clusters when zoomed out
+          map.addLayer({
+            id: "clusters",
+            type: "circle",
+            source: "activities",
+            filter: ["has", "point_count"],
+            paint: {
+              "circle-color": themeColor("map-cluster", "#1d7a1d"),
+              "circle-radius": [
+                "step",
+                ["get", "point_count"],
+                18 * scale,
+                5,
+                22 * scale,
+                15,
+                28 * scale,
+              ],
+              "circle-stroke-width": 3,
+              "circle-stroke-color": ring,
+            },
+          });
+          map.addLayer({
+            id: "cluster-count",
+            type: "symbol",
+            source: "activities",
+            filter: ["has", "point_count"],
+            layout: {
+              "text-field": ["get", "point_count_abbreviated"],
+              "text-font": BOLD_FONT,
+              "text-size": 13 * scale,
+            },
+            paint: { "text-color": "#ffffff" },
+          });
           map.addLayer({
             id: "activity-points",
             type: "circle",
             source: "activities",
+            filter: ["!", ["has", "point_count"]],
             paint: {
-              "circle-color": themeColor("map-point", "#2a9d2a"),
-              "circle-radius": 10 * scale,
+              "circle-color": [
+                "case",
+                ["==", ["get", "id"], ["literal", focusedRef.current ?? ""]],
+                themeColor("help", "#c23b1e"), // Focused pin: colorblind-friendly orange-red
+                themeColor("map-point", "#2a9d2a"), // Default: green
+              ],
+              "circle-radius": [
+                "case",
+                ["==", ["get", "id"], ["literal", focusedRef.current ?? ""]],
+                14 * scale, // Focused: larger
+                10 * scale, // Default
+              ],
               "circle-stroke-width": 3,
               "circle-stroke-color": ring,
             },
@@ -159,6 +207,7 @@ export default function ActivityMap({
             id: "activity-symbol",
             type: "symbol",
             source: "activities",
+            filter: ["!", ["has", "point_count"]],
             layout: {
               "text-field": "•",
               "text-font": BOLD_FONT,
@@ -174,6 +223,7 @@ export default function ActivityMap({
             type: "Feature",
             geometry: { type: "Point", coordinates: [p.lng, p.lat] },
             properties: {
+              id: p.id,
               name: p.name,
               detail: p.detail,
               href: p.href,
@@ -187,6 +237,23 @@ export default function ActivityMap({
           points.forEach((p) => bounds.extend([p.lng, p.lat]));
           map.fitBounds(bounds, { padding: 60, maxZoom: 13, duration: 0 });
         }
+
+        // Handle cluster clicks: zoom in on cluster (both world and city mode)
+        map.on("click", "clusters", (e) => {
+          const feature = e.features?.[0];
+          if (!feature?.properties?.cluster_id) return;
+          const clusterId = feature.properties.cluster_id;
+          const source = map.getSource("activities") as any;
+          Promise.resolve(source.getClusterExpansionZoom(clusterId))
+            .then((zoom: number) => {
+              map.easeTo({
+                center: (feature.geometry as any).coordinates,
+                zoom,
+                duration: 500,
+              });
+            })
+            .catch(() => {});
+        });
 
         const layer = mode === "world" ? "city-points" : "activity-points";
 
@@ -243,6 +310,92 @@ export default function ActivityMap({
       mapRef.current = null;
     };
   }, [apiKey, region, mode, center, zoom, points, labels.details]);
+
+  // Listen for card clicks to pan map to that pin
+  useEffect(() => {
+    // Use a wrapper that always has access to current mapRef and focusedRef
+    const handleFocusActivity = (
+      event: Event & { detail?: { id: string; lat: number; lng: number } },
+    ) => {
+      const { id, lat, lng } = (event as CustomEvent).detail || {};
+      if (lat === undefined || lng === undefined || !mapRef.current || !id)
+        return;
+
+      // Store the focused pin ID
+      focusedRef.current = id;
+
+      // Update the layer paint to highlight this pin
+      if (mapRef.current.getLayer("activity-points")) {
+        mapRef.current.setPaintProperty("activity-points", "circle-color", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          themeColor("help", "#c23b1e"), // Focused: colorblind-friendly orange-red
+          themeColor("map-point", "#2a9d2a"), // Default: green
+        ]);
+        mapRef.current.setPaintProperty("activity-points", "circle-radius", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          14 * textScale(), // Focused: larger
+          10 * textScale(), // Default
+        ]);
+      } else if (mapRef.current.getLayer("city-points")) {
+        // World view - highlight city
+        mapRef.current.setPaintProperty("city-points", "circle-color", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          themeColor("help", "#c23b1e"), // Focused: colorblind-friendly orange-red
+          themeColor("map-cluster", "#1d7a1d"),
+        ]);
+      }
+
+      // Smoothly pan to the activity
+      mapRef.current.flyTo({
+        center: [lng, lat],
+        zoom: 15,
+        duration: 1000,
+      });
+    };
+
+    // Attach listener immediately (map might not be ready yet, but that's ok)
+    document.addEventListener(
+      "focus-activity",
+      handleFocusActivity as EventListener,
+      true,
+    );
+
+    const handleFit = (event: CustomEvent<{ points: [number, number][] }>) => {
+      const map = mapRef.current;
+      const pts = event.detail?.points ?? [];
+      if (!map || pts.length === 0) return;
+      let [minX, minY, maxX, maxY] = [180, 90, -180, -90];
+      for (const [x, y] of pts) {
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
+      map.fitBounds(
+        [
+          [minX, minY],
+          [maxX, maxY],
+        ],
+        { padding: 60, maxZoom: 14, duration: 800 },
+      );
+    };
+    document.addEventListener("fit-activities", handleFit as EventListener);
+
+    return () => {
+      document.removeEventListener(
+        "fit-activities",
+        handleFit as EventListener,
+      );
+      document.removeEventListener(
+        "focus-activity",
+        handleFocusActivity as EventListener,
+        true,
+      );
+    };
+  }, []);
 
   return (
     <div

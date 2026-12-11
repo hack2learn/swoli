@@ -637,6 +637,13 @@ button.secondary:hover {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 0.85rem 1.1rem;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+.meeting-card:target,
+.meeting-card:hover {
+  border-color: var(--green);
 }
 
 .meeting-card h3 {
@@ -2147,6 +2154,7 @@ h3,
   box-shadow: var(--shadow-tiny);
   scroll-margin-top: 5rem;
   transition: border-color 120ms ease;
+  cursor: pointer;
 }
 
 .activity-card:target,

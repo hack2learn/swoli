@@ -78,6 +78,7 @@ export default function MeetingMap({
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const focusedRef = useRef<number | null>(null);
   const [moved, setMoved] = useState(false);
 
   useEffect(() => {
@@ -136,11 +137,11 @@ export default function MeetingMap({
             "circle-radius": [
               "step",
               ["get", "point_count"],
-              16 * scale,
-              10,
-              20 * scale,
-              50,
-              26 * scale,
+              18 * scale,
+              5,
+              22 * scale,
+              15,
+              28 * scale,
             ],
             "circle-stroke-width": 3,
             "circle-stroke-color": ring,
@@ -164,8 +165,18 @@ export default function MeetingMap({
           source: "meetings",
           filter: ["!", ["has", "point_count"]],
           paint: {
-            "circle-color": themeColor("map-point", "#2a9d2a"),
-            "circle-radius": 8 * scale,
+            "circle-color": [
+              "case",
+              ["==", ["get", "id"], ["literal", focusedRef.current]],
+              themeColor("help", "#c23b1e"), // Focused: colorblind-friendly orange-red
+              themeColor("map-point", "#2a9d2a"), // Default: green
+            ],
+            "circle-radius": [
+              "case",
+              ["==", ["get", "id"], ["literal", focusedRef.current]],
+              11 * scale, // Focused: larger
+              8 * scale, // Default
+            ],
             "circle-stroke-width": 2.5,
             "circle-stroke-color": ring,
           },
@@ -296,6 +307,63 @@ export default function MeetingMap({
       mapRef.current = null;
     };
   }, [apiKey, region, center, pointsUrl, fixedPoints, labels.details]);
+
+  // Listen for card clicks to pan map to that meeting
+  useEffect(() => {
+    // Use a wrapper that always has access to current mapRef and focusedRef
+    const handleFocusMeeting = (
+      event: Event & { detail?: { id: number; lat: number; lng: number } },
+    ) => {
+      const { id, lat, lng } = (event as CustomEvent).detail || {};
+      if (
+        lat === undefined ||
+        lng === undefined ||
+        !mapRef.current ||
+        id === undefined
+      )
+        return;
+
+      // Store the focused pin ID
+      focusedRef.current = id;
+
+      // Update the layer paint to highlight this pin
+      if (mapRef.current.getLayer("meeting-points")) {
+        mapRef.current.setPaintProperty("meeting-points", "circle-color", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          themeColor("help", "#c23b1e"), // Focused: colorblind-friendly orange-red
+          themeColor("map-point", "#2a9d2a"), // Default: green
+        ]);
+        mapRef.current.setPaintProperty("meeting-points", "circle-radius", [
+          "case",
+          ["==", ["get", "id"], ["literal", id]],
+          11 * textScale(), // Focused: larger
+          8 * textScale(), // Default
+        ]);
+      }
+
+      // Smoothly pan to the meeting
+      mapRef.current.flyTo({
+        center: [lng, lat],
+        zoom: 15,
+        duration: reducedMotion() ? 0 : 1000,
+      });
+    };
+
+    // Attach listener on document with capture mode for better reliability
+    document.addEventListener(
+      "focus-meeting",
+      handleFocusMeeting as EventListener,
+      true,
+    );
+    return () => {
+      document.removeEventListener(
+        "focus-meeting",
+        handleFocusMeeting as EventListener,
+        true,
+      );
+    };
+  }, []);
 
   function searchHere() {
     const map = mapRef.current;

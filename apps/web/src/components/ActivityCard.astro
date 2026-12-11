@@ -39,6 +39,7 @@ const where = activity.address
 <article
   class="activity-card"
   id={`activity-${activity.slug}`}
+  data-activity-id={activity.slug}
   data-category={activity.category}
   data-org={activity.orgType}
   {...(activity.lat &&
@@ -47,6 +48,7 @@ const where = activity.address
       "data-lng": activity.lng.toString(),
     })}
   {...(activity.borough && { "data-borough": activity.borough })}
+  {...(activity.neighbourhood && { "data-area": activity.neighbourhood })}
 >
   <div class="activity-card-top">
     <span class={`activity-cat activity-cat-${activity.category}`}>

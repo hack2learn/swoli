@@ -32,7 +32,7 @@ export type Borough =
   "manhattan" | "brooklyn" | "queens" | "bronx" | "staten-island";
 
 export type ActivityAudience =
-  "18-plus" | "young-adults" | "wheelchair" | "spanish";
+  "18-plus" | "young-adults" | "wheelchair" | "spanish" | "has-alcohol";
 
 /**
  * What it costs. `amount` is in the city's own currency (US dollars for New York City). `about` and `from`
@@ -895,6 +895,7 @@ export const ACTIVITIES: readonly Activity[] = [
       en: "Classic 26-lane bowling alley with arcade, glow bowling, and full-service bar in Sunset Park.",
       es: "Bolera clásica de 26 carriles con arcade, boliche luminoso y bar en Sunset Park.",
     },
+    neighbourhood: "Sunset Park",
     address: "461 37th St, Brooklyn, NY 11232",
     borough: "brooklyn",
     lat: 40.6433,
@@ -905,6 +906,7 @@ export const ACTIVITIES: readonly Activity[] = [
       prefix: "about",
       unit: "visit",
     },
+    audience: ["has-alcohol"],
     url: "https://melodylanesny.com/",
     source: "Melody Lanes",
     note: {
@@ -924,6 +926,7 @@ export const ACTIVITIES: readonly Activity[] = [
       en: "Bowling alley with arcade games and bar in Astoria, Queens.",
       es: "Bolera con juegos arcade y bar en Astoria, Queens.",
     },
+    neighbourhood: "Astoria",
     address: "19-45 49th St, Astoria, NY 11103",
     borough: "queens",
     lat: 40.7574,
@@ -934,6 +937,7 @@ export const ACTIVITIES: readonly Activity[] = [
       prefix: "about",
       unit: "visit",
     },
+    audience: ["has-alcohol"],
     url: "https://bowl360astoria.nyc/",
     source: "Bowl 360 Astoria",
     note: {
@@ -953,6 +957,7 @@ export const ACTIVITIES: readonly Activity[] = [
       en: "Brooklyn's largest bowling center with 34 refurbished lanes, arcade, and sports bar.",
       es: "El centro de boliche más grande de Brooklyn con 34 carriles renovados, arcade y bar deportivo.",
     },
+    neighbourhood: "Mill Basin",
     address: "6161 Strickland Ave, Brooklyn, NY 11234",
     borough: "brooklyn",
     lat: 40.5964,
@@ -963,6 +968,7 @@ export const ACTIVITIES: readonly Activity[] = [
       prefix: "about",
       unit: "visit",
     },
+    audience: ["has-alcohol"],
     url: "https://funfestmillbasin.com/",
     source: "Funfest Mill Basin Bowl",
     note: {
@@ -983,6 +989,7 @@ export const ACTIVITIES: readonly Activity[] = [
       en: "Independent nonprofit cinema in West Village showing repertory classics and new releases since 1970.",
       es: "Cine sin fines de lucro en West Village mostrando clásicos de repertorio y estrenos desde 1970.",
     },
+    neighbourhood: "West Village",
     address: "209 W Houston St, New York, NY 10014",
     borough: "manhattan",
     lat: 40.7291,
@@ -1008,6 +1015,7 @@ export const ACTIVITIES: readonly Activity[] = [
       en: "Cinema at the Brooklyn Academy of Music featuring film, dance, theater, and music events.",
       es: "Cine en la Academia de Música de Brooklyn con películas, danza, teatro y eventos de música.",
     },
+    neighbourhood: "Fort Greene",
     address: "30 Lafayette Ave, Brooklyn, NY 11217",
     borough: "brooklyn",
     lat: 40.6867,
@@ -1035,6 +1043,7 @@ export const ACTIVITIES: readonly Activity[] = [
       en: "Museum in Astoria showcasing film, television, and digital media with interactive exhibitions and screenings.",
       es: "Museo en Astoria que muestra cine, televisión y medios digitales con exposiciones interactivas y proyecciones.",
     },
+    neighbourhood: "Astoria",
     address: "36-01 35th Ave, Astoria, NY 11106",
     borough: "queens",
     lat: 40.7599,
@@ -1068,6 +1077,7 @@ export const ACTIVITIES: readonly Activity[] = [
       en: "Top-rated escape room in Financial District with 5 cinematic-themed rooms and no alcohol service.",
       es: "Sala de escape con calificación máxima en el Distrito Financiero con 5 salas temáticas cinemáticas.",
     },
+    neighbourhood: "Financial District",
     address: "160 Broadway, 3rd Floor, New York, NY 10038",
     borough: "manhattan",
     lat: 40.7074,
@@ -1097,6 +1107,7 @@ export const ACTIVITIES: readonly Activity[] = [
       en: "Interactive game experience in DUMBO with 5 game rooms, team challenges, and bomb finale; 60–90 minutes.",
       es: "Experiencia de juego interactivo en DUMBO con 5 salas de juegos, desafíos de equipo y final de bomba; 60–90 minutos.",
     },
+    neighbourhood: "DUMBO",
     address: "255 Water St, Brooklyn, NY 11201",
     borough: "brooklyn",
     lat: 40.7037,
@@ -1107,6 +1118,7 @@ export const ACTIVITIES: readonly Activity[] = [
       prefix: "about",
       unit: "visit",
     },
+    audience: ["has-alcohol"],
     url: "https://beatthebomb.com/brooklyn",
     source: "Beat The Bomb Brooklyn",
     note: {
@@ -1127,6 +1139,7 @@ export const ACTIVITIES: readonly Activity[] = [
       en: "Guided sauna, ice bath, and breathwork experience in Flatiron; drop-in classes available.",
       es: "Experiencia guiada de sauna, baño de hielo y respiración en Flatiron; clases abiertas disponibles.",
     },
+    neighbourhood: "Flatiron",
     address: "23 W 20th St, New York, NY 10011",
     borough: "manhattan",
     lat: 40.7399,

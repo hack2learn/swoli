@@ -284,3 +284,50 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
     )}
   </div>
 </Base>
+
+<script>
+  // Click a meeting card to pan/zoom the map to that meeting
+  document
+    .querySelectorAll<HTMLElement>("[data-meeting-id]")
+    .forEach((card) => {
+      card.addEventListener("click", (e) => {
+        // Skip if click is on a link inside the card
+        const target = e.target as HTMLElement;
+        if (target.closest("a")) return;
+
+        const lat = card.getAttribute("data-lat");
+        const lng = card.getAttribute("data-lng");
+        const id = card.getAttribute("data-meeting-id");
+
+        if (!lat || !lng || !id) return;
+
+        // Dispatch event for the map to listen to
+        const event = new CustomEvent("focus-meeting", {
+          detail: {
+            id: parseInt(id, 10),
+            lat: parseFloat(lat),
+            lng: parseFloat(lng),
+          },
+          bubbles: true,
+          composed: true,
+        });
+
+        // Dispatch on document so it bubbles to all listeners
+        document.dispatchEvent(event);
+
+        // Also try again after a brief delay in case React is still mounting
+        setTimeout(() => {
+          const retryEvent = new CustomEvent("focus-meeting", {
+            detail: {
+              id: parseInt(id, 10),
+              lat: parseFloat(lat),
+              lng: parseFloat(lng),
+            },
+            bubbles: true,
+            composed: true,
+          });
+          document.dispatchEvent(retryEvent);
+        }, 100);
+      });
+    });
+</script>
