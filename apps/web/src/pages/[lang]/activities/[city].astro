@@ -485,14 +485,21 @@ const mapPoints = pinned.map((activity) => ({
             }
           }
 
-          // Apply borough filter to URL - reload the page like the select does
+          // Apply borough filter to URL without reloading (use history.replaceState like the reset does)
           if (userBorough) {
             const params = new URLSearchParams(window.location.search);
             params.set("borough", userBorough);
             const query = params.toString();
-            window.location.assign(
+            window.history.replaceState(
+              null,
+              "",
               `${window.location.pathname}${query ? `?${query}` : ""}`,
             );
+            // Update the borough select to show the applied filter
+            const boroughSelect = document.querySelector<HTMLSelectElement>(
+              'select[name="borough"]',
+            );
+            if (boroughSelect) boroughSelect.value = userBorough;
           }
 
           locate.textContent = locate.dataset.clearNearby ?? useLabel;
@@ -516,7 +523,11 @@ const mapPoints = pinned.map((activity) => ({
   document
     .querySelectorAll<HTMLElement>("[data-activity-id]")
     .forEach((card) => {
-      card.addEventListener("click", () => {
+      card.addEventListener("click", (e) => {
+        // Skip if click is on a link inside the card
+        const target = e.target as HTMLElement;
+        if (target.closest("a")) return;
+
         const activityId = card.getAttribute("data-activity-id");
         const lat = card.getAttribute("data-lat");
         const lng = card.getAttribute("data-lng");
@@ -534,8 +545,26 @@ const mapPoints = pinned.map((activity) => ({
               lat: parseFloat(lat),
               lng: parseFloat(lng),
             },
+            bubbles: true,
+            composed: true,
           });
+          // Dispatch the event multiple times with a small delay to ensure React hydration
           mapPanel.dispatchEvent(event);
+          // Also try after a brief delay in case React is still mounting
+          setTimeout(() => {
+            if (mapPanel) {
+              const retryEvent = new CustomEvent("focus-activity", {
+                detail: {
+                  id: activityId,
+                  lat: parseFloat(lat),
+                  lng: parseFloat(lng),
+                },
+                bubbles: true,
+                composed: true,
+              });
+              mapPanel.dispatchEvent(retryEvent);
+            }
+          }, 100);
         }
       });
     });

@@ -2154,6 +2154,7 @@ h3,
   box-shadow: var(--shadow-tiny);
   scroll-margin-top: 5rem;
   transition: border-color 120ms ease;
+  cursor: pointer;
 }
 
 .activity-card:target,
