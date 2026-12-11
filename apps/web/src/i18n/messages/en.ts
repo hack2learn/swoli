@@ -73,7 +73,7 @@ export const en: Messages = {
       cardText: "Helplines, recovery reading, tools and guides.",
       title: "Resources",
       summary:
-        "Helplines, recovery reading, tools and guides from governments, non-profits and the fellowships.",
+        "Helplines, recovery reading, tools and guides from governments, nonprofits and the fellowships.",
     },
     activities: {
       card: "Sober activities",
@@ -280,13 +280,13 @@ export const en: Messages = {
       "Find meetings, recovery reading, daily readings, self-help tools and guides.",
     browseResources: "Browse all resources",
     disclaimer:
-      "We list only services run by governments, non-profits and the fellowships themselves, never paid referral lines. Numbers change; if one does not work, use the organisation's website. This page is not medical advice.",
+      "We list only services run by governments, nonprofits and the fellowships themselves, never paid referral lines. Numbers change; if one does not work, use the organization's website. This page is not medical advice.",
     checked: (date) => `Checked ${date}`,
     visit: "Visit site",
   },
   activities: {
     title: "Sober activities",
-    lead: "Real places and free things to do: sober social clubs, peer recovery centres, classes, culture and volunteering. Every entry links to the organiser, so you can check the details before you go.",
+    lead: "Real places and free things to do: sober social clubs, peer recovery centers, classes, culture and volunteering. Every entry links to the organizer, so you can check the details before you go.",
     searchLabel: "Search cities",
     searchPlaceholder: "Search a city",
     searchCityPlaceholder: (city) => `Search in ${city}`,
@@ -309,11 +309,12 @@ export const en: Messages = {
     all: "All",
     allCosts: "All costs",
     allBoroughs: "All boroughs",
-    allAreas: "All neighbourhoods",
+    allAreas: "All neighborhoods",
+    showAlcohol: "Include places that serve alcohol",
     category: "Category",
     cost: "Cost",
     borough: "Borough",
-    area: "Neighbourhood",
+    area: "Neighborhood",
     clearAll: "Clear all",
     categories: {
       active: "Active",
@@ -370,9 +371,9 @@ export const en: Messages = {
     mapKeyMissing: "The map is not available right now. Use the list below.",
     skipToResults: "Skip to the list",
     verifiedNote:
-      "We check each entry against the organiser's own page. Details change, so confirm before you go.",
+      "We check each entry against the organizer's own page. Details change, so confirm before you go.",
     pricesNote: "Prices are approximate and were checked on the date shown.",
-    externalNote: "Links open the organiser's own website.",
+    externalNote: "Links open the organizer's own website.",
     addNote:
       "Soon you will be able to add your own activities. For now, every entry is checked by hand.",
     visitSite: "Visit website",
@@ -428,7 +429,7 @@ export const en: Messages = {
       "These are on the fellowships' own websites. We link to them and never copy them.",
     sectionTool: "Self-help tools",
     sectionToolText:
-      "Apps and worksheets from governments, universities and non-profits.",
+      "Apps and worksheets from governments, universities and nonprofits.",
     sectionGuide: "Guides and information",
     sectionGuideText:
       "Plain information on substances, treatment and recovery.",
@@ -445,7 +446,7 @@ export const en: Messages = {
     originTitle: {
       fellowship: "Published or run by the fellowship itself",
       government: "Run by a government agency",
-      nonprofit: "Run by a non-profit organisation",
+      nonprofit: "Run by a nonprofit organization",
       university: "From a university",
       independent: "Not published by a fellowship",
     },
@@ -484,7 +485,7 @@ export const en: Messages = {
     copingCrisisLink: "Use Help now.",
     copingDraft: "Draft, not yet reviewed. Only visible on staging.",
     credit:
-      "These resources come from the organisations linked. We do not take payment to list anyone, and listing is not an endorsement.",
+      "These resources come from the organizations linked. We do not take payment to list anyone, and listing is not an endorsement.",
   },
   comingSoon: {
     badge: "Coming soon",

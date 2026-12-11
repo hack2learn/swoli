@@ -98,7 +98,13 @@ const where = activity.address
   {activity.audience && activity.audience.length > 0 && (
     <p class="activity-badges">
       {activity.audience.map((audience) => (
-        <span class="activity-badge">
+        <span
+          class:list={[
+            "activity-badge",
+            audience === "has-alcohol" && "badge-alcohol",
+          ]}
+        >
+          {audience === "has-alcohol" && <span aria-hidden="true">⚠ </span>}
           {audienceLabel(audience, labels.audiences)}
         </span>
       ))}

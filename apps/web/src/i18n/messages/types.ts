@@ -217,6 +217,7 @@ export interface Messages {
     allCosts: string;
     allBoroughs: string;
     allAreas: string;
+    showAlcohol: string;
     category: string;
     cost: string;
     borough: string;

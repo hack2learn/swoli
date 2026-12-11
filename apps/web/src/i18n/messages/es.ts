@@ -322,6 +322,7 @@ export const es: Messages = {
     allCosts: "Todos los precios",
     allBoroughs: "Todos los distritos",
     allAreas: "Todos los barrios",
+    showAlcohol: "Incluir lugares donde se sirve alcohol",
     category: "Categoría",
     cost: "Precio",
     borough: "Distrito",

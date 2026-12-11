@@ -558,7 +558,7 @@ export const ACTIVITIES: readonly Activity[] = [
     orgType: "nonprofit",
     category: "culture",
     summary: {
-      en: "The city's own museum: its history, people, activism and changing neighbourhoods.",
+      en: "The city's own museum: its history, people, activism and changing neighborhoods.",
       es: "El museo de la propia ciudad: su historia, su gente, el activismo y los barrios cambiantes.",
     },
     address: "1220 Fifth Ave, New York, NY 10029",
@@ -736,7 +736,7 @@ export const ACTIVITIES: readonly Activity[] = [
     orgType: "nonprofit",
     category: "culture",
     summary: {
-      en: "Free events, classes and book clubs across Brooklyn's neighbourhood branches.",
+      en: "Free events, classes and book clubs across Brooklyn's neighborhood branches.",
       es: "Eventos, clases y clubes de lectura gratuitos en las sucursales de los barrios de Brooklyn.",
     },
     where: {
@@ -761,7 +761,7 @@ export const ACTIVITIES: readonly Activity[] = [
     orgType: "nonprofit",
     category: "culture",
     summary: {
-      en: "Free events, classes and book clubs across Queens' neighbourhood branches.",
+      en: "Free events, classes and book clubs across Queens' neighborhood branches.",
       es: "Eventos, clases y clubes de lectura gratuitos en las sucursales de los barrios de Queens.",
     },
     where: { en: "Branches across Queens", es: "Sucursales de todo Queens" },
