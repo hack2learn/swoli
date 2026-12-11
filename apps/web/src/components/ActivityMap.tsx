@@ -244,6 +244,39 @@ export default function ActivityMap({
     };
   }, [apiKey, region, mode, center, zoom, points, labels.details]);
 
+  // Listen for card clicks to pan map to that pin
+  useEffect(() => {
+    const mapPanel = document.querySelector<HTMLElement>(
+      "[data-all-map-points]",
+    );
+    if (!mapPanel || !mapRef.current) return;
+
+    const handleFocusActivity = (
+      event: Event & { detail?: { id: string; lat: number; lng: number } },
+    ) => {
+      const { lat, lng } = (event as CustomEvent).detail || {};
+      if (lat === undefined || lng === undefined || !mapRef.current) return;
+
+      // Smoothly pan to the activity
+      mapRef.current.flyTo({
+        center: [lng, lat],
+        zoom: 15,
+        duration: 1000,
+      });
+    };
+
+    mapPanel.addEventListener(
+      "focus-activity",
+      handleFocusActivity as EventListener,
+    );
+    return () => {
+      mapPanel.removeEventListener(
+        "focus-activity",
+        handleFocusActivity as EventListener,
+      );
+    };
+  }, []);
+
   return (
     <div
       className={`activity-map ${mode === "world" ? "is-world" : "is-city"}`}

@@ -494,4 +494,28 @@ const mapPoints = pinned.map((activity) => ({
       );
     });
   }
+
+  // Click an activity card to pan/zoom the map to that pin
+  document
+    .querySelectorAll<HTMLElement>("[data-activity-id]")
+    .forEach((card) => {
+      card.addEventListener("click", () => {
+        const activityId = card.getAttribute("data-activity-id");
+        const lat = card.getAttribute("data-lat");
+        const lng = card.getAttribute("data-lng");
+
+        if (!activityId || !lat || !lng) return;
+
+        // Dispatch event for the map to listen to
+        const mapPanel = document.querySelector<HTMLElement>(
+          "[data-all-map-points]",
+        );
+        if (mapPanel) {
+          const event = new CustomEvent("focus-activity", {
+            detail: { id: activityId, lat: parseFloat(lat), lng: parseFloat(lng) },
+          });
+          mapPanel.dispatchEvent(event);
+        }
+      });
+    });
 </script>
