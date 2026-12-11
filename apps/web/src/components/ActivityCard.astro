@@ -20,6 +20,7 @@ const { activity, locale, labels } = Astro.props;
 
 const price = priceLabel(activity.price, {
   free: labels.free,
+  suggested: labels.suggested,
   varies: labels.varies,
   about: labels.aboutPrice,
   from: labels.fromPrice,

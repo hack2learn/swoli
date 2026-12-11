@@ -207,6 +207,7 @@ export interface Messages {
     acrossCity: string;
     checked: (date: string) => string;
     free: string;
+    suggested: string;
     varies: string;
     aboutPrice: (amount: string) => string;
     fromPrice: (amount: string) => string;

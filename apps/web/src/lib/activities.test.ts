@@ -92,12 +92,14 @@ describe("activity labels", () => {
   it("shows free, varying and monthly prices", () => {
     const labels = {
       free: "Free",
+      suggested: "Pay what you wish",
       varies: "Price varies",
       about: (amount: string) => `≈ ${amount}`,
       from: (amount: string) => `From ${amount}`,
       perMonth: "/month",
     };
     expect(priceLabel({ kind: "free" }, labels)).toBe("Free");
+    expect(priceLabel({ kind: "suggested" }, labels)).toBe("Pay what you wish");
     expect(priceLabel({ kind: "varies" }, labels)).toBe("Price varies");
     expect(
       priceLabel(

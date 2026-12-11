@@ -300,6 +300,7 @@ export const en: Messages = {
     acrossCity: "Across the city",
     checked: (date) => `Checked ${date}`,
     free: "Free",
+    suggested: "Pay what you wish",
     varies: "Price varies",
     aboutPrice: (amount) => `≈ ${amount}`,
     fromPrice: (amount) => `From ${amount}`,

@@ -135,6 +135,7 @@ export function formatMoney(amount: number): string {
 
 export interface PriceLabels {
   free: string;
+  suggested: string;
   varies: string;
   about: (amount: string) => string;
   from: (amount: string) => string;
@@ -143,6 +144,7 @@ export interface PriceLabels {
 
 export function priceLabel(price: ActivityPrice, labels: PriceLabels): string {
   if (price.kind === "free") return labels.free;
+  if (price.kind === "suggested") return labels.suggested;
   if (price.kind === "varies") return labels.varies;
   const money = formatMoney(price.amount);
   const base =

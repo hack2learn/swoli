@@ -312,6 +312,7 @@ export const es: Messages = {
     acrossCity: "Por toda la ciudad",
     checked: (date) => `Comprobado el ${date}`,
     free: "Gratis",
+    suggested: "Paga lo que puedas",
     varies: "Precio variable",
     aboutPrice: (amount) => `≈ ${amount}`,
     fromPrice: (amount) => `Desde ${amount}`,

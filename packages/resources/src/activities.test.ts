@@ -99,6 +99,7 @@ describe("activities", () => {
     );
     expect(bigvision && activityPriceBand(bigvision.price)).toBe("25-to-75");
     expect(activityPriceBand({ kind: "free" })).toBe("free");
+    expect(activityPriceBand({ kind: "suggested" })).toBe("varies");
     expect(activityPriceBand({ kind: "varies" })).toBe("varies");
     expect(
       activityPriceBand({ kind: "amount", amount: 12, prefix: "exact" }),
