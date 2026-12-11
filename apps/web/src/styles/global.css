@@ -2410,3 +2410,10 @@ h3,
     transform: none;
   }
 }
+
+.activity-badge.badge-alcohol {
+  background: var(--amber-bg);
+  color: var(--amber-text);
+  border-color: var(--amber-text);
+  font-weight: 700;
+}
