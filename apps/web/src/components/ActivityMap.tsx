@@ -363,7 +363,32 @@ export default function ActivityMap({
       true,
     );
 
+    const handleFit = (event: CustomEvent<{ points: [number, number][] }>) => {
+      const map = mapRef.current;
+      const pts = event.detail?.points ?? [];
+      if (!map || pts.length === 0) return;
+      let [minX, minY, maxX, maxY] = [180, 90, -180, -90];
+      for (const [x, y] of pts) {
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
+      map.fitBounds(
+        [
+          [minX, minY],
+          [maxX, maxY],
+        ],
+        { padding: 60, maxZoom: 14, duration: 800 },
+      );
+    };
+    document.addEventListener("fit-activities", handleFit as EventListener);
+
     return () => {
+      document.removeEventListener(
+        "fit-activities",
+        handleFit as EventListener,
+      );
       document.removeEventListener(
         "focus-activity",
         handleFocusActivity as EventListener,

@@ -306,6 +306,22 @@ const mapPoints = pinned.map((activity) => ({
       });
     });
 
+  const fitMap = (visibleOnly: boolean) => {
+    const points: [number, number][] = [];
+    document
+      .querySelectorAll<HTMLElement>(".activity-card[data-lat]")
+      .forEach((card) => {
+        if (visibleOnly && card.hidden) return;
+        points.push([
+          parseFloat(card.dataset.lng ?? "0"),
+          parseFloat(card.dataset.lat ?? "0"),
+        ]);
+      });
+    document.dispatchEvent(
+      new CustomEvent("fit-activities", { detail: { points } }),
+    );
+  };
+
   // "Use my location" button to sort pinned activities by distance
   const locate = document.querySelector<HTMLButtonElement>(
     "[data-activity-locate]",
@@ -381,6 +397,7 @@ const mapPoints = pinned.map((activity) => ({
         clearDistances();
         locate.textContent = useLabel;
         setStatus(locate.dataset.restored ?? "");
+        setTimeout(() => fitMap(false), 0);
 
         // Clear the borough filter from URL
         const params = new URLSearchParams(window.location.search);
@@ -502,6 +519,7 @@ const mapPoints = pinned.map((activity) => ({
             if (boroughSelect) boroughSelect.value = userBorough;
           }
 
+          fitMap(true);
           locate.textContent = locate.dataset.clearNearby ?? useLabel;
           setStatus(locate.dataset.sortedByDistance ?? "");
         },
