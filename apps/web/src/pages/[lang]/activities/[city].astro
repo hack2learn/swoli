@@ -403,6 +403,19 @@ const mapPoints = pinned.map((activity) => ({
         clearDistances();
         locate.textContent = useLabel;
         setStatus(locate.dataset.restored ?? "");
+        const areaSel = document.querySelector<HTMLSelectElement>(
+          'select[name="area"]',
+        );
+        if (areaSel) {
+          const all = [
+            ...new Set(
+              cards.map((c) => c.dataset.area).filter((n): n is string => !!n),
+            ),
+          ].sort();
+          areaSel.replaceChildren(areaSel.options[0]);
+          for (const n of all) areaSel.add(new Option(n, n));
+          areaSel.value = "";
+        }
         setTimeout(() => fitMap(false), 0);
 
         // Clear the borough filter from URL
@@ -525,6 +538,22 @@ const mapPoints = pinned.map((activity) => ({
             if (boroughSelect) boroughSelect.value = userBorough;
           }
 
+          const areaSelect = document.querySelector<HTMLSelectElement>(
+            'select[name="area"]',
+          );
+          if (areaSelect) {
+            const names = [
+              ...new Set(
+                places
+                  .filter((p) => !p.card.hidden && p.card.dataset.area)
+                  .map((p) => p.card.dataset.area as string),
+              ),
+            ].sort();
+            const first = areaSelect.options[0];
+            areaSelect.replaceChildren(first);
+            for (const n of names) areaSelect.add(new Option(n, n));
+            areaSelect.value = "";
+          }
           fitMap(true);
           locate.textContent = locate.dataset.clearNearby ?? useLabel;
           setStatus(locate.dataset.sortedByDistance ?? "");
