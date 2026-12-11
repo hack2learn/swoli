@@ -101,7 +101,7 @@ export default function ActivityMap({
       map.on("load", () => {
         map.addSource("activities", {
           type: "geojson",
-          cluster: true,
+          cluster: mode === "city",
           clusterRadius: 45,
           clusterMaxZoom: 13,
           data: { type: "FeatureCollection", features: [] },
@@ -109,60 +109,43 @@ export default function ActivityMap({
 
         if (mode === "world") {
           map.addLayer({
-            id: "clusters",
+            id: "city-points",
             type: "circle",
             source: "activities",
-            filter: ["has", "point_count"],
             paint: {
               "circle-color": themeColor("map-cluster", "#1d7a1d"),
-              "circle-radius": [
-                "step",
-                ["get", "point_count"],
-                18 * scale,
-                5,
-                22 * scale,
-                15,
-                28 * scale,
-              ],
+              "circle-radius": 22 * scale,
               "circle-stroke-width": 3,
               "circle-stroke-color": ring,
             },
           });
           map.addLayer({
-            id: "cluster-count",
+            id: "city-count",
             type: "symbol",
             source: "activities",
-            filter: ["has", "point_count"],
             layout: {
-              "text-field": ["get", "point_count_abbreviated"],
+              "text-field": ["get", "count"],
               "text-font": BOLD_FONT,
               "text-size": 13 * scale,
             },
             paint: { "text-color": "#ffffff" },
           });
           map.addLayer({
-            id: "activity-points",
-            type: "circle",
-            source: "activities",
-            filter: ["!", ["has", "point_count"]],
-            paint: {
-              "circle-color": themeColor("map-point", "#2a9d2a"),
-              "circle-radius": 10 * scale,
-              "circle-stroke-width": 3,
-              "circle-stroke-color": ring,
-            },
-          });
-          map.addLayer({
-            id: "activity-symbol",
+            id: "city-name",
             type: "symbol",
             source: "activities",
-            filter: ["!", ["has", "point_count"]],
             layout: {
-              "text-field": "•",
+              "text-field": ["get", "name"],
               "text-font": BOLD_FONT,
-              "text-size": 16 * scale,
+              "text-size": 14 * scale,
+              "text-offset": [0, 2.3],
+              "text-anchor": "top",
             },
-            paint: { "text-color": "#ffffff" },
+            paint: {
+              "text-color": themeColor("navy", "#0d2f6b"),
+              "text-halo-color": themeColor("bg", "#f6faff"),
+              "text-halo-width": 2,
+            },
           });
         } else {
           // City mode: show clusters when zoomed out
@@ -206,13 +189,13 @@ export default function ActivityMap({
             paint: {
               "circle-color": [
                 "case",
-                ["==", ["get", "id"], ["literal", focusedRef.current]],
+                ["==", ["get", "id"], ["literal", focusedRef.current ?? ""]],
                 themeColor("help", "#c23b1e"), // Focused pin: colorblind-friendly orange-red
                 themeColor("map-point", "#2a9d2a"), // Default: green
               ],
               "circle-radius": [
                 "case",
-                ["==", ["get", "id"], ["literal", focusedRef.current]],
+                ["==", ["get", "id"], ["literal", focusedRef.current ?? ""]],
                 14 * scale, // Focused: larger
                 10 * scale, // Default
               ],
@@ -240,6 +223,7 @@ export default function ActivityMap({
             type: "Feature",
             geometry: { type: "Point", coordinates: [p.lng, p.lat] },
             properties: {
+              id: p.id,
               name: p.name,
               detail: p.detail,
               href: p.href,
@@ -273,7 +257,7 @@ export default function ActivityMap({
           );
         });
 
-        const layer = mode === "world" ? "activity-points" : "activity-points";
+        const layer = mode === "world" ? "city-points" : "activity-points";
 
         map.on("click", layer, (e) => {
           const feature = e.features?.[0];
