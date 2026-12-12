@@ -109,47 +109,28 @@ export default function ActivityMap({
         });
 
         if (mode === "world") {
-          map.addLayer({
-            id: "city-points",
-            type: "circle",
-            source: "activities",
-            paint: {
-              "circle-color": themeColor("map-cluster", "#1d7a1d"),
-              "circle-radius": 22 * scale,
-              "circle-stroke-width": 3,
-              "circle-stroke-color": ring,
-            },
-          });
-          map.addLayer({
-            id: "city-count",
-            type: "symbol",
-            source: "activities",
-            layout: {
-              "text-field": ["get", "count"],
-              "text-allow-overlap": true,
-              "text-ignore-placement": true,
-              "text-font": BOLD_FONT,
-              "text-size": 13 * scale,
-            },
-            paint: { "text-color": "#ffffff" },
-          });
-          map.addLayer({
-            id: "city-name",
-            type: "symbol",
-            source: "activities",
-            layout: {
-              "text-field": ["get", "name"],
-              "text-font": BOLD_FONT,
-              "text-size": 14 * scale,
-              "text-offset": [0, 2.3],
-              "text-anchor": "top",
-            },
-            paint: {
-              "text-color": themeColor("navy", "#0d2f6b"),
-              "text-halo-color": themeColor("bg", "#f6faff"),
-              "text-halo-width": 2,
-            },
-          });
+          // Each city is one HTML marker, so its circle, number and name always move and stack together.
+          const green = themeColor("map-cluster", "#1d7a1d");
+          const navy = themeColor("navy", "#0d2f6b");
+          const halo = themeColor("bg", "#f6faff");
+          const size = Math.round(44 * scale);
+          for (const p of points) {
+            const el = document.createElement("a");
+            el.href = p.href;
+            el.setAttribute("aria-label", `${p.name}, ${p.detail}`);
+            el.style.cssText =
+              "display:flex;flex-direction:column;align-items:center;text-decoration:none;cursor:pointer;";
+            const circle = document.createElement("span");
+            circle.textContent = String(p.count ?? "");
+            circle.style.cssText = `display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:50%;background:${green};color:#fff;border:3px solid ${ring};font:700 ${13 * scale}px sans-serif;box-sizing:border-box;`;
+            const name = document.createElement("span");
+            name.textContent = p.name;
+            name.style.cssText = `font:700 ${14 * scale}px sans-serif;color:${navy};text-shadow:-1px -1px 0 ${halo},1px -1px 0 ${halo},-1px 1px 0 ${halo},1px 1px 0 ${halo};white-space:nowrap;margin-top:2px;`;
+            el.append(circle, name);
+            new maplibre.Marker({ element: el, anchor: "top" })
+              .setLngLat([p.lng, p.lat])
+              .addTo(map);
+          }
         } else {
           // City mode: show clusters when zoomed out
           map.addLayer({
@@ -262,40 +243,41 @@ export default function ActivityMap({
 
         const layer = mode === "world" ? "city-points" : "activity-points";
 
-        map.on("click", layer, (e) => {
-          const feature = e.features?.[0];
-          if (!feature) return;
-          const props = feature.properties as {
-            name: string;
-            detail: string;
-            href: string;
-          };
+        if (mode === "city")
+          map.on("click", layer, (e) => {
+            const feature = e.features?.[0];
+            if (!feature) return;
+            const props = feature.properties as {
+              name: string;
+              detail: string;
+              href: string;
+            };
 
-          if (mode === "world") {
-            window.location.assign(props.href);
-            return;
-          }
+            if (mode === "world") {
+              window.location.assign(props.href);
+              return;
+            }
 
-          // Built from text nodes, so names can never inject markup.
-          const box = document.createElement("div");
-          box.className = "map-popup";
-          const title = document.createElement("strong");
-          title.textContent = props.name;
-          const detail = document.createElement("div");
-          detail.textContent = props.detail;
-          const link = document.createElement("a");
-          link.href = props.href;
-          link.textContent = labels.details;
-          box.append(title, detail, link);
+            // Built from text nodes, so names can never inject markup.
+            const box = document.createElement("div");
+            box.className = "map-popup";
+            const title = document.createElement("strong");
+            title.textContent = props.name;
+            const detail = document.createElement("div");
+            detail.textContent = props.detail;
+            const link = document.createElement("a");
+            link.href = props.href;
+            link.textContent = labels.details;
+            box.append(title, detail, link);
 
-          popup?.remove();
-          popup = new maplibre.Popup({ offset: 12, maxWidth: "260px" })
-            .setLngLat(pointOf(feature))
-            .setDOMContent(box)
-            .addTo(map);
-        });
+            popup?.remove();
+            popup = new maplibre.Popup({ offset: 12, maxWidth: "260px" })
+              .setLngLat(pointOf(feature))
+              .setDOMContent(box)
+              .addTo(map);
+          });
 
-        for (const name of [layer, mode === "world" ? "city-name" : null]) {
+        for (const name of [mode === "city" ? layer : null]) {
           if (!name) continue;
           map.on(
             "mouseenter",
