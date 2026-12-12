@@ -144,3 +144,7 @@ The Spanish translation is a draft and should be reviewed by a native speaker. O
 - **Adding a source or fellowship:** add it to `packages/db/src/fellowships.ts` (with the topics it covers and who it is for), add its Reachout code to `REACHOUT_FELLOWSHIPS` in `packages/scrapers/src/run.ts`, and deploy.
 - **Coverage depends on the sources.** For example there is no Mexican region in the NA data.
 - The AWS account allows only 10 concurrent Lambda executions. Ask AWS to raise this before launch.
+
+## Activities in more cities
+
+Beyond New York City, the Activities guide covers London, Paris, Berlin, Toronto, Chicago, Los Angeles, Melbourne and Mexico City: five durable, official-page-backed entries each (active, social, culture, outdoors, volunteering). Prices are shown in each city's currency with its own cost-filter bands; only New York has a Borough filter.
