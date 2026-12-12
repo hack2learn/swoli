@@ -224,6 +224,9 @@ export interface Messages {
     area: string;
     clearAll: string;
     categories: Record<ActivityCategory, string>;
+    costUnder: (max: string) => string;
+    costBetween: (min: string, max: string) => string;
+    costOver: (min: string) => string;
     costs: Record<"free" | "under-25" | "25-to-75" | "over-75", string>;
     boroughs: Record<Borough, string>;
     orgTypes: Record<ActivityOrgType, string>;

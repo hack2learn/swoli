@@ -1,11 +1,12 @@
 ---
-import { localized, type Activity } from "@swoli/resources";
+import { findActivityCity, localized, type Activity } from "@swoli/resources";
 import {
   audienceLabel,
   categoryLabel,
   checkedLabel,
   orgTypeLabel,
   priceLabel,
+  cityMoneyFormat,
 } from "../lib/activities.ts";
 import ActivityIcon from "./ActivityIcon.astro";
 import type { Messages } from "../i18n/messages/types.ts";
@@ -18,14 +19,18 @@ interface Props {
 
 const { activity, locale, labels } = Astro.props;
 
-const price = priceLabel(activity.price, {
-  free: labels.free,
-  suggested: labels.suggested,
-  varies: labels.varies,
-  about: labels.aboutPrice,
-  from: labels.fromPrice,
-  perMonth: labels.perMonth,
-});
+const price = priceLabel(
+  activity.price,
+  {
+    free: labels.free,
+    suggested: labels.suggested,
+    varies: labels.varies,
+    about: labels.aboutPrice,
+    from: labels.fromPrice,
+    perMonth: labels.perMonth,
+  },
+  cityMoneyFormat(findActivityCity(activity.city)),
+);
 
 const category = categoryLabel(activity.category, labels.categories);
 const orgType = orgTypeLabel(activity.orgType, labels.orgTypes);

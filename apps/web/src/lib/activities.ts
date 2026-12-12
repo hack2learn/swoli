@@ -69,12 +69,16 @@ export function filterActivities(
   activities: readonly Activity[],
   filters: ActivityFilters,
   locale: string,
+  bands: [number, number] = [25, 75],
 ): Activity[] {
   const query = normalise(filters.q);
   return activities.filter((activity) => {
     if (filters.category && activity.category !== filters.category)
       return false;
-    if (filters.cost && activityPriceBand(activity.price) !== filters.cost) {
+    if (
+      filters.cost &&
+      activityPriceBand(activity.price, bands) !== filters.cost
+    ) {
       return false;
     }
     if (filters.borough && activity.borough !== filters.borough) return false;
@@ -132,12 +136,29 @@ export function activityHref(
   return `${path}${activityFilterQuery(next)}`;
 }
 
-export function formatMoney(amount: number): string {
-  return new Intl.NumberFormat("en-US", {
+export interface MoneyFormat {
+  currency: string;
+  numberLocale: string;
+}
+
+const USD: MoneyFormat = { currency: "USD", numberLocale: "en-US" };
+
+export function formatMoney(amount: number, format: MoneyFormat = USD): string {
+  return new Intl.NumberFormat(format.numberLocale, {
     style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
+    currency: format.currency,
+    maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
   }).format(amount);
+}
+
+/** How a city writes money, falling back to US dollars. */
+export function cityMoneyFormat(city?: {
+  currency: string;
+  numberLocale: string;
+}): MoneyFormat {
+  return city
+    ? { currency: city.currency, numberLocale: city.numberLocale }
+    : USD;
 }
 
 export interface PriceLabels {
@@ -149,11 +170,15 @@ export interface PriceLabels {
   perMonth: string;
 }
 
-export function priceLabel(price: ActivityPrice, labels: PriceLabels): string {
+export function priceLabel(
+  price: ActivityPrice,
+  labels: PriceLabels,
+  format: MoneyFormat = USD,
+): string {
   if (price.kind === "free") return labels.free;
   if (price.kind === "suggested") return labels.suggested;
   if (price.kind === "varies") return labels.varies;
-  const money = formatMoney(price.amount);
+  const money = formatMoney(price.amount, format);
   const base =
     price.prefix === "about"
       ? labels.about(money)

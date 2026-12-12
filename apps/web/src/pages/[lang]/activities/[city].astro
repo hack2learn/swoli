@@ -20,6 +20,8 @@ import {
   hasActivityFilters,
   parseActivityFilters,
   priceLabel,
+  cityMoneyFormat,
+  formatMoney,
 } from "../../../lib/activities.ts";
 
 const locale = Astro.locals.locale;
@@ -47,7 +49,19 @@ const areas = [
 ].sort((a, b) => a.localeCompare(b));
 if (filters.area && !areas.includes(filters.area)) filters.area = null;
 
-const filtered = filterActivities(all, filters, locale);
+const money = cityMoneyFormat(city);
+const [bandLow, bandHigh] = city.costBands;
+const costLabels = {
+  free: l.costs.free,
+  "under-25": l.costUnder(formatMoney(bandLow, money)),
+  "25-to-75": l.costBetween(
+    formatMoney(bandLow, money),
+    formatMoney(bandHigh, money),
+  ),
+  "over-75": l.costOver(formatMoney(bandHigh, money)),
+};
+
+const filtered = filterActivities(all, filters, locale, city.costBands);
 const pinned = filtered.filter(
   (activity) => activity.lat != null && activity.lng != null,
 );
@@ -70,7 +84,7 @@ const priceLabels = {
 const mapPoints = pinned.map((activity) => ({
   id: activity.slug,
   name: localized(activity.name, locale),
-  detail: `${priceLabel(activity.price, priceLabels)} · ${categoryLabel(activity.category, l.categories)}`,
+  detail: `${priceLabel(activity.price, priceLabels, money)} · ${categoryLabel(activity.category, l.categories)}`,
   lng: activity.lng!,
   lat: activity.lat!,
   href: `#activity-${activity.slug}`,
@@ -184,24 +198,26 @@ const mapPoints = pinned.map((activity) => ({
           </option>
           {COST_BANDS.map((band) => (
             <option value={band} selected={filters.cost === band}>
-              {l.costs[band]}
+              {costLabels[band]}
             </option>
           ))}
         </select>
       </label>
-      <label>
-        <span>{l.borough}</span>
-        <select name="borough" data-activity-filter>
-          <option value="" selected={!filters.borough}>
-            {l.allBoroughs}
-          </option>
-          {BOROUGHS.map((borough) => (
-            <option value={borough} selected={filters.borough === borough}>
-              {l.boroughs[borough]}
+      {city.hasBoroughs && (
+        <label>
+          <span>{l.borough}</span>
+          <select name="borough" data-activity-filter>
+            <option value="" selected={!filters.borough}>
+              {l.allBoroughs}
             </option>
-          ))}
-        </select>
-      </label>
+            {BOROUGHS.map((borough) => (
+              <option value={borough} selected={filters.borough === borough}>
+                {l.boroughs[borough]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
         <span>{l.area}</span>
         <select name="area" data-activity-filter>

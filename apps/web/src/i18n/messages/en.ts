@@ -323,6 +323,9 @@ export const en: Messages = {
       outdoors: "Outdoors",
       volunteering: "Volunteering",
     },
+    costUnder: (max) => `Under ${max}`,
+    costBetween: (min, max) => `${min}–${max}`,
+    costOver: (min) => `Over ${min}`,
     costs: {
       free: "Free",
       "under-25": "Under $25",

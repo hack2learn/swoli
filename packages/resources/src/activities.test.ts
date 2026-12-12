@@ -59,16 +59,25 @@ describe("activities", () => {
     }
   });
 
-  it("gives every map pin coordinates inside New York City", () => {
+  it("gives every map pin coordinates near its own city", () => {
     const pinned = ACTIVITIES.filter(
       (activity) => activity.lat != null && activity.lng != null,
     );
     expect(pinned.length).toBeGreaterThan(0);
     for (const activity of pinned) {
-      expect(activity.lat!).toBeGreaterThan(40.4);
-      expect(activity.lat!).toBeLessThan(41.0);
-      expect(activity.lng!).toBeGreaterThan(-74.3);
-      expect(activity.lng!).toBeLessThan(-73.6);
+      const city = ACTIVITY_CITIES.find((c) => c.slug === activity.city)!;
+      expect(Math.abs(activity.lng! - city.center[0])).toBeLessThan(0.6);
+      expect(Math.abs(activity.lat! - city.center[1])).toBeLessThan(0.6);
+    }
+  });
+
+  it("covers each new city with one entry per category", () => {
+    for (const city of ACTIVITY_CITIES) {
+      if (city.slug === "new-york") continue;
+      const cats = activitiesInCity(city.slug)
+        .map((a) => a.category)
+        .sort();
+      expect(cats).toEqual([...ACTIVITY_CATEGORIES].sort());
     }
   });
 
