@@ -2459,3 +2459,10 @@ h3,
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
+
+/* Below desktop width the display menu sits beside the language menu on the first row. Last in the file so it beats .display-menu. */
+@media (max-width: 72rem) {
+  .display-menu {
+    order: 2;
+  }
+}
