@@ -25,7 +25,7 @@ const next = splitLocale(Astro.url.pathname).path + Astro.url.search;
         width="22"
         height="16"
       />
-      <span>{current.nativeName}</span>
+      <span>{current.code.toUpperCase()}</span>
       <svg
         class="chevron"
         viewBox="0 0 12 8"
@@ -56,7 +56,7 @@ const next = splitLocale(Astro.url.pathname).path + Astro.url.search;
               width="22"
               height="16"
             />
-            <span>{l.nativeName}</span>
+            <span>{l.code.toUpperCase()}</span>
           </button>
         </li>
       ))}
