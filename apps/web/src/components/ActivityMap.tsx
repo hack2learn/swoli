@@ -99,6 +99,7 @@ export default function ActivityMap({
       );
 
       map.on("load", () => {
+        map.setProjection({ type: "mercator" });
         map.addSource("activities", {
           type: "geojson",
           cluster: mode === "city",
@@ -125,6 +126,8 @@ export default function ActivityMap({
             source: "activities",
             layout: {
               "text-field": ["get", "count"],
+              "text-allow-overlap": true,
+              "text-ignore-placement": true,
               "text-font": BOLD_FONT,
               "text-size": 13 * scale,
             },
@@ -215,6 +218,8 @@ export default function ActivityMap({
             },
             paint: { "text-color": "#ffffff" },
           });
+          // Numbers go on top of every circle, so a pin never covers a cluster's count.
+          map.moveLayer("cluster-count");
         }
 
         (map.getSource("activities") as GeoJSONSource).setData({
