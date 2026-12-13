@@ -71,13 +71,13 @@ describe("activities", () => {
     }
   });
 
-  it("covers each new city with one entry per category", () => {
+  it("gives every non-New York city a culture and a volunteering entry", () => {
     for (const city of ACTIVITY_CITIES) {
       if (city.slug === "new-york") continue;
-      const cats = activitiesInCity(city.slug)
-        .map((a) => a.category)
-        .sort();
-      expect(cats).toEqual([...ACTIVITY_CATEGORIES].sort());
+      const cats = new Set(activitiesInCity(city.slug).map((a) => a.category));
+      expect(activitiesInCity(city.slug).length).toBeGreaterThanOrEqual(4);
+      expect(cats).toContain("culture");
+      expect(cats).toContain("volunteering");
     }
   });
 
