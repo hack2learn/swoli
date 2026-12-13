@@ -218,10 +218,14 @@ export default function ActivityMap({
           })),
         });
 
-        if (mode === "city" && points.length > 1) {
+        if (points.length > 1) {
           const bounds = new maplibre.LngLatBounds();
           points.forEach((p) => bounds.extend([p.lng, p.lat]));
-          map.fitBounds(bounds, { padding: 60, maxZoom: 13, duration: 0 });
+          map.fitBounds(bounds, {
+            padding: mode === "world" ? 50 : 60,
+            maxZoom: mode === "world" ? 3 : 13,
+            duration: 0,
+          });
         }
 
         // Handle cluster clicks: zoom in on cluster (both world and city mode)
