@@ -390,7 +390,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "grounding-5-4-3-2-1",
     topics: "all",
     order: 90,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Grounding with 5-4-3-2-1",
       es: "Conexión al presente con 5-4-3-2-1",
@@ -438,7 +438,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "sleep-and-wind-down",
     topics: "all",
     order: 100,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Sleep and winding down",
       es: "Dormir y relajarse por la noche",
