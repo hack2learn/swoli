@@ -194,6 +194,9 @@ export interface CategoryLabels {
   culture: string;
   outdoors: string;
   volunteering: string;
+  mindfulness: string;
+  food: string;
+  creativity: string;
 }
 
 export function categoryLabel(
