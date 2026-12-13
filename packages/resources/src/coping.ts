@@ -386,6 +386,98 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
       es: "Si alguien está en peligro, usa «Ayuda ahora».",
     },
   },
+  {
+    slug: "grounding-5-4-3-2-1",
+    topics: "all",
+    order: 90,
+    reviewed: false,
+    title: {
+      en: "Grounding with 5-4-3-2-1",
+      es: "Conexión al presente con 5-4-3-2-1",
+    },
+    summary: {
+      en: "A quick exercise that uses your senses to calm a racing mind or a rush of anxiety.",
+      es: "Un ejercicio rápido que usa los sentidos para calmar una mente acelerada o un golpe de ansiedad.",
+    },
+    intro: {
+      en: "When stress or anxiety spikes, your mind can race ahead. Grounding brings your attention back to what is here right now, which often takes the edge off an urge.",
+      es: "Cuando el estrés o la ansiedad se disparan, la mente se adelanta. Conectar con el presente devuelve la atención a lo que hay aquí y ahora, y a menudo suaviza el impulso.",
+    },
+    steps: [
+      {
+        en: "Pause and take one slow breath, longer out than in.",
+        es: "Haz una pausa y respira despacio, más largo al soltar el aire que al tomarlo.",
+      },
+      {
+        en: "Look around and name 5 things you can see.",
+        es: "Mira a tu alrededor y nombra 5 cosas que puedas ver.",
+      },
+      {
+        en: "Notice 4 things you can feel, such as your feet on the floor or the chair under you.",
+        es: "Nota 4 cosas que puedas sentir, como los pies en el suelo o la silla bajo ti.",
+      },
+      {
+        en: "Listen for 3 things you can hear.",
+        es: "Escucha 3 cosas que puedas oír.",
+      },
+      {
+        en: "Find 2 things you can smell, or 2 smells you like.",
+        es: "Busca 2 cosas que puedas oler, o 2 olores que te gusten.",
+      },
+      {
+        en: "Name 1 thing you can taste, or take a sip of water.",
+        es: "Nombra 1 cosa que puedas saborear, o toma un sorbo de agua.",
+      },
+    ],
+    closing: {
+      en: "If this does not help or you feel unsafe, use Help now.",
+      es: "Si esto no ayuda o te sientes en peligro, usa «Ayuda ahora».",
+    },
+  },
+  {
+    slug: "sleep-and-wind-down",
+    topics: "all",
+    order: 100,
+    reviewed: false,
+    title: {
+      en: "Sleep and winding down",
+      es: "Dormir y relajarse por la noche",
+    },
+    summary: {
+      en: "Poor sleep makes cravings and low moods harder. A simple evening routine can help.",
+      es: "Dormir mal hace más difíciles los antojos y los bajones de ánimo. Una rutina sencilla por la noche puede ayudar.",
+    },
+    intro: {
+      en: "Early on, sleep is often disrupted, and being tired makes urges stronger. You cannot force sleep, but you can make it more likely.",
+      es: "Al principio el sueño suele alterarse, y el cansancio vuelve más fuertes los impulsos. No puedes forzar el sueño, pero sí hacerlo más probable.",
+    },
+    steps: [
+      {
+        en: "Keep a regular bedtime and wake-up time, even on weekends.",
+        es: "Mantén una hora fija para acostarte y levantarte, también los fines de semana.",
+      },
+      {
+        en: "Cut back on caffeine after midday, and avoid nicotine close to bedtime.",
+        es: "Reduce la cafeína después del mediodía y evita la nicotina cerca de la hora de dormir.",
+      },
+      {
+        en: "Dim the lights and put screens away for the last half hour.",
+        es: "Baja las luces y deja las pantallas la última media hora.",
+      },
+      {
+        en: "Do something calm: a warm shower, stretching, reading or slow breathing.",
+        es: "Haz algo tranquilo: una ducha tibia, estiramientos, leer o respirar despacio.",
+      },
+      {
+        en: "If you cannot sleep after about 20 minutes, get up, do something quiet in low light, and try again when drowsy.",
+        es: "Si no puedes dormir tras unos 20 minutos, levántate, haz algo tranquilo con poca luz y vuelve a intentarlo cuando tengas sueño.",
+      },
+    ],
+    closing: {
+      en: "If sleep problems last for weeks, talk to a doctor. For urgent help, use Help now.",
+      es: "Si los problemas de sueño duran semanas, habla con un médico. Para ayuda urgente, usa «Ayuda ahora».",
+    },
+  },
 ];
 
 export const THERAPIES: readonly Therapy[] = [
