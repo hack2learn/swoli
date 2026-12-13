@@ -14,6 +14,9 @@ export const ACTIVITY_CATEGORIES = [
   "culture",
   "outdoors",
   "volunteering",
+  "mindfulness",
+  "food",
+  "creativity",
 ] as const;
 
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];

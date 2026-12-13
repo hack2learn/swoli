@@ -2051,6 +2051,24 @@ h3,
   color: var(--amber-text);
 }
 
+.activity-cats .chip-mindfulness {
+  background: var(--teal-bg);
+  border-color: var(--teal-line);
+  color: var(--teal-text);
+}
+
+.activity-cats .chip-food {
+  background: var(--amber-bg);
+  border-color: var(--note-line);
+  color: var(--amber-text);
+}
+
+.activity-cats .chip-creativity {
+  background: var(--purple-bg);
+  border-color: var(--purple-line);
+  color: var(--purple-text);
+}
+
 .activity-cats .chip[aria-current="page"] {
   background: var(--navy-fill);
   border-color: var(--navy-fill);
@@ -2208,6 +2226,24 @@ h3,
   background: var(--amber-bg);
   border-color: var(--note-line);
   color: var(--amber-text);
+}
+
+.activity-cat-mindfulness {
+  background: var(--teal-bg);
+  border-color: var(--teal-line);
+  color: var(--teal-text);
+}
+
+.activity-cat-food {
+  background: var(--amber-bg);
+  border-color: var(--note-line);
+  color: var(--amber-text);
+}
+
+.activity-cat-creativity {
+  background: var(--purple-bg);
+  border-color: var(--purple-line);
+  color: var(--purple-text);
 }
 
 .activity-price {
