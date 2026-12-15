@@ -26,9 +26,9 @@ import {
   priceLabel,
   type ActivityFilters,
 } from "@swoli/resources";
-import { Card, Screen } from "../../lib/ui";
-import { useApp } from "../../lib/app";
-import { currentPosition, distanceKm, formatDistance } from "../../lib/location";
+import { Card, Screen } from "../../../lib/ui";
+import { useApp } from "../../../lib/app";
+import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
 
 const EMPTY: ActivityFilters = {
   q: "",
@@ -136,9 +136,6 @@ export default function CityActivities() {
 
   return (
     <Screen title={localized(city.name, locale)}>
-      <Pressable accessibilityRole="link" onPress={() => router.back()}>
-        <Text style={{ color: colors.blue, fontWeight: "600" }}>← {l.backToWorld}</Text>
-      </Pressable>
       <TextInput
         value={filters.q}
         onChangeText={(q) => set({ q })}

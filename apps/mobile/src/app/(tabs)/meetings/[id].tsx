@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Linking, Platform, Pressable, Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Card, Screen } from "../../lib/ui";
-import { useApp } from "../../lib/app";
-import { fetchMeeting, whenLabel, whereLabel, type Meeting } from "../../lib/meetings";
+import { Card, Screen } from "../../../lib/ui";
+import { useApp } from "../../../lib/app";
+import { fetchMeeting, whenLabel, whereLabel, type Meeting } from "../../../lib/meetings";
 
 export default function MeetingDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,11 +16,6 @@ export default function MeetingDetail() {
     fetchMeeting(id).then(setMeeting, () => setFailed(true));
   }, [id]);
 
-  const back = (
-    <Pressable accessibilityRole="link" onPress={() => router.back()}>
-      <Text style={{ color: colors.blue, fontWeight: "700" }}>← {es ? "Volver" : "Back"}</Text>
-    </Pressable>
-  );
   const action = (label: string, url: string) => (
     <Pressable
       key={label}
@@ -35,7 +30,6 @@ export default function MeetingDetail() {
   if (!meeting)
     return (
       <Screen title="">
-        {back}
         <Text style={{ color: colors.muted }}>
           {failed ? (es ? "No se pudo cargar la reunión." : "Couldn't load this meeting.") : "…"}
         </Text>
@@ -52,7 +46,6 @@ export default function MeetingDetail() {
 
   return (
     <Screen title={meeting.name}>
-      {back}
       <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: "800", color: colors.navy }}>
         {meeting.name}
       </Text>

@@ -7,10 +7,10 @@ import {
   localized,
   therapiesFor,
 } from "@swoli/resources";
-import { Card, Screen } from "../../lib/ui";
-import { useApp } from "../../lib/app";
-import { TopicBanner } from "../../lib/topic-picker";
-import { useSegment } from "../../lib/tab-bar";
+import { Card, Screen } from "../../../lib/ui";
+import { useApp } from "../../../lib/app";
+import { TopicBanner } from "../../../lib/topic-picker";
+import { useSegment } from "../../../lib/tab-bar";
 
 type Topic = Parameters<typeof therapiesFor>[0];
 
@@ -50,7 +50,7 @@ export default function Learn() {
             key={g.slug}
             title={localized(g.title, locale)}
             body={localized(g.summary, locale)}
-            onPress={() => router.push(`/coping/${g.slug}`)}
+            onPress={() => router.push(`/learn/coping/${g.slug}`)}
           />
         ))}
       {seg === "therapies" &&

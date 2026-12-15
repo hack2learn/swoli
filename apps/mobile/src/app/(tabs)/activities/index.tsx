@@ -1,11 +1,11 @@
-import { useSegment } from "../../lib/tab-bar";
+import { useSegment } from "../../../lib/tab-bar";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { localized } from "@swoli/resources";
-import { Card, Screen } from "../../lib/ui";
-import { useApp } from "../../lib/app";
-import { currentPosition, distanceKm } from "../../lib/location";
+import { Card, Screen } from "../../../lib/ui";
+import { useApp } from "../../../lib/app";
+import { currentPosition, distanceKm } from "../../../lib/location";
 
 export default function Activities() {
   const { locale, content, messages, colors } = useApp();

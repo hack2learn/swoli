@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
-import { Card, Screen } from "../../lib/ui";
-import { useApp } from "../../lib/app";
-import { TopicBanner } from "../../lib/topic-picker";
-import { currentPosition, formatDistance } from "../../lib/location";
+import { Card, Screen } from "../../../lib/ui";
+import { useApp } from "../../../lib/app";
+import { TopicBanner } from "../../../lib/topic-picker";
+import { useSegment } from "../../../lib/tab-bar";
+import { currentPosition, formatDistance } from "../../../lib/location";
 import {
   dayNames,
   searchMeetings,
@@ -12,7 +13,7 @@ import {
   whereLabel,
   type Meeting,
   type SearchBody,
-} from "../../lib/meetings";
+} from "../../../lib/meetings";
 
 const TIMES = ["morning", "afternoon", "evening", "overnight"] as const;
 const VENUES = ["any", "in_person", "online", "hybrid"] as const;
@@ -99,6 +100,15 @@ export default function Meetings() {
       setBusy(false);
     }
   }
+
+  const seg = useSegment("meetings");
+  const { setSegment } = useApp();
+  useEffect(() => {
+    if (seg !== "near") return;
+    setSegment("meetings", "search");
+    void nearMe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seg]);
 
   async function nearMe() {
     setStatus(t.locating);

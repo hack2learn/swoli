@@ -3,6 +3,7 @@ import { Animated, Pressable, StyleSheet, Text, View, ScrollView } from "react-n
 import { BlurView } from "expo-blur";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { router } from "expo-router";
 import { useApp } from "./app";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -27,6 +28,10 @@ export const SEGMENTS: Record<string, readonly { key: string; en: string; es: st
     { key: "tool", en: "Tools", es: "Herramientas" },
     { key: "guide", en: "Guides", es: "Guías" },
     { key: "harm-reduction", en: "Harm reduction", es: "Reducción de daños" },
+  ],
+  meetings: [
+    { key: "search", en: "Search", es: "Buscar" },
+    { key: "near", en: "Near me", es: "Cerca" },
   ],
   activities: [
     { key: "cities", en: "Cities", es: "Ciudades" },
@@ -198,7 +203,7 @@ export function TabBar({ state, navigateToTab }: Props) {
                 accessibilityRole="tab"
                 accessibilityLabel={label}
                 accessibilityState={{ selected: on }}
-                onPress={() => navigateToTab(route.key)}
+                onPress={() => (on ? router.navigate(`/${route.name === "index" ? "" : route.name}`) : navigateToTab(route.key))}
                 style={({ pressed }) => [styles.navItem, pressed && { opacity: 0.6 }]}
               >
                 <Ionicons
