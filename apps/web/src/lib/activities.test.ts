@@ -126,6 +126,7 @@ describe("activity labels", () => {
         mindfulness: "Mindfulness",
         food: "Food tours",
         creativity: "Creative",
+        fun: "Fun",
       }),
     ).toBe("Volunteering");
     expect(checkedLabel("2026-12-10", "en")).toBe("10 December 2026");

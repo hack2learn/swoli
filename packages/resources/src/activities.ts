@@ -17,6 +17,7 @@ export const ACTIVITY_CATEGORIES = [
   "mindfulness",
   "food",
   "creativity",
+  "fun",
 ] as const;
 
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
@@ -1129,7 +1130,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Melody Lanes", es: "Melody Lanes" },
     organization: "Melody Lanes",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Classic 26-lane bowling alley with arcade, glow bowling, and full-service bar in Sunset Park.",
       es: "Bolera clásica de 26 carriles con arcade, boliche luminoso y bar en Sunset Park.",
@@ -1160,7 +1161,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Bowl 360 Astoria", es: "Bowl 360 Astoria" },
     organization: "Bowl 360 Astoria",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Bowling alley with arcade games and bar in Astoria, Queens.",
       es: "Bolera con juegos arcade y bar en Astoria, Queens.",
@@ -1191,7 +1192,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Funfest Mill Basin Bowl", es: "Funfest Mill Basin Bowl" },
     organization: "Funfest Mill Basin Bowl",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Brooklyn's largest bowling center with 34 refurbished lanes, arcade, and sports bar.",
       es: "El centro de boliche más grande de Brooklyn con 34 carriles renovados, arcade y bar deportivo.",
@@ -1311,7 +1312,7 @@ export const ACTIVITIES: readonly Activity[] = [
     },
     organization: "BrainXcape",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Top-rated escape room in Financial District with 5 cinematic-themed rooms and no alcohol service.",
       es: "Sala de escape con calificación máxima en el Distrito Financiero con 5 salas temáticas cinemáticas.",
@@ -1341,7 +1342,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Beat The Bomb Brooklyn", es: "Beat The Bomb Brooklyn" },
     organization: "Beat The Bomb",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Interactive game experience in DUMBO with 5 game rooms, team challenges, and bomb finale; 60–90 minutes.",
       es: "Experiencia de juego interactivo en DUMBO con 5 salas de juegos, desafíos de equipo y final de bomba; 60–90 minutos.",
@@ -1403,7 +1404,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Rab's Country Lanes", es: "Rab's Country Lanes" },
     organization: "Rab's Country Lanes",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Staten Island's longest-running bowling alley with 48 lanes, arcade games, and full bar service.",
       es: "Bolera de más larga trayectoria de Staten Island con 48 carriles, juegos arcade y servicio de bar completo.",
@@ -1435,7 +1436,7 @@ export const ACTIVITIES: readonly Activity[] = [
     },
     organization: "The Great Escape Room",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Escape room games in Rego Park, Queens with multiple themed rooms for 2–8 players, 60 minutes.",
       es: "Juegos de escape en Rego Park, Queens con varias salas temáticas para 2–8 jugadores, 60 minutos.",
@@ -1467,7 +1468,7 @@ export const ACTIVITIES: readonly Activity[] = [
     },
     organization: "Chinatown Fair",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Classic arcade in Manhattan's Chinatown with vintage and modern games, tokens or card system.",
       es: "Arcade clásica en Chinatown de Manhattan con juegos vintage y modernos, sistema de fichas o tarjeta.",
@@ -1499,7 +1500,7 @@ export const ACTIVITIES: readonly Activity[] = [
     },
     organization: "Activate",
     orgType: "commercial",
-    category: "active",
+    category: "fun",
     summary: {
       en: "Active-gaming venue with 13 game rooms of lasers, light-up floors and climbing walls, played in 1 to 3 minute rounds.",
       es: "Local de juegos activos con 13 salas de láseres, suelos luminosos y paredes de escalada, en rondas de 1 a 3 minutos.",
@@ -1594,7 +1595,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Draughts Waterloo", es: "Draughts Waterloo" },
     organization: "Draughts London",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Board-game cafe with a large game library and staff who teach the rules.",
       es: "Café de juegos de mesa con una gran biblioteca de juegos y personal que explica las reglas.",
@@ -1924,7 +1925,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Snakes & Lattes", es: "Snakes & Lattes" },
     organization: "Snakes & Lattes",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "The board-game cafe that launched the trend, with thousands of games and staff to teach them.",
       es: "El café de juegos de mesa que lanzó la moda, con miles de juegos y personal que los explica.",
@@ -2038,7 +2039,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Bonus Round Game Cafe", es: "Bonus Round Game Cafe" },
     organization: "Bonus Round",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Board-game and video-game cafe with a large library and a food menu.",
       es: "Café de juegos de mesa y videojuegos con una gran biblioteca y menú de comida.",
@@ -2801,7 +2802,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Lotte World", es: "Lotte World" },
     organization: "Lotte World",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Indoor and outdoor amusement park with rides, an ice rink and a folk museum.",
       es: "Parque de atracciones cubierto y al aire libre con atracciones, una pista de hielo y un museo folclórico.",
@@ -4120,7 +4121,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Pier 25 Mini Golf", es: "Minigolf del Pier 25" },
     organization: "Hudson River Park",
     orgType: "nonprofit",
-    category: "active",
+    category: "fun",
     summary: {
       en: "An outdoor mini golf course on the Hudson River in Tribeca.",
       es: "Un campo de minigolf al aire libre junto al río Hudson, en Tribeca.",
@@ -4145,7 +4146,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "PingPod", es: "PingPod" },
     organization: "PingPod",
     orgType: "commercial",
-    category: "active",
+    category: "fun",
     summary: {
       en: "Private table tennis pods you rent by the hour, with paddles and balls included.",
       es: "Cabinas privadas de tenis de mesa que se alquilan por hora, con raquetas y pelotas incluidas.",
@@ -4170,7 +4171,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Tidal Force VR", es: "Tidal Force VR" },
     organization: "Tidal Force VR",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Free-roam multiplayer virtual reality in private rooms for up to six players.",
       es: "Realidad virtual multijugador de movimiento libre en salas privadas para hasta seis jugadores.",
@@ -4195,7 +4196,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Luna Park in Coney Island", es: "Luna Park en Coney Island" },
     organization: "Luna Park",
     orgType: "commercial",
-    category: "active",
+    category: "fun",
     summary: {
       en: "A seaside amusement park with roller coasters and rides on the Coney Island boardwalk.",
       es: "Un parque de atracciones junto al mar con montañas rusas en el paseo marítimo de Coney Island.",
@@ -4370,7 +4371,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "The Uncommons", es: "The Uncommons" },
     organization: "The Uncommons",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "A board game cafe with more than 1,000 games in Greenwich Village.",
       es: "Un café de juegos de mesa con más de 1.000 juegos en Greenwich Village.",
@@ -4396,7 +4397,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Karaoke Duet", es: "Karaoke Duet" },
     organization: "Karaoke Duet",
     orgType: "commercial",
-    category: "social",
+    category: "fun",
     summary: {
       en: "Private karaoke rooms you rent by the hour in Midtown.",
       es: "Salas privadas de karaoke que se alquilan por hora en Midtown.",
@@ -4499,7 +4500,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Gotham Archery", es: "Gotham Archery" },
     organization: "Gotham Archery",
     orgType: "commercial",
-    category: "active",
+    category: "fun",
     summary: {
       en: "Beginner archery classes with equipment included, at two indoor ranges.",
       es: "Clases de tiro con arco para principiantes con equipo incluido, en dos galerías cubiertas.",
@@ -4574,7 +4575,7 @@ export const ACTIVITIES: readonly Activity[] = [
     name: { en: "Deno’s Wonder Wheel Amusement Park", es: "Parque de atracciones Deno’s Wonder Wheel" },
     organization: "Deno’s Wonder Wheel",
     orgType: "commercial",
-    category: "active",
+    category: "fun",
     summary: {
       en: "A classic Coney Island amusement park with the landmark Wonder Wheel.",
       es: "Un parque de atracciones clásico de Coney Island con la emblemática Wonder Wheel.",

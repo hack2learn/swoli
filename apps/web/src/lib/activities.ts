@@ -197,6 +197,7 @@ export interface CategoryLabels {
   mindfulness: string;
   food: string;
   creativity: string;
+  fun: string;
 }
 
 export function categoryLabel(
