@@ -143,3 +143,5 @@ export function countriesWithData(): string[] {
 export function isCountryCode(value: unknown): value is string {
   return typeof value === "string" && /^[A-Z]{2}$/.test(value);
 }
+
+export * from "./activity-filters.ts";
