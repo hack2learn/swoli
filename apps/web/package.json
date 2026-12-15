@@ -23,6 +23,7 @@
     "@swoli/db": "workspace:*",
     "@swoli/i18n": "workspace:*",
     "@swoli/resources": "workspace:*",
+    "@swoli/theme": "workspace:*",
     "astro": "^7.4.14",
     "maplibre-gl": "^6.21.0",
     "react": "^19.3.1",

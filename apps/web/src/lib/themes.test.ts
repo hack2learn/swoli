@@ -11,13 +11,13 @@ import {
   contrastRatio,
   effectiveTokens,
   themeCss,
-} from "./themes.ts";
+} from "@swoli/theme";
 import {
   DEFAULT_DISPLAY,
   displayFromForm,
   parseDisplay,
   serializeDisplay,
-} from "./display.ts";
+} from "@swoli/theme";
 
 const src = path.resolve(import.meta.dirname, "..");
 const globalCss = readFileSync(path.join(src, "styles/global.css"), "utf8");

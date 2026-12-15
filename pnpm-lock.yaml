@@ -233,6 +233,9 @@ importers:
       '@swoli/resources':
         specifier: workspace:*
         version: link:../../packages/resources
+      '@swoli/theme':
+        specifier: workspace:*
+        version: link:../../packages/theme
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
@@ -358,6 +361,18 @@ importers:
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/theme:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
