@@ -26,7 +26,24 @@
     "scheme": "swoli",
     "plugins": [
       "expo-router",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "cover",
+          "backgroundColor": "#0d2f6b",
+          "imageWidth": 1284,
+          "android": {
+            "image": "./assets/splash-icon.png",
+            "imageWidth": 200,
+            "backgroundColor": "#0d2f6b"
+          },
+          "ios": {
+            "tabletImage": "./assets/splash-tablet.png"
+          }
+        }
+      ]
     ]
   }
 }

@@ -87,7 +87,7 @@ function Segmented({ tab }: { tab: string }) {
               onPress={() => setSegment(tab, s.key)}
               style={[
                 styles.segScrollItem,
-                on && { backgroundColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.08)" },
+                on && { backgroundColor: dark ? "rgba(255,255,255,0.18)" : "rgba(26,77,165,0.15)" },
               ]}
             >
               <Text style={{ color: on ? colors.ink : colors.muted, fontWeight: on ? "700" : "500", fontSize: 15 }}>
@@ -111,7 +111,7 @@ function Segmented({ tab }: { tab: string }) {
             styles.segPill,
             {
               width: pill.width,
-              backgroundColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.08)",
+              backgroundColor: dark ? "rgba(255,255,255,0.18)" : "rgba(26,77,165,0.15)",
               transform: [{ translateX: pill.x }],
             },
           ]}
@@ -160,8 +160,8 @@ export function TabBar({ state, navigateToTab }: Props) {
         style={[
           styles.glass,
           {
-            backgroundColor: dark ? "rgba(19,29,51,0.75)" : "rgba(226,231,239,0.8)",
-            borderColor: dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.9)",
+            backgroundColor: dark ? "#1c2a4a" : "#ffffff",
+            borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)",
           },
         ]}
       >
@@ -170,8 +170,8 @@ export function TabBar({ state, navigateToTab }: Props) {
           style={[
             styles.inner,
             {
-              backgroundColor: dark ? "rgba(11,19,34,0.6)" : "rgba(255,255,255,0.95)",
-              borderColor: dark ? "rgba(255,255,255,0.08)" : "rgba(13,47,107,0.06)",
+              backgroundColor: dark ? "#24365e" : "#e8eefb",
+              borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)",
             },
           ]}
           onLayout={(e) => pill.setWidth((e.nativeEvent.layout.width - 8) / routes.length)}
@@ -182,7 +182,7 @@ export function TabBar({ state, navigateToTab }: Props) {
                 styles.navPill,
                 {
                   width: pill.width,
-                  backgroundColor: dark ? "#22335a" : "#eef1f6",
+                  backgroundColor: dark ? "rgba(255,255,255,0.18)" : "rgba(26,77,165,0.15)",
                   transform: [{ translateX: pill.x }],
                 },
               ]}

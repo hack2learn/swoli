@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, Image, StyleSheet } from "react-native";
+import { Animated, Image, StyleSheet, useWindowDimensions } from "react-native";
+import * as SplashScreen from "expo-splash-screen";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 import { Stack } from "expo-router";
 import { AppProvider, useApp } from "../lib/app";
 
 function Loading() {
-  const { ready, dark } = useApp();
+  const { ready } = useApp();
+  const { width, height } = useWindowDimensions();
+  const tablet = Math.min(width, height) >= 600;
   const opacity = useRef(new Animated.Value(1)).current;
   const [gone, setGone] = useState(false);
   useEffect(() => {
     if (!ready) return;
+    SplashScreen.hideAsync().catch(() => {});
     Animated.timing(opacity, { toValue: 0, duration: 500, delay: 1500, useNativeDriver: true }).start(() =>
       setGone(true),
     );
@@ -16,13 +22,11 @@ function Loading() {
   if (gone) return null;
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.wrap, { opacity }]}>
-      <Image source={require("../../assets/hero.webp")} style={StyleSheet.absoluteFill} resizeMode="cover" />
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(13,47,107,0.45)" }]} />
       <Image
         accessibilityLabel="Sober Way of Life"
-        source={dark ? require("../../assets/logo-dark.webp") : require("../../assets/logo.webp")}
-        style={styles.logo}
-        resizeMode="contain"
+        source={tablet ? require("../../assets/splash-tablet.png") : require("../../assets/splash.png")}
+        style={StyleSheet.absoluteFill}
+        resizeMode="cover"
       />
     </Animated.View>
   );
@@ -38,6 +42,5 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: "center", justifyContent: "center" },
-  logo: { width: 200, height: 200 },
+  wrap: { backgroundColor: "#0d2f6b", zIndex: 1000, elevation: 1000 },
 });
