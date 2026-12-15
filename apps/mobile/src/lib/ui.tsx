@@ -1,17 +1,18 @@
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "./app";
+import { TAB_BAR_SPACE } from "./tab-bar";
 
 export function Screen({ title, children }: { title: string; children?: ReactNode }) {
   const { colors } = useApp();
+  const insets = useSafeAreaInsets();
   return (
     <ScrollView
+      accessibilityLabel={title}
       style={{ backgroundColor: colors.bg }}
-      contentContainerStyle={styles.screen}
+      contentContainerStyle={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE }]}
     >
-      <Text accessibilityRole="header" style={[styles.title, { color: colors.navy }]}>
-        {title}
-      </Text>
       {children}
     </ScrollView>
   );
@@ -57,7 +58,6 @@ export function Card({
 
 const styles = StyleSheet.create({
   screen: { padding: 16, gap: 12 },
-  title: { fontSize: 28, fontWeight: "700" },
   card: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 4 },
   cardTitle: { fontSize: 17, fontWeight: "700", flexShrink: 1 },
   cardHead: { flexDirection: "row", justifyContent: "space-between", gap: 8 },

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
-import { Linking, Pressable, Text } from "react-native";
+import { Linking, Text } from "react-native";
+import { router } from "expo-router";
 import {
   copingGuidesFor,
   findResources,
@@ -9,6 +10,7 @@ import {
 import { Card, Screen } from "../../lib/ui";
 import { useApp } from "../../lib/app";
 import { TopicBanner } from "../../lib/topic-picker";
+import { useSegment } from "../../lib/tab-bar";
 
 type Topic = Parameters<typeof therapiesFor>[0];
 
@@ -25,6 +27,7 @@ const SECTIONS = [
 export default function Learn() {
   const { locale, topic, colors } = useApp();
   const es = locale === "es";
+  const seg = useSegment("learn");
   const t = topic as Topic;
   const guides = copingGuidesFor(t, false);
   const therapies = therapiesFor(t);
@@ -41,17 +44,25 @@ export default function Learn() {
   return (
     <Screen title={es ? "Aprender" : "Learn"}>
       <TopicBanner />
-      {guides.length > 0 && heading(es ? "Habilidades para afrontar" : "Coping skills")}
-      {guides.map((g) => (
-        <Card key={g.slug} title={localized(g.title, locale)} body={localized(g.summary, locale)} />
-      ))}
-      {therapies.length > 0 && heading(es ? "Terapias" : "Therapies")}
-      {therapies.map((x) => (
-        <Pressable key={x.slug} accessibilityRole="link" onPress={open(x.url)}>
-          <Card title={localized(x.name, locale)} body={localized(x.summary, locale)} />
-        </Pressable>
-      ))}
-      {SECTIONS.map(([type, en, esLabel]) => {
+      {seg === "coping" &&
+        guides.map((g) => (
+          <Card
+            key={g.slug}
+            title={localized(g.title, locale)}
+            body={localized(g.summary, locale)}
+            onPress={() => router.push(`/coping/${g.slug}`)}
+          />
+        ))}
+      {seg === "therapies" &&
+        therapies.map((x) => (
+          <Card
+            key={x.slug}
+            title={localized(x.name, locale)}
+            body={localized(x.summary, locale)}
+            onPress={open(x.url)}
+          />
+        ))}
+      {seg === "resources" && SECTIONS.map(([type, en, esLabel]) => {
         const list = resources
           .filter((r) => r.type === type)
           .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
@@ -59,9 +70,13 @@ export default function Learn() {
         return [
           <Fragment key={`h-${type}`}>{heading(es ? esLabel : en)}</Fragment>,
           ...list.map((r) => (
-            <Pressable key={r.id} accessibilityRole="link" onPress={open(r.url)}>
-              <Card title={r.name} body={localized(r.summary, locale)} meta={r.organization} />
-            </Pressable>
+            <Card
+              key={r.id}
+              title={r.name}
+              body={localized(r.summary, locale)}
+              meta={r.organization}
+              onPress={open(r.url)}
+            />
           )),
         ];
       })}

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useSegment } from "../../lib/tab-bar";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { localized } from "@swoli/resources";
@@ -37,6 +38,14 @@ export default function Activities() {
     setStatus(l.nearYou(nearest.name, `${Math.round(nearest.km)} km`));
   }
 
+  const seg = useSegment("activities");
+  const { setSegment } = useApp();
+  useEffect(() => {
+    if (seg !== "near") return;
+    setSegment("activities", "cities");
+    void locate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seg]);
   return (
     <Screen title={l.title}>
       <Text style={{ color: colors.ink }}>{l.lead}</Text>

@@ -58,10 +58,7 @@ export const RESOURCES: readonly Resource[] = [
   ...TOOLS,
 ];
 
-/** The text in a language, or English when it has not been translated yet. */
-export function localized(text: LocalizedText, locale: string): string {
-  return text[locale] ?? text.en;
-}
+export { localized } from "./localized.ts";
 
 export function appliesTo(resource: Resource, country: string | null): boolean {
   return (

@@ -1,4 +1,4 @@
-import { localized } from "./index.ts";
+import { localized } from "./localized.ts";
 import {
   ACTIVITY_CATEGORIES,
   activityPriceBand,

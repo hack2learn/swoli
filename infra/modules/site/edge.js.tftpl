@@ -24,7 +24,8 @@ const kvs = cf.kvs();
     expected = null;
   }
   var auth = request.headers.authorization;
-  if (!expected || !auth || auth.value !== expected) {
+  var openApi = request.uri.indexOf("/api/v1/") === 0;
+  if (!openApi && (!expected || !auth || auth.value !== expected)) {
     return {
       statusCode: 401,
       statusDescription: "Unauthorized",
