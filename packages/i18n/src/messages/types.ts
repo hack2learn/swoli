@@ -238,9 +238,14 @@ export interface Messages {
     useLocation: string;
     locating: string;
     locatingNearby: string;
+    locationFailedNearby: string;
     locationFailed: string;
     nearYou: (city: string, distance: string) => string;
     noCityNear: string;
+    sortedByDistance: string;
+    guideOrder: string;
+    clearNearby: string;
+    away: (distance: string) => string;
     km: string;
     mapKeyMissing: string;
     skipToResults: string;
