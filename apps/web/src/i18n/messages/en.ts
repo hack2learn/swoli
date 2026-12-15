@@ -325,6 +325,7 @@ export const en: Messages = {
       mindfulness: "Mindfulness",
       food: "Food tours",
       creativity: "Creative",
+      fun: "Fun",
     },
     costUnder: (max) => `Under ${max}`,
     costBetween: (min, max) => `${min}–${max}`,

@@ -2063,6 +2063,12 @@ h3,
   color: var(--amber-text);
 }
 
+.activity-cats .chip-fun {
+  background: var(--tint-green);
+  border-color: var(--green);
+  color: var(--green-text);
+}
+
 .activity-cats .chip-creativity {
   background: var(--purple-bg);
   border-color: var(--purple-line);
@@ -2238,6 +2244,12 @@ h3,
   background: var(--amber-bg);
   border-color: var(--note-line);
   color: var(--amber-text);
+}
+
+.activity-cat-fun {
+  background: var(--tint-green);
+  border-color: var(--green);
+  color: var(--green-text);
 }
 
 .activity-cat-creativity {

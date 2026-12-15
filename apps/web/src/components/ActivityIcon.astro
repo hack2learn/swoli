@@ -71,4 +71,12 @@ const { category, size = 20 } = Astro.props;
       <circle cx="16" cy="8" r="1" />
     </>
   )}
+  {category === "fun" && (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 14.500c1 1.700 2.300 2.500 4 2.500s3-.8 4-2.500" />
+      <circle cx="9" cy="9.500" r="1" />
+      <circle cx="15" cy="9.500" r="1" />
+    </>
+  )}
 </svg>
