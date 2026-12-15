@@ -62,24 +62,22 @@ export default function Learn() {
             onPress={open(x.url)}
           />
         ))}
-      {seg === "resources" && SECTIONS.map(([type, en, esLabel]) => {
+      {seg !== "coping" && seg !== "therapies" && (() => {
         const list = resources
-          .filter((r) => r.type === type)
+          .filter((r) => r.type === seg)
           .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-        if (list.length === 0) return null;
-        return [
-          <Fragment key={`h-${type}`}>{heading(es ? esLabel : en)}</Fragment>,
-          ...list.map((r) => (
-            <Card
-              key={r.id}
-              title={r.name}
-              body={localized(r.summary, locale)}
-              meta={r.organization}
-              onPress={open(r.url)}
-            />
-          )),
-        ];
-      })}
+        if (list.length === 0)
+          return <Card title={es ? "Nada aquí todavía para este tema." : "Nothing here yet for this topic."} />;
+        return list.map((r) => (
+          <Card
+            key={r.id}
+            title={r.name}
+            body={localized(r.summary, locale)}
+            meta={r.organization}
+            onPress={open(r.url)}
+          />
+        ));
+      })()}
     </Screen>
   );
 }

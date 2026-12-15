@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, View, ScrollView } from "react-native";
 import { BlurView } from "expo-blur";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,7 +19,14 @@ export const SEGMENTS: Record<string, readonly { key: string; en: string; es: st
   learn: [
     { key: "coping", en: "Coping", es: "Afrontar" },
     { key: "therapies", en: "Therapies", es: "Terapias" },
-    { key: "resources", en: "Resources", es: "Recursos" },
+    { key: "helpline", en: "Helplines", es: "Líneas de ayuda" },
+    { key: "treatment", en: "Treatment", es: "Tratamiento" },
+    { key: "program", en: "Support groups", es: "Grupos de apoyo" },
+    { key: "literature", en: "Reading", es: "Lectura" },
+    { key: "daily", en: "Daily readings", es: "Lecturas diarias" },
+    { key: "tool", en: "Tools", es: "Herramientas" },
+    { key: "guide", en: "Guides", es: "Guías" },
+    { key: "harm-reduction", en: "Harm reduction", es: "Reducción de daños" },
   ],
   activities: [
     { key: "cities", en: "Cities", es: "Ciudades" },
@@ -61,6 +68,37 @@ function Segmented({ tab }: { tab: string }) {
   const current = useSegment(tab);
   const index = Math.max(0, items.findIndex((s) => s.key === current));
   const pill = usePill(index);
+  if (items.length > 3) {
+    return (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        accessibilityRole="tablist"
+        style={styles.segRow}
+        contentContainerStyle={{ gap: 4, paddingHorizontal: 2 }}
+      >
+        {items.map((s) => {
+          const on = s.key === current;
+          return (
+            <Pressable
+              key={s.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => setSegment(tab, s.key)}
+              style={[
+                styles.segScrollItem,
+                on && { backgroundColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.08)" },
+              ]}
+            >
+              <Text style={{ color: on ? colors.ink : colors.muted, fontWeight: on ? "700" : "500", fontSize: 15 }}>
+                {locale === "es" ? s.es : s.en}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    );
+  }
   return (
     <View
       accessibilityRole="tablist"
@@ -181,6 +219,7 @@ export function TabBar({ state, navigateToTab }: Props) {
 }
 
 const styles = StyleSheet.create({
+  segScrollItem: { paddingHorizontal: 16, justifyContent: "center", borderRadius: 999, minHeight: 40 },
   wrap: { position: "absolute", left: 12, right: 12 },
   glass: {
     borderRadius: 30,

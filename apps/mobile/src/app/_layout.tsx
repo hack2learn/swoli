@@ -9,7 +9,7 @@ function Loading() {
   const [gone, setGone] = useState(false);
   useEffect(() => {
     if (!ready) return;
-    Animated.timing(opacity, { toValue: 0, duration: 400, delay: 600, useNativeDriver: true }).start(() =>
+    Animated.timing(opacity, { toValue: 0, duration: 500, delay: 1500, useNativeDriver: true }).start(() =>
       setGone(true),
     );
   }, [ready, opacity]);
