@@ -1,6 +1,8 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, type Href } from "expo-router";
 import { useApp } from "../../lib/app";
+import { TodayReadings } from "../../lib/readings";
+import { TopicBanner } from "../../lib/topic-picker";
 
 const SECTIONS = [
   { key: "meetings", href: "/meetings" },
@@ -29,17 +31,7 @@ export default function Home() {
       </View>
 
       <View style={styles.wrap}>
-        <View
-          style={[
-            styles.banner,
-            { backgroundColor: colors["tint-green"], borderColor: colors["tint-green-line"] },
-          ]}
-        >
-          <Text style={{ color: colors.ink }}>
-            <Text style={{ fontWeight: "700" }}>{messages.home.showingAll.strong}</Text>{" "}
-            {messages.home.showingAll.rest}
-          </Text>
-        </View>
+        <TopicBanner />
 
         {SECTIONS.map((s) => (
           <Pressable
@@ -57,6 +49,8 @@ export default function Home() {
             <Text style={{ color: colors.muted }}>{messages.sections[s.key].cardText}</Text>
           </Pressable>
         ))}
+
+        <TodayReadings />
       </View>
     </ScrollView>
   );
