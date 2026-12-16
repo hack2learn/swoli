@@ -181,7 +181,7 @@ export const es: Messages = {
     forRecovery: "Reuniones para personas en recuperación",
     forFamily: "Reuniones para amigos y familiares",
     audienceFamily: "Amigos y familiares",
-    allAddictions: "Todas las adicciones",
+    allAddictions: "Todos los temas",
     showDetails: "Detalles y cómo unirse",
     howToJoin: "Cómo unirse",
     howToJoinOnline:
