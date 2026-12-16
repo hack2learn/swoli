@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
   badges: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   badge: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, fontSize: 13, overflow: "hidden" },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
-  sheet: { maxHeight: "80%", padding: 20, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  sheet: { maxHeight: "80%", padding: 20, marginHorizontal: 12, marginBottom: 32, borderRadius: 24, overflow: "hidden" },
   sheetTitle: { fontSize: 22, fontWeight: "700" },
   label: { fontWeight: "700", textTransform: "uppercase", fontSize: 13 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

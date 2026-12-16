@@ -124,7 +124,7 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} onShow={() => setDraft(value)}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={es ? "Cerrar" : "Close"} />
-      <View style={[styles.sheet, { backgroundColor: colors.bg, paddingBottom: insets.bottom + 12 }]}>
+      <View style={[styles.sheet, { backgroundColor: colors.bg, marginBottom: insets.bottom + 8, paddingBottom: 12 }]}>
         <View style={styles.handle} />
         <Text style={{ color: colors.ink, fontSize: 20, fontWeight: "800", marginBottom: 8 }}>
           {es ? "Filtros" : "Filters"}
@@ -180,7 +180,15 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
-  sheet: { maxHeight: "85%", borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 8 },
+  sheet: {
+    maxHeight: "85%",
+    marginHorizontal: 12,
+    marginBottom: 12,
+    borderRadius: 24,
+    overflow: "hidden",
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
   handle: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#9aa3b2", marginBottom: 10 },
   section: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 10 },
   sectionHead: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 },
