@@ -24,7 +24,13 @@ function Loading() {
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.wrap, { opacity }]}>
       <Image
         accessibilityLabel="Sober Way of Life"
-        source={tablet ? require("../../assets/splash-tablet.png") : require("../../assets/splash.png")}
+        source={
+          tablet
+            ? width > height
+              ? require("../../assets/splash-tablet-landscape.png")
+              : require("../../assets/splash-tablet.png")
+            : require("../../assets/splash.png")
+        }
         style={{ width, height }}
         resizeMode="cover"
       />

@@ -3,7 +3,7 @@
     "name": "Sober Way of Life",
     "slug": "sober-way-of-life",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
