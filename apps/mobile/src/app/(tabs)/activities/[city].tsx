@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import {
   ACTIVITY_CATEGORIES,
   BOROUGHS,
@@ -113,6 +113,13 @@ export default function CityActivities() {
   const seg = useSegment("activities");
   const { setSegment } = useApp();
   const arrived = useRef(false);
+  const navigation = useNavigation();
+  useEffect(
+    () => navigation.addListener("beforeRemove" as never, () => setSegment("activities", "cities")),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [navigation],
+  );
+  useEffect(() => () => setSegment("activities", "cities"), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (seg === "cities" && !here && !arrived.current) {
       arrived.current = true;
