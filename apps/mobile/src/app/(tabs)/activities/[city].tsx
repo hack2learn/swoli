@@ -31,6 +31,7 @@ import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
+import { TAB_BAR_SPACE } from "../../../lib/tab-bar";
 import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
 
 const EMPTY: ActivityFilters = {
@@ -280,8 +281,9 @@ export default function CityActivities() {
       {shown.length === 0 ? <Card title={l.noResults} body={l.noResultsText} /> : null}
       <Text style={{ color: colors.muted, fontSize: 13 }}>{l.pricesNote}</Text>
 
-      <Modal visible={sheet} animationType="slide" transparent onRequestClose={() => setSheet(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setSheet(false)} />
+      <Modal visible={sheet} animationType="fade" transparent onRequestClose={() => drag.dismiss()} onShow={drag.show}>
+        <Pressable style={styles.backdrop} onPress={() => drag.dismiss()} />
+        <View style={{ maxHeight: "75%", overflow: "hidden", borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
         <Animated.View style={[styles.sheet, { backgroundColor: colors.card }, drag.style]}>
           <View {...drag.handlers} style={{ paddingBottom: 8 }}>
             <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#9aa3b2", marginBottom: 10 }} />
@@ -319,7 +321,7 @@ export default function CityActivities() {
             </View>
             <Pressable
               accessibilityRole="button"
-              onPress={() => setSheet(false)}
+              onPress={() => drag.dismiss()}
               style={[styles.button, { backgroundColor: colors.green, borderColor: colors.green }]}
             >
               <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>
@@ -328,6 +330,8 @@ export default function CityActivities() {
             </Pressable>
           </ScrollView>
         </Animated.View>
+        </View>
+        <Pressable style={{ height: TAB_BAR_SPACE - 20 }} onPress={() => drag.dismiss()} />
       </Modal>
     </Screen>
   );
@@ -342,7 +346,7 @@ const styles = StyleSheet.create({
   badges: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   badge: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, fontSize: 13, overflow: "hidden" },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
-  sheet: { maxHeight: "80%", padding: 20, paddingBottom: 36, borderTopLeftRadius: 24, borderTopRightRadius: 24, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 },
+  sheet: { padding: 20, paddingBottom: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 },
   sheetTitle: { fontSize: 22, fontWeight: "700" },
   label: { fontWeight: "700", textTransform: "uppercase", fontSize: 13 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "./app";
 import { useDragToClose } from "./drag-sheet";
+import { TAB_BAR_SPACE } from "./tab-bar";
 import { formatDistance } from "./location";
 import { dayNames } from "./meetings";
 
@@ -69,7 +69,6 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
     formats: Record<string, string>;
   };
   const s = (k: string) => String(f[k] ?? k);
-  const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState(value);
   const [open, setOpen] = useState<string | null>(null);
   const set = (patch: Partial<MeetingFilters>) => setDraft({ ...draft, ...patch });
@@ -124,9 +123,19 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
     v === "" ? s("languageAny") : v === "mine" ? s("languageMine") : languageName(v, locale);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} onShow={() => setDraft(value)}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={es ? "Cerrar" : "Close"} />
-      <Animated.View style={[styles.sheet, { backgroundColor: colors.bg, paddingBottom: insets.bottom + 12 }, drag.style]}>
+    <Modal
+      visible={visible}
+      animationType="fade"
+      transparent
+      onRequestClose={() => drag.dismiss()}
+      onShow={() => {
+        setDraft(value);
+        drag.show();
+      }}
+    >
+      <Pressable style={styles.backdrop} onPress={() => drag.dismiss()} accessibilityLabel={es ? "Cerrar" : "Close"} />
+      <View style={styles.clip}>
+      <Animated.View style={[styles.sheet, { backgroundColor: colors.bg, paddingBottom: 12 }, drag.style]}>
         <View {...drag.handlers} style={{ paddingTop: 8, paddingBottom: 4 }} hitSlop={{ top: 16 }}>
           <View style={styles.handle} />
           <Text style={{ color: colors.ink, fontSize: 20, fontWeight: "800", marginBottom: 8 }}>
@@ -170,7 +179,7 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
             <Text style={{ color: colors.ink, fontWeight: "700" }}>{es ? "Borrar todo" : "Clear all"}</Text>
           </Pressable>
           <Pressable
-            onPress={() => onApply(draft)}
+            onPress={() => drag.dismiss(() => onApply(draft))}
             accessibilityRole="button"
             style={[styles.action, { flex: 2, backgroundColor: colors.green }]}
           >
@@ -178,14 +187,16 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
           </Pressable>
         </View>
       </Animated.View>
+      </View>
+      <Pressable style={{ height: TAB_BAR_SPACE - 20 }} onPress={() => drag.dismiss()} />
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
+  clip: { maxHeight: "75%", overflow: "hidden", borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   sheet: {
-    maxHeight: "85%",
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     shadowColor: "#000",
