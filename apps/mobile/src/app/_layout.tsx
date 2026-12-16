@@ -26,7 +26,7 @@ function Loading() {
         accessibilityLabel="Sober Way of Life"
         source={tablet ? require("../../assets/splash-tablet.png") : require("../../assets/splash.png")}
         style={StyleSheet.absoluteFill}
-        resizeMode="contain"
+        resizeMode="cover"
       />
     </Animated.View>
   );
