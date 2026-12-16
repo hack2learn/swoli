@@ -216,7 +216,6 @@ export default function CityActivities() {
         </Pressable>
       </View>
       {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
-      </Glass>
       <View style={styles.row}>
         <Text style={{ color: colors.ink, fontWeight: "700", flex: 1 }}>
           {l.cityCount(shown.length)}
@@ -248,6 +247,7 @@ export default function CityActivities() {
         ))}
       </View>
 
+      </Glass>
       {view === "map" && (
         <PinMap
           pins={shown

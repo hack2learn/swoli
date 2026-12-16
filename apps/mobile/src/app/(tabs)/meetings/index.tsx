@@ -201,7 +201,6 @@ export default function Meetings() {
         <Text style={{ color: colors.ink, fontWeight: "700" }}>📍 {t.near}</Text>
       </Pressable>
       <Text style={{ color: colors.muted, fontSize: 13 }}>{t.privacy}</Text>
-      </Glass>
 
       <Pressable
         onPress={() => setSegment("meetings", "filters")}
@@ -243,6 +242,7 @@ export default function Meetings() {
         </View>
       )}
       {results && results.length === 0 && <Card title={t.none} />}
+      </Glass>
       {view === "map" && results && (
         <PinMap
           minSpan={0.2}
