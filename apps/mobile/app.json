@@ -3,7 +3,7 @@
     "name": "Sober Way of Life",
     "slug": "sober-way-of-life",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -30,18 +30,10 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash.png",
-          "resizeMode": "cover",
-          "backgroundColor": "#0d2f6b",
-          "imageWidth": 1284,
-          "android": {
-            "image": "./assets/splash-icon.png",
-            "imageWidth": 200,
-            "backgroundColor": "#0d2f6b"
-          },
-          "ios": {
-            "tabletImage": "./assets/splash-tablet.png"
-          }
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0d2f6b"
         }
       ]
     ]

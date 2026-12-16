@@ -24,8 +24,14 @@ function Loading() {
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.wrap, { opacity }]}>
       <Image
         accessibilityLabel="Sober Way of Life"
-        source={tablet ? require("../../assets/splash-tablet.png") : require("../../assets/splash.png")}
-        style={StyleSheet.absoluteFill}
+        source={
+          tablet
+            ? width > height
+              ? require("../../assets/splash-tablet-landscape.png")
+              : require("../../assets/splash-tablet.png")
+            : require("../../assets/splash.png")
+        }
+        style={{ width, height }}
         resizeMode="cover"
       />
     </Animated.View>
@@ -42,5 +48,5 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: "#0d2f6b", zIndex: 1000, elevation: 1000 },
+  wrap: { backgroundColor: "#0d2f6b", zIndex: 1000, elevation: 1000, alignItems: "center", justifyContent: "center" },
 });
