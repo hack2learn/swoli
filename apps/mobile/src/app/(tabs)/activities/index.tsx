@@ -72,8 +72,8 @@ export default function Activities() {
   }, [seg]);
   return (
     <Screen title={l.title}>
-      <Text style={{ color: colors.ink }}>{l.lead}</Text>
       <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
+        <Text style={{ color: colors.ink }}>{l.lead}</Text>
       <TextInput
         value={query}
         onChangeText={setQuery}
