@@ -181,7 +181,7 @@ export function TabBar({ state, navigateToTab }: Props) {
           },
         ]}
       >
-        {SEGMENTS[current] && <Segmented tab={current} />}
+        {SEGMENTS[current] && <Segmented key={current} tab={current} />}
         <View
           style={[
             styles.inner,
