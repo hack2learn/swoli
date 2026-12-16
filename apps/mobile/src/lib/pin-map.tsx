@@ -13,7 +13,18 @@ export interface Pin {
 }
 
 /** A map of pins, fitted to show them all. Taps on a pin's callout call onOpen. */
-export function PinMap({ pins, height = 420, onOpen }: { pins: Pin[]; height?: number; onOpen?: (id: string) => void }) {
+export function PinMap({
+  pins,
+  height = 420,
+  minSpan = 0.01,
+  onOpen,
+}: {
+  pins: Pin[];
+  height?: number;
+  /** Smallest visible span in degrees, so the map shows enough of the area around the pins. */
+  minSpan?: number;
+  onOpen?: (id: string) => void;
+}) {
   const { dark, colors } = useApp();
   const map = useRef<MapView>(null);
   const [view, setView] = useState<Region | null>(null);
@@ -26,8 +37,8 @@ export function PinMap({ pins, height = 420, onOpen }: { pins: Pin[]; height?: n
   const region = {
     latitude: (minLat + maxLat) / 2,
     longitude: (minLng + maxLng) / 2,
-    latitudeDelta: Math.max((maxLat - minLat) * 1.4, 0.01),
-    longitudeDelta: Math.max((maxLng - minLng) * 1.4, 0.01),
+    latitudeDelta: Math.max((maxLat - minLat) * 1.8, minSpan),
+    longitudeDelta: Math.max((maxLng - minLng) * 1.8, minSpan),
   };
   const current = view ?? region;
   const groups = useMemo(() => cluster(pins, current), [pins, current]);

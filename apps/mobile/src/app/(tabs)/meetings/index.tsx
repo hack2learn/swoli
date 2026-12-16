@@ -241,6 +241,7 @@ export default function Meetings() {
       {results && results.length === 0 && <Card title={t.none} />}
       {view === "map" && results && (
         <PinMap
+          minSpan={0.2}
           pins={results
             .filter((m) => m.latitude != null && m.longitude != null && m.venue !== "online")
             .map((m) => ({
