@@ -79,7 +79,7 @@ function Segmented({ tab }: { tab: string }) {
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
-        style={styles.segRow}
+        style={[styles.segRow, dark && { backgroundColor: "#2e4372", borderRadius: 12 }]}
         contentContainerStyle={{ gap: 4, paddingHorizontal: 2 }}
       >
         {items.map((s) => {
@@ -92,10 +92,10 @@ function Segmented({ tab }: { tab: string }) {
               onPress={() => setSegment(tab, s.key)}
               style={[
                 styles.segScrollItem,
-                on && { backgroundColor: dark ? "rgba(255,255,255,0.18)" : "rgba(26,77,165,0.15)" },
+                on && { backgroundColor: dark ? "rgba(255,255,255,0.3)" : "rgba(26,77,165,0.15)" },
               ]}
             >
-              <Text style={{ color: on ? colors.ink : colors.muted, fontWeight: on ? "700" : "500", fontSize: 15 }}>
+              <Text style={{ color: dark ? (on ? "#ffffff" : "#d3dcef") : on ? colors.ink : colors.muted, fontWeight: on ? "700" : "500", fontSize: 15 }}>
                 {locale === "es" ? s.es : s.en}
               </Text>
             </Pressable>
@@ -107,7 +107,7 @@ function Segmented({ tab }: { tab: string }) {
   return (
     <View
       accessibilityRole="tablist"
-      style={styles.segRow}
+      style={[styles.segRow, dark && { backgroundColor: "#2e4372", borderRadius: 12 }]}
       onLayout={(e) => pill.setWidth(e.nativeEvent.layout.width / Math.max(items.length, 1))}
     >
       {pill.width > 0 && (
@@ -116,7 +116,7 @@ function Segmented({ tab }: { tab: string }) {
             styles.segPill,
             {
               width: pill.width,
-              backgroundColor: dark ? "rgba(255,255,255,0.18)" : "rgba(26,77,165,0.15)",
+              backgroundColor: dark ? "rgba(255,255,255,0.3)" : "rgba(26,77,165,0.15)",
               transform: [{ translateX: pill.x }],
             },
           ]}
@@ -134,7 +134,7 @@ function Segmented({ tab }: { tab: string }) {
           >
             <Text
               style={{
-                color: on ? colors.ink : colors.muted,
+                color: dark ? (on ? "#ffffff" : "#d3dcef") : on ? colors.ink : colors.muted,
                 fontWeight: on ? "700" : "500",
                 fontSize: 15,
               }}
