@@ -179,7 +179,6 @@ export default function Home() {
         {card("resources")}
       </View>
       <Glass dark={dark} solid={solid}>
-        <View style={[styles.accent, { backgroundColor: colors.green }]} />
         <TodayReadings />
       </Glass>
       <Pressable
@@ -194,7 +193,7 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: dark ? "#0b1322" : "#eef0f2" }}>
-      <Image source={background} style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
+      <Image source={background} style={{ position: "absolute", top: 0, left: 0, width, height }} resizeMode="cover" accessible={false} />
       {dark && <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(8,18,40,0.55)" }]} />}
       <ScrollView
         contentContainerStyle={[
