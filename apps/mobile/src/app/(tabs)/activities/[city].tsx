@@ -29,6 +29,7 @@ import {
 } from "@swoli/resources";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
+import { Glass, useAccessibility } from "../../../lib/glass";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
 import { useSegment } from "../../../lib/tab-bar";
@@ -46,7 +47,8 @@ const EMPTY: ActivityFilters = {
 
 export default function CityActivities() {
   const { city: slug } = useLocalSearchParams<{ city: string }>();
-  const { locale, content, messages, colors } = useApp();
+  const { locale, content, messages, colors, dark } = useApp();
+  const { solid } = useAccessibility();
   const l = messages.activities;
   const city = content.activityCities.find((c) => c.slug === slug);
   const [filters, setFilters] = useState<ActivityFilters>(EMPTY);
@@ -177,6 +179,7 @@ export default function CityActivities() {
 
   return (
     <Screen title={localized(city.name, locale)}>
+      <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
       <TextInput
         value={filters.q}
         onChangeText={(q) => set({ q })}
@@ -213,6 +216,7 @@ export default function CityActivities() {
         </Pressable>
       </View>
       {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
+      </Glass>
       <View style={styles.row}>
         <Text style={{ color: colors.ink, fontWeight: "700", flex: 1 }}>
           {l.cityCount(shown.length)}

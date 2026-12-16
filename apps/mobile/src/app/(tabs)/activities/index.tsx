@@ -5,10 +5,12 @@ import { router, useFocusEffect, usePathname } from "expo-router";
 import { localized } from "@swoli/resources";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
+import { Glass, useAccessibility } from "../../../lib/glass";
 import { currentPosition, distanceKm } from "../../../lib/location";
 
 export default function Activities() {
-  const { locale, content, messages, colors } = useApp();
+  const { locale, content, messages, colors, dark } = useApp();
+  const { solid } = useAccessibility();
   const l = messages.activities;
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -71,6 +73,7 @@ export default function Activities() {
   return (
     <Screen title={l.title}>
       <Text style={{ color: colors.ink }}>{l.lead}</Text>
+      <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
       <TextInput
         value={query}
         onChangeText={setQuery}
@@ -92,6 +95,7 @@ export default function Activities() {
           {status}
         </Text>
       ) : null}
+      </Glass>
       {cities.map((city) => (
         <Card
           key={city.slug}

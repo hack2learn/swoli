@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
+import { Glass, useAccessibility } from "../../../lib/glass";
 import { TopicBanner } from "../../../lib/topic-picker";
 import { useSegment } from "../../../lib/tab-bar";
 import { currentPosition, formatDistance } from "../../../lib/location";
@@ -72,7 +73,8 @@ const T = {
 };
 
 export default function Meetings() {
-  const { locale, topic, colors } = useApp();
+  const { locale, topic, colors, dark } = useApp();
+  const { solid } = useAccessibility();
   const t = locale === "es" ? T.es : T.en;
   const [q, setQ] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -168,6 +170,7 @@ export default function Meetings() {
   return (
     <Screen title={locale === "es" ? "Reuniones" : "Meetings"}>
       <TopicBanner />
+      <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
       <View style={styles.searchRow}>
         <TextInput
           value={q}
@@ -198,6 +201,7 @@ export default function Meetings() {
         <Text style={{ color: colors.ink, fontWeight: "700" }}>📍 {t.near}</Text>
       </Pressable>
       <Text style={{ color: colors.muted, fontSize: 13 }}>{t.privacy}</Text>
+      </Glass>
 
       <Pressable
         onPress={() => setSegment("meetings", "filters")}
