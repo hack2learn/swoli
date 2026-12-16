@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Animated,
   Linking,
@@ -31,6 +31,7 @@ import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
+import { useSegment } from "../../../lib/tab-bar";
 import { TAB_BAR_SPACE } from "../../../lib/tab-bar";
 import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
 
@@ -109,17 +110,37 @@ export default function CityActivities() {
     [filters.cost, filters.borough, filters.area].filter(Boolean).length +
     (filters.alcohol ? 1 : 0);
 
+  const seg = useSegment("activities");
+  const { setSegment } = useApp();
+  useEffect(() => {
+    if (seg === "cities") {
+      router.navigate("/activities");
+    } else if (seg === "near" && !here) {
+      void turnOnNearby();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seg]);
+
+  async function turnOnNearby() {
+    setSegment("activities", "near");
+    setStatus(l.locatingNearby);
+    const pos = await currentPosition();
+    if (!pos) {
+      setSegment("activities", "cities_here");
+      return setStatus(l.locationFailedNearby);
+    }
+    setHere(pos);
+    setStatus(l.sortedByDistance);
+  }
+
   async function locate() {
     if (here) {
       setHere(null);
       setStatus("");
+      setSegment("activities", "cities_here");
       return;
     }
-    setStatus(l.locatingNearby);
-    const pos = await currentPosition();
-    if (!pos) return setStatus(l.locationFailedNearby);
-    setHere(pos);
-    setStatus(l.sortedByDistance);
+    await turnOnNearby();
   }
 
   const chip = (label: string, selected: boolean, onPress: () => void, key: string) => (
@@ -283,13 +304,13 @@ export default function CityActivities() {
 
       <Modal visible={sheet} animationType="fade" transparent onRequestClose={() => drag.dismiss()} onShow={drag.show}>
         <Pressable style={styles.backdrop} onPress={() => drag.dismiss()} />
-        <View style={{ maxHeight: "75%", overflow: "hidden", borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
-        <Animated.View style={[styles.sheet, { backgroundColor: colors.card }, drag.style]}>
+        <View style={{ maxHeight: "75%", flexShrink: 1, overflow: "hidden", borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+        <Animated.View style={[styles.sheet, { flexShrink: 1 }, { backgroundColor: colors.card }, drag.style]}>
           <View {...drag.handlers} style={{ paddingBottom: 8 }}>
             <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#9aa3b2", marginBottom: 10 }} />
             <Text style={[styles.sheetTitle, { color: colors.navy }]}>{l.filters}</Text>
           </View>
-          <ScrollView contentContainerStyle={{ gap: 12 }}>
+          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 12 }}>
             <Text style={[styles.label, { color: colors.muted }]}>{l.cost}</Text>
             <View style={styles.wrap}>
               {chip(l.allCosts, !filters.cost, () => set({ cost: null }), "c-all")}

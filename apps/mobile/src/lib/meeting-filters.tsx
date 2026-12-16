@@ -142,7 +142,7 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
             {es ? "Filtros" : "Filters"}
           </Text>
         </View>
-        <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
+        <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
           {section("for", s("forLabel"), draft.audience === "family" ? s("forFamily") : s("forRecovery"), [
             chip(s("forRecovery"), draft.audience === "recovery", () => set({ audience: "recovery" })),
             chip(s("forFamily"), draft.audience === "family", () => set({ audience: "family" })),
@@ -195,8 +195,9 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
-  clip: { maxHeight: "75%", overflow: "hidden", borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  clip: { maxHeight: "75%", flexShrink: 1, overflow: "hidden", borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   sheet: {
+    flexShrink: 1,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     shadowColor: "#000",

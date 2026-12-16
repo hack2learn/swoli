@@ -1,7 +1,7 @@
 import { useSegment } from "../../../lib/tab-bar";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { localized } from "@swoli/resources";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
@@ -35,7 +35,6 @@ export default function Activities() {
     if (!nearest) return setStatus(l.noCityNear);
     if (nearest.km <= 300) {
       setStatus("");
-      setSegment("activities", "cities");
       router.push(`/activities/${nearest.slug}`);
       return;
     }
@@ -44,7 +43,9 @@ export default function Activities() {
 
   const seg = useSegment("activities");
   const { setSegment } = useApp();
+  const path = usePathname();
   useEffect(() => {
+    if (path !== "/activities") return;
     if (seg === "near") void locate();
     else setStatus("");
     // eslint-disable-next-line react-hooks/exhaustive-deps

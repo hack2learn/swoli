@@ -72,7 +72,8 @@ function Segmented({ tab }: { tab: string }) {
   const { locale, colors, dark, setSegment } = useApp();
   const items = SEGMENTS[tab] ?? [];
   const current = useSegment(tab);
-  const index = Math.max(0, items.findIndex((s) => s.key === current));
+  const found = items.findIndex((s) => s.key === current);
+  const index = Math.max(0, found);
   const pill = usePill(index);
   if (items.length > 3) {
     return (
@@ -111,7 +112,7 @@ function Segmented({ tab }: { tab: string }) {
       style={[styles.segRow, dark && { backgroundColor: "#2e4372", borderRadius: 12 }]}
       onLayout={(e) => pill.setWidth(e.nativeEvent.layout.width / Math.max(items.length, 1))}
     >
-      {pill.width > 0 && (
+      {pill.width > 0 && found >= 0 && (
         <Animated.View
           style={[
             styles.segPill,
@@ -182,7 +183,7 @@ export function TabBar({ state, navigateToTab }: Props) {
           ]}
           onLayout={(e) => pill.setWidth((e.nativeEvent.layout.width - 8) / routes.length)}
         >
-          {pill.width > 0 && (
+          {pill.width > 0 && found >= 0 && (
             <Animated.View
               style={[
                 styles.navPill,
