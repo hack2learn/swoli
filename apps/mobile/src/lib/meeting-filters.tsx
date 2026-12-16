@@ -126,7 +126,7 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} onShow={() => setDraft(value)}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={es ? "Cerrar" : "Close"} />
-      <Animated.View style={[styles.sheet, { backgroundColor: colors.bg, marginBottom: insets.bottom + 8, paddingBottom: 12 }, drag.style]}>
+      <Animated.View style={[styles.sheet, { backgroundColor: colors.bg, paddingBottom: insets.bottom + 12 }, drag.style]}>
         <View {...drag.handlers} style={{ paddingTop: 4 }}>
           <View style={styles.handle} />
           <Text style={{ color: colors.ink, fontSize: 20, fontWeight: "800", marginBottom: 8 }}>
@@ -186,9 +186,8 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
   sheet: {
     maxHeight: "85%",
-    marginHorizontal: 20,
-    marginBottom: 12,
-    borderRadius: 24,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     shadowColor: "#000",
     shadowOpacity: 0.3,
     shadowRadius: 24,
