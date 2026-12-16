@@ -1,0 +1,388 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Animated,
+  Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
+import {
+  ACTIVITY_CATEGORIES,
+  BOROUGHS,
+  COST_BANDS,
+  audienceLabel,
+  categoryLabel,
+  checkedLabel,
+  cityMoneyFormat,
+  filterActivities,
+  formatMoney,
+  localized,
+  orgTypeLabel,
+  priceLabel,
+  type ActivityFilters,
+} from "@swoli/resources";
+import { Card, Screen } from "../../../lib/ui";
+import { useApp } from "../../../lib/app";
+import { PinMap } from "../../../lib/pin-map";
+import { useDragToClose } from "../../../lib/drag-sheet";
+import { useSegment } from "../../../lib/tab-bar";
+import { TAB_BAR_SPACE } from "../../../lib/tab-bar";
+import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
+
+const EMPTY: ActivityFilters = {
+  q: "",
+  category: null,
+  cost: null,
+  borough: null,
+  area: null,
+  alcohol: false,
+};
+
+export default function CityActivities() {
+  const { city: slug } = useLocalSearchParams<{ city: string }>();
+  const { locale, content, messages, colors } = useApp();
+  const l = messages.activities;
+  const city = content.activityCities.find((c) => c.slug === slug);
+  const [filters, setFilters] = useState<ActivityFilters>(EMPTY);
+  const [sheet, setSheet] = useState(false);
+  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
+  const [status, setStatus] = useState("");
+  const [view, setView] = useState<"list" | "map">("list");
+  const drag = useDragToClose(() => setSheet(false));
+
+  const all = useMemo(
+    () => content.activities.filter((a) => a.city === slug),
+    [content.activities, slug],
+  );
+  if (!city) {
+    return (
+      <Screen title={l.title}>
+        <Card title={l.noResults} onPress={() => router.back()} body={l.backToWorld} />
+      </Screen>
+    );
+  }
+
+  const money = cityMoneyFormat(city);
+  const [low, high] = city.costBands;
+  const costLabels: Record<string, string> = {
+    free: l.costs.free,
+    "under-25": l.costUnder(formatMoney(low, money)),
+    "25-to-75": l.costBetween(formatMoney(low, money), formatMoney(high, money)),
+    "over-75": l.costOver(formatMoney(high, money)),
+  };
+  const priceLabels = {
+    free: l.free,
+    suggested: l.suggested,
+    varies: l.varies,
+    about: l.aboutPrice,
+    from: l.fromPrice,
+    perMonth: l.perMonth,
+  };
+  const hasBoroughs = all.some((a) => a.borough);
+  const areas = [
+    ...new Set(
+      all
+        .filter((a) => !filters.borough || a.borough === filters.borough)
+        .map((a) => a.neighbourhood)
+        .filter((n): n is string => Boolean(n)),
+    ),
+  ].sort((a, b) => a.localeCompare(b));
+
+  let shown = filterActivities(all, filters, locale, city.costBands);
+  const distances = new Map<string, number>();
+  if (here) {
+    for (const a of shown)
+      if (a.lat != null && a.lng != null)
+        distances.set(a.slug, distanceKm(here.lat, here.lng, a.lat, a.lng));
+    shown = shown
+      .filter((a) => (distances.get(a.slug) ?? Infinity) <= 15)
+      .sort((a, b) => distances.get(a.slug)! - distances.get(b.slug)!);
+  }
+
+  const set = (patch: Partial<ActivityFilters>) => setFilters((f) => ({ ...f, ...patch }));
+  const activeCount =
+    [filters.cost, filters.borough, filters.area].filter(Boolean).length +
+    (filters.alcohol ? 1 : 0);
+
+  const seg = useSegment("activities");
+  const { setSegment } = useApp();
+  const arrived = useRef(false);
+  const navigation = useNavigation();
+  useEffect(
+    () => navigation.addListener("beforeRemove" as never, () => setSegment("activities", "cities")),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [navigation],
+  );
+  useEffect(() => () => setSegment("activities", "cities"), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (seg === "cities" && !here && !arrived.current) {
+      arrived.current = true;
+      setSegment("activities", "cities_here");
+      return;
+    }
+    arrived.current = true;
+    if (seg === "cities") {
+      router.navigate("/activities");
+    } else if (seg === "near" && !here) {
+      void turnOnNearby();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seg]);
+
+  async function turnOnNearby() {
+    setSegment("activities", "near");
+    setStatus(l.locatingNearby);
+    const pos = await currentPosition();
+    if (!pos) {
+      setSegment("activities", "cities_here");
+      return setStatus(l.locationFailedNearby);
+    }
+    setHere(pos);
+    setStatus(l.sortedByDistance);
+  }
+
+  async function locate() {
+    if (here) {
+      setHere(null);
+      setStatus("");
+      setSegment("activities", "cities_here");
+      return;
+    }
+    await turnOnNearby();
+  }
+
+  const chip = (label: string, selected: boolean, onPress: () => void, key: string) => (
+    <Pressable
+      key={key}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[
+        styles.chip,
+        {
+          borderColor: selected ? colors.navy : colors.line,
+          backgroundColor: selected ? colors["tint-blue"] : colors.card,
+        },
+      ]}
+    >
+      <Text style={{ color: colors.ink, fontWeight: selected ? "700" : "500" }}>{label}</Text>
+    </Pressable>
+  );
+
+  return (
+    <Screen title={localized(city.name, locale)}>
+      <TextInput
+        value={filters.q}
+        onChangeText={(q) => set({ q })}
+        placeholder={l.searchCityPlaceholder(localized(city.name, locale))}
+        placeholderTextColor={colors.muted}
+        style={[styles.input, { borderColor: colors.line, backgroundColor: colors.card, color: colors.ink }]}
+        clearButtonMode="while-editing"
+      />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        {chip(l.all, !filters.category, () => set({ category: null }), "all")}
+        {ACTIVITY_CATEGORIES.filter((c) => all.some((a) => a.category === c)).map((c) =>
+          chip(categoryLabel(c, l.categories), filters.category === c, () => set({ category: c }), c),
+        )}
+      </ScrollView>
+      <View style={styles.row}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setSheet(true)}
+          style={[styles.button, { borderColor: colors.line, backgroundColor: colors.card }]}
+        >
+          <Text style={{ color: colors.ink, fontWeight: "700" }}>
+            {l.filters}
+            {activeCount ? ` (${activeCount})` : ""}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={locate}
+          style={[styles.button, { borderColor: colors.green }]}
+        >
+          <Text style={{ color: colors["green-text"], fontWeight: "700" }}>
+            {here ? l.clearNearby : l.useLocation}
+          </Text>
+        </Pressable>
+      </View>
+      {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
+      <View style={styles.row}>
+        <Text style={{ color: colors.ink, fontWeight: "700", flex: 1 }}>
+          {l.cityCount(shown.length)}
+        </Text>
+        {filters !== EMPTY ? (
+          <Pressable onPress={() => setFilters(EMPTY)}>
+            <Text style={{ color: colors.blue, fontWeight: "700" }}>{l.clearAll}</Text>
+          </Pressable>
+        ) : null}
+        {(["list", "map"] as const).map((v) => (
+          <Pressable
+            key={v}
+            onPress={() => setView(v)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: view === v }}
+            style={{
+              borderWidth: 1,
+              borderRadius: 999,
+              paddingHorizontal: 12,
+              paddingVertical: 6,
+              borderColor: view === v ? colors.green : colors.line,
+              backgroundColor: view === v ? colors["tint-green"] : colors.card,
+            }}
+          >
+            <Text style={{ color: view === v ? colors["green-text"] : colors.ink, fontWeight: "600" }}>
+              {v === "list" ? (locale === "es" ? "Lista" : "List") : locale === "es" ? "Mapa" : "Map"}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {view === "map" && (
+        <PinMap
+          pins={shown
+            .filter((a) => a.lat != null && a.lng != null)
+            .map((a) => ({
+              id: a.slug,
+              lat: a.lat as number,
+              lng: a.lng as number,
+              title: localized(a.name, locale),
+              description: categoryLabel(a.category, l.categories),
+            }))}
+          onOpen={(id) => {
+            const a = shown.find((x) => x.slug === id);
+            if (a) void Linking.openURL(a.url);
+          }}
+        />
+      )}
+      {view === "list" && shown.map((a) => {
+        const km = distances.get(a.slug);
+        const where = a.address
+          ? [a.neighbourhood, a.address].filter(Boolean).join(" · ")
+          : [a.where ? localized(a.where, locale) : "", a.neighbourhood].filter(Boolean).join(" · ");
+        return (
+          <Card
+            key={a.slug}
+            title={localized(a.name, locale)}
+            meta={`${categoryLabel(a.category, l.categories)} · ${priceLabel(a.price, priceLabels, money)}`}
+            onPress={() => Linking.openURL(a.url)}
+          >
+            <Text style={{ color: colors.muted }}>
+              {a.organization} · {orgTypeLabel(a.orgType, l.orgTypes)}
+            </Text>
+            <Text style={{ color: colors.ink }}>{localized(a.summary, locale)}</Text>
+            {where ? <Text style={{ color: colors.muted }}>{where}</Text> : null}
+            {km != null ? (
+              <Text style={{ color: colors["green-text"], fontWeight: "600" }}>
+                {l.away(formatDistance(km, locale))}
+              </Text>
+            ) : null}
+            {a.audience?.length ? (
+              <View style={styles.badges}>
+                {a.audience.map((au) => {
+                  const alcohol = au === "has-alcohol";
+                  return (
+                    <Text
+                      key={au}
+                      style={[
+                        styles.badge,
+                        alcohol
+                          ? { backgroundColor: colors["amber-bg"], color: colors["amber-text"], borderColor: colors["amber-text"], fontWeight: "700" }
+                          : { backgroundColor: colors["neutral-bg"], color: colors.ink, borderColor: colors["neutral-line"] },
+                      ]}
+                    >
+                      {alcohol ? "⚠ " : ""}
+                      {audienceLabel(au, l.audiences)}
+                    </Text>
+                  );
+                })}
+              </View>
+            ) : null}
+            {a.note ? (
+              <Text style={{ color: colors.ink, fontStyle: "italic" }}>{localized(a.note, locale)}</Text>
+            ) : null}
+            <Text style={{ color: colors.muted, fontSize: 13 }}>
+              {l.checked(checkedLabel(a.verified, locale))} · {a.source}
+            </Text>
+          </Card>
+        );
+      })}
+      {shown.length === 0 ? <Card title={l.noResults} body={l.noResultsText} /> : null}
+      <Text style={{ color: colors.muted, fontSize: 13 }}>{l.pricesNote}</Text>
+
+      <Modal visible={sheet} animationType="fade" transparent onRequestClose={() => drag.dismiss()} onShow={drag.show}>
+        <Pressable style={styles.backdrop} onPress={() => drag.dismiss()} />
+        <View style={{ maxHeight: "75%", flexShrink: 1, overflow: "hidden", borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+        <Animated.View style={[styles.sheet, { flexShrink: 1 }, { backgroundColor: colors.card }, drag.style]}>
+          <View {...drag.handlers} style={{ paddingBottom: 8 }}>
+            <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#9aa3b2", marginBottom: 10 }} />
+            <Text style={[styles.sheetTitle, { color: colors.navy }]}>{l.filters}</Text>
+          </View>
+          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 12 }}>
+            <Text style={[styles.label, { color: colors.muted }]}>{l.cost}</Text>
+            <View style={styles.wrap}>
+              {chip(l.allCosts, !filters.cost, () => set({ cost: null }), "c-all")}
+              {COST_BANDS.map((b) => chip(costLabels[b], filters.cost === b, () => set({ cost: b }), b))}
+            </View>
+            {hasBoroughs ? (
+              <>
+                <Text style={[styles.label, { color: colors.muted }]}>{l.borough}</Text>
+                <View style={styles.wrap}>
+                  {chip(l.allBoroughs, !filters.borough, () => set({ borough: null, area: null }), "b-all")}
+                  {BOROUGHS.map((b) =>
+                    chip(l.boroughs[b], filters.borough === b, () => set({ borough: b, area: null }), b),
+                  )}
+                </View>
+              </>
+            ) : null}
+            {areas.length ? (
+              <>
+                <Text style={[styles.label, { color: colors.muted }]}>{l.area}</Text>
+                <View style={styles.wrap}>
+                  {chip(l.allAreas, !filters.area, () => set({ area: null }), "a-all")}
+                  {areas.map((a) => chip(a, filters.area === a, () => set({ area: a }), a))}
+                </View>
+              </>
+            ) : null}
+            <View style={styles.row}>
+              <Text style={{ color: colors.ink, flex: 1, fontWeight: "600" }}>{l.showAlcohol}</Text>
+              <Switch value={filters.alcohol} onValueChange={(alcohol) => set({ alcohol })} />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => drag.dismiss()}
+              style={[styles.button, { backgroundColor: colors.green, borderColor: colors.green }]}
+            >
+              <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>
+                {l.cityCount(shown.length)}
+              </Text>
+            </Pressable>
+          </ScrollView>
+        </Animated.View>
+        </View>
+        <Pressable style={{ height: TAB_BAR_SPACE - 20 }} onPress={() => drag.dismiss()} />
+      </Modal>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, minHeight: 44, fontSize: 16 },
+  chips: { gap: 8, paddingVertical: 2 },
+  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, minHeight: 36, justifyContent: "center" },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  button: { flex: 1, borderWidth: 1.5, borderRadius: 8, minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 },
+  badges: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  badge: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, fontSize: 13, overflow: "hidden" },
+  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
+  sheet: { padding: 20, paddingBottom: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 },
+  sheetTitle: { fontSize: 22, fontWeight: "700" },
+  label: { fontWeight: "700", textTransform: "uppercase", fontSize: 13 },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+});

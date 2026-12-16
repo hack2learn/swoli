@@ -68,6 +68,8 @@ export interface MeetingSearch {
   includeUnknownLanguage?: boolean;
   /** Put meetings in these languages first (most preferred first), then meetings with no language listed, then the rest. */
   preferLanguages?: string[];
+  /** Order by the next occurrence from this moment (0 = Sunday, "HH:MM"); meetings already started today go last. */
+  now?: { weekday: number; time: string };
   /** Addiction topic slug, or null/undefined for all topics. */
   addiction?: string | null;
   /** How many to return (1-100) and how many to skip, for paging. */
@@ -261,9 +263,14 @@ export function buildSearchSql(params: MeetingSearch): SQL {
   const tier = params.preferLanguages?.length
     ? sql`COALESCE((SELECT min(p.i) FROM unnest(${pgArray(params.preferLanguages, "text")}) WITH ORDINALITY AS p(code, i) WHERE p.code = ANY(m.languages)), CASE WHEN cardinality(m.languages) = 0 THEN 1000 ELSE 2000 END), `
     : sql``;
+  const now = params.now;
+  const next =
+    now && Number.isInteger(now.weekday) && now.weekday >= 0 && now.weekday <= 6 && /^\d{2}:\d{2}$/.test(now.time)
+      ? sql`((m.weekday - ${now.weekday} + 7) % 7 + CASE WHEN m.weekday = ${now.weekday} AND m.start_time < ${now.time}::time THEN 7 ELSE 0 END), `
+      : sql``;
   const order = point
-    ? sql`ORDER BY ${tier}m.geo <-> ${point}, m.weekday, m.start_time, m.id`
-    : sql`ORDER BY ${tier}m.weekday, m.start_time, m.name, m.id`;
+    ? sql`ORDER BY ${tier}m.geo <-> ${point}, ${next}m.weekday, m.start_time, m.id`
+    : sql`ORDER BY ${tier}${next}m.weekday, m.start_time, m.name, m.id`;
 
   return sql`SELECT ${COLUMNS}${distance}, count(*) OVER() AS total FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit} OFFSET ${offset}`;
 }
