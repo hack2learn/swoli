@@ -1,5 +1,5 @@
 import { useSegment } from "../../../lib/tab-bar";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { localized } from "@swoli/resources";
@@ -19,7 +19,18 @@ export default function Activities() {
   );
   const count = (slug: string) => content.activities.filter((a) => a.city === slug).length;
 
+  const busy = useRef(false);
   async function locate() {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await findNearest();
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  async function findNearest() {
     setStatus(l.locating);
     const pos = await currentPosition();
     if (!pos) {
@@ -35,7 +46,7 @@ export default function Activities() {
     if (!nearest) return setStatus(l.noCityNear);
     if (nearest.km <= 300) {
       setStatus("");
-      router.push(`/activities/${nearest.slug}`);
+      router.navigate(`/activities/${nearest.slug}`);
       return;
     }
     setStatus(l.nearYou(nearest.name, `${Math.round(nearest.km)} km`));
