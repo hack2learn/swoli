@@ -71,7 +71,9 @@ function usePill(index: number) {
 function Segmented({ tab }: { tab: string }) {
   const { locale, colors, dark, setSegment } = useApp();
   const items = SEGMENTS[tab] ?? [];
-  const current = useSegment(tab);
+  const raw = useSegment(tab);
+  // "cities_here" (on a city page, not sorted by distance) shows as Cities but still lets a tap on Cities go back.
+  const current = raw.split("_")[0];
   const found = items.findIndex((s) => s.key === current);
   const index = Math.max(0, found);
   const pill = usePill(index);

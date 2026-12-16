@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Linking,
@@ -112,7 +112,14 @@ export default function CityActivities() {
 
   const seg = useSegment("activities");
   const { setSegment } = useApp();
+  const arrived = useRef(false);
   useEffect(() => {
+    if (seg === "cities" && !here && !arrived.current) {
+      arrived.current = true;
+      setSegment("activities", "cities_here");
+      return;
+    }
+    arrived.current = true;
     if (seg === "cities") {
       router.navigate("/activities");
     } else if (seg === "near" && !here) {
