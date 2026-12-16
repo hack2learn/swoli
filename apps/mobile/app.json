@@ -33,7 +33,6 @@
           "image": "./assets/splash.png",
           "resizeMode": "cover",
           "backgroundColor": "#0d2f6b",
-          "imageWidth": 1284,
           "android": {
             "image": "./assets/splash-icon.png",
             "imageWidth": 200,
