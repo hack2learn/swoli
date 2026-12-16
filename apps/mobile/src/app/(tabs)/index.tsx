@@ -19,25 +19,10 @@ import { TAB_BAR_SPACE } from "../../lib/tab-bar";
 import { TodayReadings } from "../../lib/readings";
 import { TopicBanner } from "../../lib/topic-picker";
 import { PrivacySheet, privacyLabel } from "../../lib/privacy-sheet";
+import { Backdrop, Glass, useAccessibility } from "../../lib/glass";
 
 type Key = "meetings" | "resources" | "activities";
 const HREF: Record<Key, Href> = { meetings: "/meetings", resources: "/learn", activities: "/activities" };
-
-function useAccessibility() {
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const [solid, setSolid] = useState(false);
-  useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
-    AccessibilityInfo.isReduceTransparencyEnabled().then(setSolid);
-    const a = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
-    const b = AccessibilityInfo.addEventListener("reduceTransparencyChanged", setSolid);
-    return () => {
-      a.remove();
-      b.remove();
-    };
-  }, []);
-  return { reduceMotion, solid };
-}
 
 /** Subtle tilt that follows the phone, off when Reduce Motion is on. */
 function useTilt(enabled: boolean) {
@@ -66,50 +51,6 @@ function useTilt(enabled: boolean) {
   };
 }
 
-function Glass({
-  children,
-  dark,
-  solid,
-  style,
-  onPress,
-  label,
-}: {
-  children: ReactNode;
-  dark: boolean;
-  solid: boolean;
-  style?: object;
-  onPress?: () => void;
-  label?: string;
-}) {
-  const fill = solid
-    ? dark ? "rgba(13,27,52,0.96)" : "rgba(255,255,255,0.96)"
-    : dark ? "rgba(13,27,52,0.55)" : "rgba(255,255,255,0.55)";
-  const body = (
-    <>
-      {!solid && <BlurView intensity={40} tint={dark ? "dark" : "light"} style={StyleSheet.absoluteFill} />}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
-      <View style={[styles.shine, { backgroundColor: dark ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.9)" }]} />
-      <View style={styles.glassInner}>{children}</View>
-    </>
-  );
-  const frame = [
-    styles.glass,
-    { borderColor: dark ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.85)" },
-    style,
-  ];
-  if (!onPress) return <View style={frame}>{body}</View>;
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [frame, { transform: [{ scale: pressed ? 0.97 : 1 }] }]}
-    >
-      {body}
-    </Pressable>
-  );
-}
-
 export default function Home() {
   const { messages, colors, dark, locale } = useApp();
   const insets = useSafeAreaInsets();
@@ -119,11 +60,6 @@ export default function Home() {
   const [privacy, setPrivacy] = useState(false);
   const tablet = Math.min(width, height) >= 600;
   const landscape = width > height;
-  const background = tablet
-    ? landscape
-      ? require("../../../assets/screen-background-tablet-landscape.png")
-      : require("../../../assets/screen-background-tablet.png")
-    : require("../../../assets/screen-background.png");
   const ink = dark ? "#ffffff" : "#0d2f6b";
   const sub = dark ? "#e3e9f5" : "#1c2a44";
   const emboss = {
@@ -193,8 +129,7 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: dark ? "#0b1322" : "#eef0f2" }}>
-      <Image source={background} style={{ position: "absolute", top: 0, left: 0, width, height }} resizeMode="cover" accessible={false} />
-      {dark && <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(8,18,40,0.55)" }]} />}
+      <Backdrop />
       <ScrollView
         contentContainerStyle={[
           styles.content,
