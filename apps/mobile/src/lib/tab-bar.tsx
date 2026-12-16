@@ -160,7 +160,7 @@ export function TabBar({ state, navigateToTab }: Props) {
   const ink = dark ? "#ffffff" : "#000000";
 
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom - 16, 8) }]}>
       <BlurView
         intensity={40}
         tint={dark ? "dark" : "light"}
@@ -183,7 +183,7 @@ export function TabBar({ state, navigateToTab }: Props) {
           ]}
           onLayout={(e) => pill.setWidth((e.nativeEvent.layout.width - 8) / routes.length)}
         >
-          {pill.width > 0 && found >= 0 && (
+          {pill.width > 0 && (
             <Animated.View
               style={[
                 styles.navPill,
