@@ -128,7 +128,6 @@ export default function Meetings() {
   useEffect(() => {
     if (seg === "filters") {
       setSheet(true);
-      setSegment("meetings", lastSeg.current);
       return;
     }
     if (seg === "near" && lastSeg.current !== "near" && !coords) void nearMe();
@@ -201,7 +200,7 @@ export default function Meetings() {
       <Text style={{ color: colors.muted, fontSize: 13 }}>{t.privacy}</Text>
 
       <Pressable
-        onPress={() => setSheet(true)}
+        onPress={() => setSegment("meetings", "filters")}
         style={[styles.button, { borderColor: colors.line, borderWidth: 1, backgroundColor: colors.card }]}
         accessibilityRole="button"
       >
@@ -211,10 +210,14 @@ export default function Meetings() {
         visible={sheet}
         value={filters}
         languages={languages}
-        onClose={() => setSheet(false)}
+        onClose={() => {
+          setSheet(false);
+          setSegment("meetings", lastSeg.current);
+        }}
         onApply={(f) => {
           setFilters(f);
           setSheet(false);
+          setSegment("meetings", lastSeg.current);
           void run({}, false, f);
         }}
       />
