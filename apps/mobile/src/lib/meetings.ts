@@ -33,6 +33,10 @@ export interface SearchBody {
   day?: number[];
   when?: string;
   venue?: string;
+  for?: string;
+  lang?: string;
+  fmt?: string[];
+  now?: { weekday: number; time: string };
   page?: number;
 }
 
@@ -74,4 +78,18 @@ export function whenLabel(m: Meeting, locale: string): string {
 
 export function whereLabel(m: Meeting): string {
   return [m.locationName, m.address, m.city].filter(Boolean).join(", ");
+}
+
+export async function fetchLanguages(): Promise<string[]> {
+  const res = await fetch(`${API_ORIGIN}/api/v1/meetings/languages`);
+  if (!res.ok) throw new Error(String(res.status));
+  return ((await res.json()) as { languages: { code: string }[] }).languages.map((l) => l.code);
+}
+
+export function nowForSearch(): { weekday: number; time: string } {
+  const d = new Date();
+  return {
+    weekday: d.getDay(),
+    time: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+  };
 }

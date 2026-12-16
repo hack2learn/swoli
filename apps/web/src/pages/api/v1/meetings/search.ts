@@ -20,7 +20,7 @@ const PAGE_SIZE = 25;
 
 /**
  * Meeting search for the mobile app. POST, so the place and coordinates stay in the body and never reach
- * access logs. Body: { ui, topic, q, lat, lng, r, day[], when, venue, page }. Nothing is stored or logged.
+ * access logs. Body: { ui, topic, q, lat, lng, r, day[], when, venue, for, lang, fmt[], now, page }. Nothing is stored or logged.
  */
 export const POST: APIRoute = async ({ request, locals }) => {
   let body: Record<string, unknown>;
@@ -36,6 +36,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     if (typeof v === "string" || typeof v === "number") params.set(key, String(v));
   }
   if (Array.isArray(body.day)) body.day.forEach((d) => params.append("day", String(d)));
+  if (Array.isArray(body.fmt)) body.fmt.slice(0, 40).forEach((f) => typeof f === "string" && params.append("fmt", f));
+  const rawNow = body.now as { weekday?: unknown; time?: unknown } | undefined;
+  const now =
+    rawNow && typeof rawNow.weekday === "number" && typeof rawNow.time === "string"
+      ? { weekday: rawNow.weekday, time: rawNow.time }
+      : undefined;
   const query = parseFinderQuery(params);
   let place: string | null = null;
 
@@ -52,7 +58,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const page = Math.max(0, Math.min(Number(body.page) || 0, 40));
   try {
     const visitor = [...visitorLanguages(request.headers.get("accept-language"), locale)];
-    const search = { ...toSearch(query, topic, visitor), limit: PAGE_SIZE, offset: page * PAGE_SIZE };
+    const search = {
+      ...toSearch(query, topic, visitor),
+      preferLanguages: undefined,
+      now,
+      limit: PAGE_SIZE,
+      offset: page * PAGE_SIZE,
+    };
     const result = await cachedSearchMeetings(search);
     return json({ ...result, place, pageSize: PAGE_SIZE });
   } catch (error) {

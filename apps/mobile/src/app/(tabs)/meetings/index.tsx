@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { Card, Screen } from "../../../lib/ui";
@@ -6,8 +6,16 @@ import { useApp } from "../../../lib/app";
 import { TopicBanner } from "../../../lib/topic-picker";
 import { useSegment } from "../../../lib/tab-bar";
 import { currentPosition, formatDistance } from "../../../lib/location";
+import { PinMap } from "../../../lib/pin-map";
 import {
-  dayNames,
+  DEFAULT_FILTERS,
+  FilterSheet,
+  activeFilterCount,
+  type MeetingFilters,
+} from "../../../lib/meeting-filters";
+import {
+  fetchLanguages,
+  nowForSearch,
   searchMeetings,
   whenLabel,
   whereLabel,
@@ -15,9 +23,6 @@ import {
   type SearchBody,
 } from "../../../lib/meetings";
 
-const TIMES = ["morning", "afternoon", "evening", "overnight"] as const;
-const VENUES = ["any", "in_person", "online", "hybrid"] as const;
-const RADII = [5, 10, 25, 50, 100, 200];
 
 const T = {
   en: {
@@ -37,6 +42,10 @@ const T = {
     venues: { any: "Any", in_person: "In person", online: "Online", hybrid: "Hybrid" },
     more: "Load more",
     privacy: "Your location is rounded and never stored.",
+    order: "Nearest first, starting with today",
+    list: "List",
+    map: "Map",
+    filters: (n: number) => (n ? `Filters (${n})` : "Filters"),
   },
   es: {
     placeholder: "Ciudad, dirección o código postal",
@@ -55,6 +64,10 @@ const T = {
     venues: { any: "Cualquiera", in_person: "Presencial", online: "En línea", hybrid: "Híbrida" },
     more: "Ver más",
     privacy: "Tu ubicación se redondea y nunca se guarda.",
+    order: "Más cercanas primero, empezando por hoy",
+    list: "Lista",
+    map: "Mapa",
+    filters: (n: number) => (n ? `Filtros (${n})` : "Filtros"),
   },
 };
 
@@ -63,24 +76,32 @@ export default function Meetings() {
   const t = locale === "es" ? T.es : T.en;
   const [q, setQ] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [day, setDay] = useState<number | null>(null);
-  const [when, setWhen] = useState<string | null>(null);
-  const [venue, setVenue] = useState<string>("any");
-  const [radius, setRadius] = useState(25);
+  const [filters, setFilters] = useState<MeetingFilters>(DEFAULT_FILTERS);
+  const [sheet, setSheet] = useState(false);
+  const [languages, setLanguages] = useState<string[]>([]);
+  const [view, setView] = useState<"list" | "map">("list");
   const [results, setResults] = useState<Meeting[] | null>(null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function run(next: Partial<SearchBody> = {}, append = false) {
+  useEffect(() => {
+    fetchLanguages().then(setLanguages, () => setLanguages([]));
+  }, []);
+
+  async function run(next: Partial<SearchBody> = {}, append = false, f = filters) {
     const body: SearchBody = {
       ui: locale,
       topic,
-      r: radius,
-      venue,
-      ...(day != null && { day: [day] }),
-      ...(when && { when }),
+      r: f.radius,
+      venue: f.venue,
+      now: nowForSearch(),
+      ...(f.audience === "family" && { for: "family" }),
+      ...(f.lang && { lang: f.lang }),
+      ...(f.days.length && { day: f.days }),
+      ...(f.formats.length && { fmt: f.formats }),
+      ...(f.when && { when: f.when }),
       ...(coords ? { lat: coords.lat, lng: coords.lng } : { q }),
       page: 0,
       ...next,
@@ -103,10 +124,15 @@ export default function Meetings() {
 
   const seg = useSegment("meetings");
   const { setSegment } = useApp();
+  const lastSeg = useRef("search");
   useEffect(() => {
-    if (seg !== "near") return;
-    setSegment("meetings", "search");
-    void nearMe();
+    if (seg === "filters") {
+      setSheet(true);
+      setSegment("meetings", lastSeg.current);
+      return;
+    }
+    if (seg === "near" && lastSeg.current !== "near" && !coords) void nearMe();
+    lastSeg.current = seg;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seg]);
 
@@ -115,11 +141,13 @@ export default function Meetings() {
     const pos = await currentPosition();
     if (!pos) {
       setStatus(t.failed);
+      setSegment("meetings", "search");
       return;
     }
     const c = { lat: Math.round(pos.lat * 100) / 100, lng: Math.round(pos.lng * 100) / 100 };
     setCoords(c);
     setQ("");
+    setSegment("meetings", "near");
     run({ lat: c.lat, lng: c.lng, q: undefined });
   }
 
@@ -138,13 +166,6 @@ export default function Meetings() {
     </Pressable>
   );
 
-  const row = (title: string, children: React.ReactNode) => (
-    <View style={{ gap: 6 }}>
-      <Text style={{ color: colors.muted, fontWeight: "700" }}>{title}</Text>
-      <View style={styles.chips}>{children}</View>
-    </View>
-  );
-
   return (
     <Screen title={locale === "es" ? "Reuniones" : "Meetings"}>
       <TopicBanner />
@@ -154,6 +175,7 @@ export default function Meetings() {
           onChangeText={(v) => {
             setQ(v);
             setCoords(null);
+            if (seg === "near") setSegment("meetings", "search");
           }}
           onSubmitEditing={() => run({ q, lat: undefined, lng: undefined })}
           placeholder={t.placeholder}
@@ -178,28 +200,63 @@ export default function Meetings() {
       </Pressable>
       <Text style={{ color: colors.muted, fontSize: 13 }}>{t.privacy}</Text>
 
-      {row(t.day, [
-        chip(t.any, day == null, () => setDay(null)),
-        ...dayNames(locale).map((d, i) => chip(d.slice(0, 3), day === i, () => setDay(day === i ? null : i))),
-      ])}
-      {row(t.time, [
-        chip(t.any, when == null, () => setWhen(null)),
-        ...TIMES.map((w) => chip(t.times[w], when === w, () => setWhen(when === w ? null : w))),
-      ])}
-      {row(t.venue, VENUES.map((v) => chip(t.venues[v], venue === v, () => setVenue(v))))}
-      {row(t.radius, RADII.map((r) => chip(formatDistance(r, locale), radius === r, () => setRadius(r))))}
+      <Pressable
+        onPress={() => setSheet(true)}
+        style={[styles.button, { borderColor: colors.line, borderWidth: 1, backgroundColor: colors.card }]}
+        accessibilityRole="button"
+      >
+        <Text style={{ color: colors.ink, fontWeight: "700" }}>⚙︎ {t.filters(activeFilterCount(filters))}</Text>
+      </Pressable>
+      <FilterSheet
+        visible={sheet}
+        value={filters}
+        languages={languages}
+        onClose={() => setSheet(false)}
+        onApply={(f) => {
+          setFilters(f);
+          setSheet(false);
+          void run({}, false, f);
+        }}
+      />
 
       {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
       {busy && <Text style={{ color: colors.muted }}>…</Text>}
-      {results && <Text style={{ color: colors.ink, fontWeight: "700" }}>{t.count(total)}</Text>}
+      {results && (
+        <View style={styles.countRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.ink, fontWeight: "700" }}>{t.count(total)}</Text>
+            <Text style={{ color: colors.muted, fontSize: 13 }}>{t.order}</Text>
+          </View>
+          {results.length > 0 && (
+            <View style={styles.chips}>
+              {chip(t.list, view === "list", () => setView("list"))}
+              {chip(t.map, view === "map", () => setView("map"))}
+            </View>
+          )}
+        </View>
+      )}
       {results && results.length === 0 && <Card title={t.none} />}
-      {results?.map((m) => (
+      {view === "map" && results && (
+        <PinMap
+          pins={results
+            .filter((m) => m.latitude != null && m.longitude != null && m.venue !== "online")
+            .map((m) => ({
+              id: String(m.id),
+              lat: m.latitude as number,
+              lng: m.longitude as number,
+              title: m.name,
+              description: whenLabel(m, locale),
+            }))}
+          onOpen={(id) => router.push(`/meetings/${id}`)}
+        />
+      )}
+      {view === "list" && results?.map((m) => (
         <Card
           key={m.id}
           title={m.name}
           meta={[whenLabel(m, locale), m.fellowshipName].filter(Boolean).join(" · ")}
           body={[
-            whereLabel(m) || (m.onlineUrl ? t.venues.online : ""),
+            whereLabel(m) || (m.onlineUrl ? (locale === "es" ? "En línea" : "Online") : ""),
             m.distanceKm != null ? formatDistance(m.distanceKm, locale) : "",
           ]
             .filter(Boolean)
@@ -217,6 +274,7 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: "row", gap: 8 },
   input: { flex: 1, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
   button: { borderRadius: 10, paddingHorizontal: 16, paddingVertical: 12, alignItems: "center", justifyContent: "center" },
+  countRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, minHeight: 36 },
 });

@@ -32,6 +32,7 @@ export const SEGMENTS: Record<string, readonly { key: string; en: string; es: st
   meetings: [
     { key: "search", en: "Search", es: "Buscar" },
     { key: "near", en: "Near me", es: "Cerca" },
+    { key: "filters", en: "Filters", es: "Filtros" },
   ],
   activities: [
     { key: "cities", en: "Cities", es: "Ciudades" },

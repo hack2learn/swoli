@@ -28,6 +28,7 @@ import {
 } from "@swoli/resources";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
+import { PinMap } from "../../../lib/pin-map";
 import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
 
 const EMPTY: ActivityFilters = {
@@ -48,6 +49,7 @@ export default function CityActivities() {
   const [sheet, setSheet] = useState(false);
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [status, setStatus] = useState("");
+  const [view, setView] = useState<"list" | "map">("list");
 
   const all = useMemo(
     () => content.activities.filter((a) => a.city === slug),
@@ -181,9 +183,46 @@ export default function CityActivities() {
             <Text style={{ color: colors.blue, fontWeight: "700" }}>{l.clearAll}</Text>
           </Pressable>
         ) : null}
+        {(["list", "map"] as const).map((v) => (
+          <Pressable
+            key={v}
+            onPress={() => setView(v)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: view === v }}
+            style={{
+              borderWidth: 1,
+              borderRadius: 999,
+              paddingHorizontal: 12,
+              paddingVertical: 6,
+              borderColor: view === v ? colors.green : colors.line,
+              backgroundColor: view === v ? colors["tint-green"] : colors.card,
+            }}
+          >
+            <Text style={{ color: view === v ? colors["green-text"] : colors.ink, fontWeight: "600" }}>
+              {v === "list" ? (locale === "es" ? "Lista" : "List") : locale === "es" ? "Mapa" : "Map"}
+            </Text>
+          </Pressable>
+        ))}
       </View>
 
-      {shown.map((a) => {
+      {view === "map" && (
+        <PinMap
+          pins={shown
+            .filter((a) => a.lat != null && a.lng != null)
+            .map((a) => ({
+              id: a.slug,
+              lat: a.lat as number,
+              lng: a.lng as number,
+              title: localized(a.name, locale),
+              description: categoryLabel(a.category, l.categories),
+            }))}
+          onOpen={(id) => {
+            const a = shown.find((x) => x.slug === id);
+            if (a) void Linking.openURL(a.url);
+          }}
+        />
+      )}
+      {view === "list" && shown.map((a) => {
         const km = distances.get(a.slug);
         const where = a.address
           ? [a.neighbourhood, a.address].filter(Boolean).join(" · ")

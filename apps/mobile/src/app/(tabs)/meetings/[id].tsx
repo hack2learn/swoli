@@ -3,6 +3,7 @@ import { Linking, Platform, Pressable, Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
+import { PinMap } from "../../../lib/pin-map";
 import { fetchMeeting, whenLabel, whereLabel, type Meeting } from "../../../lib/meetings";
 
 export default function MeetingDetail() {
@@ -54,6 +55,13 @@ export default function MeetingDetail() {
         meta={[meeting.fellowshipName, meeting.timezone].filter(Boolean).join(" · ")}
         body={where || undefined}
       />
+      {hasPin && meeting.venue !== "online" ? (
+        <PinMap
+          height={220}
+          pins={[{ id: String(meeting.id), lat: meeting.latitude as number, lng: meeting.longitude as number, title: meeting.name, description: where }]}
+          onOpen={() => maps && Linking.openURL(maps)}
+        />
+      ) : null}
       {meeting.notes ? <Card title={es ? "Notas" : "Notes"} body={meeting.notes} /> : null}
       {maps && where ? action(es ? "Cómo llegar" : "Directions", maps) : null}
       {meeting.onlineUrl ? action(es ? "Unirse en línea" : "Join online", meeting.onlineUrl) : null}

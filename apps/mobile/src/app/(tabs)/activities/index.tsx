@@ -22,7 +22,10 @@ export default function Activities() {
   async function locate() {
     setStatus(l.locating);
     const pos = await currentPosition();
-    if (!pos) return setStatus(l.locationFailed);
+    if (!pos) {
+      setSegment("activities", "cities");
+      return setStatus(l.locationFailed);
+    }
     let nearest: { slug: string; name: string; km: number } | undefined;
     for (const city of content.activityCities) {
       const km = distanceKm(pos.lat, pos.lng, city.center[1], city.center[0]);
@@ -32,6 +35,7 @@ export default function Activities() {
     if (!nearest) return setStatus(l.noCityNear);
     if (nearest.km <= 300) {
       setStatus("");
+      setSegment("activities", "cities");
       router.push(`/activities/${nearest.slug}`);
       return;
     }
@@ -41,9 +45,8 @@ export default function Activities() {
   const seg = useSegment("activities");
   const { setSegment } = useApp();
   useEffect(() => {
-    if (seg !== "near") return;
-    setSegment("activities", "cities");
-    void locate();
+    if (seg === "near") void locate();
+    else setStatus("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seg]);
   return (
