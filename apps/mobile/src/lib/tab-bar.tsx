@@ -160,6 +160,13 @@ export function TabBar({ state, navigateToTab }: Props) {
   const ink = dark ? "#ffffff" : "#000000";
 
   return (
+    <>
+    <BlurView
+      pointerEvents="none"
+      intensity={30}
+      tint={dark ? "dark" : "light"}
+      style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.max(insets.bottom - 16, 8) + 16 }}
+    />
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom - 16, 8) }]}>
       <BlurView
         intensity={40}
@@ -222,6 +229,7 @@ export function TabBar({ state, navigateToTab }: Props) {
         </View>
       </BlurView>
     </View>
+    </>
   );
 }
 
