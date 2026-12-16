@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useApp } from "./app";
 import { useDragToClose } from "./drag-sheet";
 import { TAB_BAR_SPACE } from "./tab-bar";
@@ -42,7 +42,7 @@ export function PrivacySheet({ open, onClose }: { open: boolean; onClose: () => 
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => sheet.dismiss()}>
       <Pressable style={styles.backdrop} accessibilityLabel={t.close} onPress={() => sheet.dismiss()} />
       <View style={styles.bottom} pointerEvents="box-none">
-        <View
+        <Animated.View
           accessibilityViewIsModal
           style={[styles.sheet, { backgroundColor: colors.card }, sheet.style]}
         >
@@ -73,7 +73,7 @@ export function PrivacySheet({ open, onClose }: { open: boolean; onClose: () => 
             </Pressable>
           </ScrollView>
           <View style={{ height: TAB_BAR_SPACE - 20 }} />
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
