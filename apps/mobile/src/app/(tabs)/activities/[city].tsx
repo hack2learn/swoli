@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  Animated,
   Linking,
   Modal,
   Pressable,
@@ -29,6 +30,7 @@ import {
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { PinMap } from "../../../lib/pin-map";
+import { useDragToClose } from "../../../lib/drag-sheet";
 import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
 
 const EMPTY: ActivityFilters = {
@@ -50,6 +52,7 @@ export default function CityActivities() {
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const [status, setStatus] = useState("");
   const [view, setView] = useState<"list" | "map">("list");
+  const drag = useDragToClose(() => setSheet(false));
 
   const all = useMemo(
     () => content.activities.filter((a) => a.city === slug),
@@ -279,9 +282,12 @@ export default function CityActivities() {
 
       <Modal visible={sheet} animationType="slide" transparent onRequestClose={() => setSheet(false)}>
         <Pressable style={styles.backdrop} onPress={() => setSheet(false)} />
-        <View style={[styles.sheet, { backgroundColor: colors.card }]}>
-          <ScrollView contentContainerStyle={{ gap: 12 }}>
+        <Animated.View style={[styles.sheet, { backgroundColor: colors.card }, drag.style]}>
+          <View {...drag.handlers} style={{ paddingBottom: 8 }}>
+            <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#9aa3b2", marginBottom: 10 }} />
             <Text style={[styles.sheetTitle, { color: colors.navy }]}>{l.filters}</Text>
+          </View>
+          <ScrollView contentContainerStyle={{ gap: 12 }}>
             <Text style={[styles.label, { color: colors.muted }]}>{l.cost}</Text>
             <View style={styles.wrap}>
               {chip(l.allCosts, !filters.cost, () => set({ cost: null }), "c-all")}
@@ -321,7 +327,7 @@ export default function CityActivities() {
               </Text>
             </Pressable>
           </ScrollView>
-        </View>
+        </Animated.View>
       </Modal>
     </Screen>
   );

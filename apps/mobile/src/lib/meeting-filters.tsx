@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "./app";
+import { useDragToClose } from "./drag-sheet";
 import { formatDistance } from "./location";
 import { dayNames } from "./meetings";
 
@@ -73,6 +74,7 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
   const [open, setOpen] = useState<string | null>(null);
   const set = (patch: Partial<MeetingFilters>) => setDraft({ ...draft, ...patch });
   const es = locale === "es";
+  const drag = useDragToClose(onClose);
 
   const chip = (label: string, on: boolean, onPress: () => void) => (
     <Pressable
@@ -124,11 +126,13 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} onShow={() => setDraft(value)}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={es ? "Cerrar" : "Close"} />
-      <View style={[styles.sheet, { backgroundColor: colors.bg, marginBottom: insets.bottom + 8, paddingBottom: 12 }]}>
-        <View style={styles.handle} />
-        <Text style={{ color: colors.ink, fontSize: 20, fontWeight: "800", marginBottom: 8 }}>
-          {es ? "Filtros" : "Filters"}
-        </Text>
+      <Animated.View style={[styles.sheet, { backgroundColor: colors.bg, marginBottom: insets.bottom + 8, paddingBottom: 12 }, drag.style]}>
+        <View {...drag.handlers} style={{ paddingTop: 4 }}>
+          <View style={styles.handle} />
+          <Text style={{ color: colors.ink, fontSize: 20, fontWeight: "800", marginBottom: 8 }}>
+            {es ? "Filtros" : "Filters"}
+          </Text>
+        </View>
         <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
           {section("for", s("forLabel"), draft.audience === "family" ? s("forFamily") : s("forRecovery"), [
             chip(s("forRecovery"), draft.audience === "recovery", () => set({ audience: "recovery" })),
@@ -173,7 +177,7 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
             <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>{es ? "Ver resultados" : "Show results"}</Text>
           </Pressable>
         </View>
-      </View>
+      </Animated.View>
     </Modal>
   );
 }
