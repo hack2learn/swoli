@@ -9,10 +9,15 @@ export function useDragToClose(onClose: () => void) {
   const handlers = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+        onStartShouldSetPanResponder: () => true,
+        onStartShouldSetPanResponderCapture: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 4,
+        onPanResponderTerminationRequest: () => false,
         onPanResponderMove: (_, g) => y.setValue(Math.max(0, g.dy)),
+        onPanResponderTerminate: () => Animated.spring(y, { toValue: 0, useNativeDriver: true }).start(),
         onPanResponderRelease: (_, g) => {
-          if (g.dy > 120 || g.vy > 1) {
+          if (g.dy > 80 || g.vy > 0.5) {
             Animated.timing(y, { toValue: 800, duration: 180, useNativeDriver: true }).start(() => {
               close.current();
               y.setValue(0);
