@@ -174,7 +174,7 @@ export const en: Messages = {
     forRecovery: "Meetings for people in recovery",
     forFamily: "Meetings for friends and family",
     audienceFamily: "Friends & family",
-    allAddictions: "All addictions",
+    allAddictions: "All topics",
     showDetails: "Details and how to join",
     howToJoin: "How to join",
     howToJoinOnline:
