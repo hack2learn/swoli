@@ -93,3 +93,8 @@ const styles = StyleSheet.create({
   glassInner: { padding: 16, gap: 4 },
   shine: { position: "absolute", top: 0, left: 16, right: 16, height: 1 },
 });
+
+/** Translucent fill for inputs, chips and toggles sitting on glass. */
+export function glassFill(dark: boolean): string {
+  return dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.6)";
+}

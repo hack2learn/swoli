@@ -29,7 +29,7 @@ import {
 } from "@swoli/resources";
 import { Card, Overlay, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
-import { Glass, useAccessibility } from "../../../lib/glass";
+import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
 import { useSegment } from "../../../lib/tab-bar";
@@ -185,7 +185,7 @@ export default function CityActivities() {
         styles.chip,
         {
           borderColor: selected ? colors.navy : colors.line,
-          backgroundColor: selected ? colors["tint-blue"] : colors.card,
+          backgroundColor: selected ? colors["tint-blue"] : glassFill(dark),
         },
       ]}
     >
@@ -223,7 +223,7 @@ export default function CityActivities() {
         onChangeText={(q) => set({ q })}
         placeholder={l.searchCityPlaceholder(localized(city.name, locale))}
         placeholderTextColor={colors.muted}
-        style={[styles.input, { borderColor: colors.line, backgroundColor: colors.card, color: colors.ink }]}
+        style={[styles.input, { borderColor: colors.line, backgroundColor: glassFill(dark), color: colors.ink }]}
         clearButtonMode="while-editing"
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -270,7 +270,7 @@ export default function CityActivities() {
               paddingHorizontal: 12,
               paddingVertical: 6,
               borderColor: view === v ? colors.green : colors.line,
-              backgroundColor: view === v ? colors["tint-green"] : colors.card,
+              backgroundColor: view === v ? colors["tint-green"] : glassFill(dark),
             }}
           >
             <Text style={{ color: view === v ? colors["green-text"] : colors.ink, fontWeight: "600" }}>
