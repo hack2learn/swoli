@@ -70,12 +70,17 @@ function usePill(index: number) {
 }
 
 function Segmented({ tab }: { tab: string }) {
-  const { locale, colors, dark, setSegment } = useApp();
   const path = usePathname();
   // Activity filters only apply on a city page.
   const items = (SEGMENTS[tab] ?? []).filter(
     (s) => !(tab === "activities" && s.key === "filters" && path === "/activities"),
   );
+  // Remount when the item count changes so the pill is measured afresh.
+  return <SegmentedRow key={items.length} tab={tab} items={items} />;
+}
+
+function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: string; en: string; es: string }[] }) {
+  const { locale, colors, dark, setSegment } = useApp();
   const raw = useSegment(tab);
   // "cities_here" (on a city page, not sorted by distance) shows as Cities but still lets a tap on Cities go back.
   const current = raw.split("_")[0];
