@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Image, StyleSheet, useWindowDimensions } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
-
-SplashScreen.preventAutoHideAsync().catch(() => {});
+import splashPhone from "../../assets/splash.png";
+import splashTablet from "../../assets/splash-tablet.png";
+import splashTabletLandscape from "../../assets/splash-tablet-landscape.png";
 import { Stack } from "expo-router";
 import { AppProvider, useApp } from "../lib/app";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Loading() {
   const { ready } = useApp();
@@ -27,9 +30,9 @@ function Loading() {
         source={
           tablet
             ? width > height
-              ? require("../../assets/splash-tablet-landscape.png")
-              : require("../../assets/splash-tablet.png")
-            : require("../../assets/splash.png")
+              ? splashTabletLandscape
+              : splashTablet
+            : splashPhone
         }
         style={{ width, height }}
         resizeMode="cover"

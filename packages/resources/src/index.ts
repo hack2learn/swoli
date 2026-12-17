@@ -4,7 +4,7 @@ import { LIBRARY } from "./data/library.ts";
 import { PROGRAMS } from "./data/programs.ts";
 import { TOOLS } from "./data/tools.ts";
 import { EMERGENCY_NUMBERS } from "./emergency.ts";
-import type { LocalizedText, Resource, ResourceType } from "./types.ts";
+import type { Resource, ResourceType } from "./types.ts";
 
 export * from "./types.ts";
 export { EMERGENCY_NUMBERS, emergencyFor } from "./emergency.ts";

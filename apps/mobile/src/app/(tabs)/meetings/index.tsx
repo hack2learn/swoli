@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
-import { Glass, useAccessibility } from "../../../lib/glass";
+import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
 import { TopicBanner } from "../../../lib/topic-picker";
 import { useSegment } from "../../../lib/tab-bar";
 import { currentPosition, formatDistance } from "../../../lib/location";
@@ -160,7 +160,7 @@ export default function Meetings() {
       accessibilityState={{ selected: on }}
       style={[
         styles.chip,
-        { borderColor: on ? colors.green : colors.line, backgroundColor: on ? colors["tint-green"] : colors.card },
+        { borderColor: on ? colors.green : colors.line, backgroundColor: on ? colors["tint-green"] : glassFill(dark) },
       ]}
     >
       <Text style={{ color: on ? colors["green-text"] : colors.ink, fontWeight: "600" }}>{label}</Text>
@@ -183,7 +183,7 @@ export default function Meetings() {
           placeholder={t.placeholder}
           placeholderTextColor={colors.muted}
           returnKeyType="search"
-          style={[styles.input, { borderColor: colors.line, backgroundColor: colors.card, color: colors.ink }]}
+          style={[styles.input, { borderColor: colors.line, backgroundColor: glassFill(dark), color: colors.ink }]}
         />
         <Pressable
           onPress={() => run({ q, lat: undefined, lng: undefined })}
@@ -204,7 +204,7 @@ export default function Meetings() {
 
       <Pressable
         onPress={() => setSegment("meetings", "filters")}
-        style={[styles.button, { borderColor: colors.line, borderWidth: 1, backgroundColor: colors.card }]}
+        style={[styles.button, { borderColor: colors.line, borderWidth: 1, backgroundColor: glassFill(dark) }]}
         accessibilityRole="button"
       >
         <Text style={{ color: colors.ink, fontWeight: "700" }}>⚙︎ {t.filters(activeFilterCount(filters))}</Text>

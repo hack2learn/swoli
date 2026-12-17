@@ -33,8 +33,11 @@ export function Backdrop() {
   const tablet = Math.min(width, height) >= 600;
   const background = tablet
     ? width > height
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       ? require("../../assets/screen-background-tablet-landscape.png")
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       : require("../../assets/screen-background-tablet.png")
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     : require("../../assets/screen-background.png");
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -93,3 +96,8 @@ const styles = StyleSheet.create({
   glassInner: { padding: 16, gap: 4 },
   shine: { position: "absolute", top: 0, left: 16, right: 16, height: 1 },
 });
+
+/** Translucent fill for inputs, chips and toggles sitting on glass. */
+export function glassFill(dark: boolean): string {
+  return dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.6)";
+}

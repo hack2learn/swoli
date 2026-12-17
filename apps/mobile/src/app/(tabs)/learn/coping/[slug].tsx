@@ -1,5 +1,5 @@
-import { Pressable, Text } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { Text } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { COPING_GUIDES, localized } from "@swoli/resources";
 import { Card, Screen } from "../../../../lib/ui";
 import { useApp } from "../../../../lib/app";

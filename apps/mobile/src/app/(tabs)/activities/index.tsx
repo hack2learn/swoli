@@ -1,11 +1,11 @@
 import { useSegment } from "../../../lib/tab-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { localized } from "@swoli/resources";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
-import { Glass, useAccessibility } from "../../../lib/glass";
+import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
 import { currentPosition, distanceKm } from "../../../lib/location";
 
 export default function Activities() {
@@ -80,7 +80,7 @@ export default function Activities() {
         placeholder={l.searchPlaceholder}
         placeholderTextColor={colors.muted}
         accessibilityLabel={l.searchLabel}
-        style={[styles.input, { borderColor: colors.line, backgroundColor: colors.card, color: colors.ink }]}
+        style={[styles.input, { borderColor: colors.line, backgroundColor: glassFill(dark), color: colors.ink }]}
         clearButtonMode="while-editing"
       />
       <Pressable
