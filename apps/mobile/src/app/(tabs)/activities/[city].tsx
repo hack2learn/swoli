@@ -35,6 +35,7 @@ import { useDragToClose } from "../../../lib/drag-sheet";
 import { useSegment } from "../../../lib/tab-bar";
 import { TAB_BAR_SPACE, useTabBarInset } from "../../../lib/tab-bar";
 import { BlurView } from "expo-blur";
+import { CategoryBadge, CategoryChip } from "../../../lib/category-chip";
 import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
 
 const EMPTY: ActivityFilters = {
@@ -228,7 +229,14 @@ export default function CityActivities() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {chip(l.all, !filters.category, () => set({ category: null }), "all")}
         {ACTIVITY_CATEGORIES.filter((c) => all.some((a) => a.category === c)).map((c) =>
-          chip(categoryLabel(c, l.categories), filters.category === c, () => set({ category: c }), c),
+          <CategoryChip
+            key={c}
+            category={c}
+            label={categoryLabel(c, l.categories)}
+            selected={filters.category === c}
+            onPress={() => set({ category: filters.category === c ? null : c })}
+            colors={colors}
+          />,
         )}
       </ScrollView>
       <Pressable
@@ -299,9 +307,10 @@ export default function CityActivities() {
           <Card
             key={a.slug}
             title={localized(a.name, locale)}
-            meta={`${categoryLabel(a.category, l.categories)} · ${priceLabel(a.price, priceLabels, money)}`}
+            meta={priceLabel(a.price, priceLabels, money)}
             onPress={() => Linking.openURL(a.url)}
           >
+            <CategoryBadge category={a.category} label={categoryLabel(a.category, l.categories)} colors={colors} />
             <Text style={{ color: colors.muted }}>
               {a.organization} · {orgTypeLabel(a.orgType, l.orgTypes)}
             </Text>
