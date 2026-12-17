@@ -54,9 +54,14 @@ export default function CityActivities() {
   const [filters, setFilters] = useState<ActivityFilters>(EMPTY);
   const [sheet, setSheet] = useState(false);
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
+  const hereRef = useRef(here);
+  hereRef.current = here;
   const [status, setStatus] = useState("");
   const [view, setView] = useState<"list" | "map">("list");
-  const drag = useDragToClose(() => setSheet(false));
+  const drag = useDragToClose(() => {
+    setSheet(false);
+    setSegment("activities", hereRef.current ? "near" : "cities_here");
+  });
 
   const all = useMemo(
     () => content.activities.filter((a) => a.city === slug),
@@ -123,6 +128,10 @@ export default function CityActivities() {
   );
   useEffect(() => () => setSegment("activities", "cities"), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    if (seg === "filters") {
+      setSheet(true);
+      return;
+    }
     if (seg === "cities" && !here && !arrived.current) {
       arrived.current = true;
       setSegment("activities", "cities_here");
@@ -194,27 +203,15 @@ export default function CityActivities() {
           chip(categoryLabel(c, l.categories), filters.category === c, () => set({ category: c }), c),
         )}
       </ScrollView>
-      <View style={styles.row}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setSheet(true)}
-          style={[styles.button, { borderColor: colors.line, backgroundColor: colors.card }]}
-        >
-          <Text style={{ color: colors.ink, fontWeight: "700" }}>
-            {l.filters}
-            {activeCount ? ` (${activeCount})` : ""}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={locate}
-          style={[styles.button, { borderColor: colors.green }]}
-        >
-          <Text style={{ color: colors["green-text"], fontWeight: "700" }}>
-            {here ? l.clearNearby : l.useLocation}
-          </Text>
-        </Pressable>
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={locate}
+        style={[styles.button, { flex: 0, backgroundColor: colors.green, borderColor: colors.green }]}
+      >
+        <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>
+          📍 {here ? l.clearNearby : l.useLocation}
+        </Text>
+      </Pressable>
       {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
       <View style={styles.row}>
         <Text style={{ color: colors.ink, fontWeight: "700", flex: 1 }}>

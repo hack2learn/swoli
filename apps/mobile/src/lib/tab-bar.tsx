@@ -3,7 +3,7 @@ import { Animated, Pressable, StyleSheet, Text, View, ScrollView } from "react-n
 import { BlurView } from "expo-blur";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { useApp } from "./app";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -37,6 +37,7 @@ export const SEGMENTS: Record<string, readonly { key: string; en: string; es: st
   activities: [
     { key: "cities", en: "Cities", es: "Ciudades" },
     { key: "near", en: "Near me", es: "Cerca" },
+    { key: "filters", en: "Filters", es: "Filtros" },
   ],
 };
 
@@ -70,7 +71,11 @@ function usePill(index: number) {
 
 function Segmented({ tab }: { tab: string }) {
   const { locale, colors, dark, setSegment } = useApp();
-  const items = SEGMENTS[tab] ?? [];
+  const path = usePathname();
+  // Activity filters only apply on a city page.
+  const items = (SEGMENTS[tab] ?? []).filter(
+    (s) => !(tab === "activities" && s.key === "filters" && path === "/activities"),
+  );
   const raw = useSegment(tab);
   // "cities_here" (on a city page, not sorted by distance) shows as Cities but still lets a tap on Cities go back.
   const current = raw.split("_")[0];
