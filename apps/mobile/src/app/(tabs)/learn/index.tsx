@@ -1,5 +1,4 @@
-import { Fragment } from "react";
-import { Linking, Text } from "react-native";
+import { Linking } from "react-native";
 import { router } from "expo-router";
 import {
   copingGuidesFor,
@@ -14,32 +13,16 @@ import { useSegment } from "../../../lib/tab-bar";
 
 type Topic = Parameters<typeof therapiesFor>[0];
 
-const SECTIONS = [
-  ["helpline", "Helplines", "Líneas de ayuda"],
-  ["program", "Support programs", "Programas de apoyo"],
-  ["treatment", "Treatment", "Tratamiento"],
-  ["literature", "Reading", "Lectura"],
-  ["tool", "Tools", "Herramientas"],
-  ["guide", "Guides", "Guías"],
-  ["harm-reduction", "Harm reduction", "Reducción de daños"],
-] as const;
+
 
 export default function Learn() {
-  const { locale, topic, colors } = useApp();
+  const { locale, topic } = useApp();
   const es = locale === "es";
   const seg = useSegment("learn");
   const t = topic as Topic;
   const guides = copingGuidesFor(t, false);
   const therapies = therapiesFor(t);
   const resources = findResources({ topic: t ?? undefined });
-  const heading = (text: string) => (
-    <Text
-      accessibilityRole="header"
-      style={{ fontSize: 20, fontWeight: "700", color: colors.ink, marginTop: 16 }}
-    >
-      {text}
-    </Text>
-  );
   const open = (url: string) => () => Linking.openURL(url);
   return (
     <Screen title={es ? "Aprender" : "Learn"}>

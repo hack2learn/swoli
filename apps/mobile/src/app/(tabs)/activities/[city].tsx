@@ -33,7 +33,7 @@ import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
 import { useSegment } from "../../../lib/tab-bar";
-import { TAB_BAR_SPACE, useTabBarInset } from "../../../lib/tab-bar";
+import { useTabBarInset } from "../../../lib/tab-bar";
 import { BlurView } from "expo-blur";
 import { CategoryBadge, CategoryChip } from "../../../lib/category-chip";
 import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
@@ -120,9 +120,6 @@ export default function CityActivities() {
   }
 
   const set = (patch: Partial<ActivityFilters>) => setFilters((f) => ({ ...f, ...patch }));
-  const activeCount =
-    [filters.cost, filters.borough, filters.area].filter(Boolean).length +
-    (filters.alcohol ? 1 : 0);
 
   const seg = useSegment("activities");
   const { setSegment } = useApp();

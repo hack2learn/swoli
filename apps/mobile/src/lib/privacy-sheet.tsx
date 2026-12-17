@@ -37,7 +37,7 @@ export function PrivacySheet({ open, onClose }: { open: boolean; onClose: () => 
   const sheet = useDragToClose(onClose);
   useEffect(() => {
     if (open) sheet.show();
-  }, [open]);
+  }, [open, sheet]);
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => sheet.dismiss()}>
       <Pressable style={styles.backdrop} accessibilityLabel={t.close} onPress={() => sheet.dismiss()} />

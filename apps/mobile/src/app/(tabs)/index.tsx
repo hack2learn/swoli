@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  AccessibilityInfo,
   Animated,
   Image,
   Pressable,
@@ -11,7 +10,6 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { router, type Href } from "expo-router";
-import { BlurView } from "expo-blur";
 import { Accelerometer } from "expo-sensors";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../../lib/app";
@@ -41,7 +39,7 @@ function useTilt(enabled: boolean) {
       Animated.spring(y, { toValue: clamp(d.y + 0.5), useNativeDriver: true, speed: 4 }).start();
     });
     return () => sub.remove();
-  }, [enabled]);
+  }, [enabled, x, y]);
   return {
     transform: [
       { perspective: 800 },
@@ -90,6 +88,7 @@ export default function Home() {
         <View style={styles.plateRow}>
           <Image
             accessible={false}
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
             source={dark ? require("../../../assets/logo-dark.webp") : require("../../../assets/logo.webp")}
             style={styles.logo}
             resizeMode="contain"

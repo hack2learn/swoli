@@ -233,11 +233,11 @@ export default function ActivityMap({
           const feature = e.features?.[0];
           if (!feature?.properties?.cluster_id) return;
           const clusterId = feature.properties.cluster_id;
-          const source = map.getSource("activities") as any;
+          const source = map.getSource("activities") as unknown as maplibregl.GeoJSONSource;
           Promise.resolve(source.getClusterExpansionZoom(clusterId))
             .then((zoom: number) => {
               map.easeTo({
-                center: (feature.geometry as any).coordinates,
+                center: (feature.geometry as unknown as maplibregl.Point).coordinates,
                 zoom,
                 duration: 500,
               });

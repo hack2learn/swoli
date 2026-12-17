@@ -33,8 +33,11 @@ export function Backdrop() {
   const tablet = Math.min(width, height) >= 600;
   const background = tablet
     ? width > height
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       ? require("../../assets/screen-background-tablet-landscape.png")
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       : require("../../assets/screen-background-tablet.png")
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     : require("../../assets/screen-background.png");
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">

@@ -1,6 +1,6 @@
 import { useSegment } from "../../../lib/tab-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { localized } from "@swoli/resources";
 import { Card, Screen } from "../../../lib/ui";

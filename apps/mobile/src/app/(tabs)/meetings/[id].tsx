@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Linking, Platform, Pressable, Text } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { PinMap } from "../../../lib/pin-map";
