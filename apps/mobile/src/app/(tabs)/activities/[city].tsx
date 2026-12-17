@@ -33,7 +33,8 @@ import { Glass, useAccessibility } from "../../../lib/glass";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
 import { useSegment } from "../../../lib/tab-bar";
-import { TAB_BAR_SPACE } from "../../../lib/tab-bar";
+import { TAB_BAR_SPACE, useTabBarInset } from "../../../lib/tab-bar";
+import { BlurView } from "expo-blur";
 import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
 
 const EMPTY: ActivityFilters = {
@@ -48,6 +49,7 @@ const EMPTY: ActivityFilters = {
 export default function CityActivities() {
   const { city: slug } = useLocalSearchParams<{ city: string }>();
   const { locale, content, messages, colors, dark } = useApp();
+  const barInset = useTabBarInset();
   const { solid } = useAccessibility();
   const l = messages.activities;
   const city = content.activityCities.find((c) => c.slug === slug);
@@ -319,8 +321,9 @@ export default function CityActivities() {
 
       <Modal visible={sheet} animationType="fade" transparent onRequestClose={() => drag.dismiss()} onShow={drag.show}>
         <Pressable style={styles.backdrop} onPress={() => drag.dismiss()} />
-        <View style={{ maxHeight: "75%", flexShrink: 1, overflow: "hidden", borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
-        <Animated.View style={[styles.sheet, { flexShrink: 1 }, { backgroundColor: colors.card }, drag.style]}>
+        <View style={{ maxHeight: "75%", flexShrink: 1, overflow: "hidden", marginHorizontal: 12, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+        <Animated.View style={[styles.sheet, { flexShrink: 1, overflow: "hidden", borderWidth: 1, borderBottomWidth: 0, backgroundColor: dark ? "rgba(28,42,74,0.72)" : "rgba(255,255,255,0.72)", borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)" }, drag.style]}>
+          <BlurView intensity={50} tint={dark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
           <View {...drag.handlers} style={{ paddingBottom: 8 }}>
             <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#9aa3b2", marginBottom: 10 }} />
             <Text style={[styles.sheetTitle, { color: colors.navy }]}>{l.filters}</Text>
@@ -367,7 +370,7 @@ export default function CityActivities() {
           </ScrollView>
         </Animated.View>
         </View>
-        <Pressable style={{ height: TAB_BAR_SPACE - 20 }} onPress={() => drag.dismiss()} />
+        <Pressable style={{ height: barInset }} onPress={() => drag.dismiss()} />
       </Modal>
     </Screen>
   );

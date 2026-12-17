@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View, ScrollView } from "react-native";
 import { BlurView } from "expo-blur";
@@ -42,6 +43,17 @@ export const SEGMENTS: Record<string, readonly { key: string; en: string; es: st
 };
 
 /** Space screens leave at the bottom so the floating bar never covers content. */
+let barInset = 0;
+const barListeners = new Set<(n: number) => void>();
+/** Distance from the screen bottom to the top of the floating tab bar, so sheets can sit right on it. */
+export function useTabBarInset(): number {
+  const [n, setN] = React.useState(barInset);
+  React.useEffect(() => {
+    barListeners.add(setN);
+    return () => void barListeners.delete(setN);
+  }, []);
+  return n;
+}
 export const TAB_BAR_SPACE = 170;
 
 export function useSegment(tab: string): string {
@@ -185,7 +197,14 @@ export function TabBar({ state, navigateToTab }: Props) {
       tint={dark ? "dark" : "light"}
       style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.max(insets.bottom - 16, 8) + 16 }}
     />
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom - 16, 8) }]}>
+    <View
+      pointerEvents="box-none"
+      style={[styles.wrap, { bottom: Math.max(insets.bottom - 16, 8) }]}
+      onLayout={(e) => {
+        barInset = Math.round(e.nativeEvent.layout.height + Math.max(insets.bottom - 16, 8));
+        barListeners.forEach((f) => f(barInset));
+      }}
+    >
       <BlurView
         intensity={40}
         tint={dark ? "dark" : "light"}
