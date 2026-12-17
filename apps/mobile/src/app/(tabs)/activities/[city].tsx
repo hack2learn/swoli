@@ -1,8 +1,8 @@
+import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Linking,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -27,13 +27,15 @@ import {
   priceLabel,
   type ActivityFilters,
 } from "@swoli/resources";
-import { Card, Screen } from "../../../lib/ui";
+import { Card, Overlay, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { Glass, useAccessibility } from "../../../lib/glass";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
 import { useSegment } from "../../../lib/tab-bar";
-import { TAB_BAR_SPACE } from "../../../lib/tab-bar";
+import { TAB_BAR_SPACE, useTabBarInset } from "../../../lib/tab-bar";
+import { BlurView } from "expo-blur";
+import { CategoryBadge, CategoryChip } from "../../../lib/category-chip";
 import { currentPosition, distanceKm, formatDistance } from "../../../lib/location";
 
 const EMPTY: ActivityFilters = {
@@ -48,15 +50,25 @@ const EMPTY: ActivityFilters = {
 export default function CityActivities() {
   const { city: slug } = useLocalSearchParams<{ city: string }>();
   const { locale, content, messages, colors, dark } = useApp();
+  const barInset = useTabBarInset();
   const { solid } = useAccessibility();
   const l = messages.activities;
   const city = content.activityCities.find((c) => c.slug === slug);
   const [filters, setFilters] = useState<ActivityFilters>(EMPTY);
   const [sheet, setSheet] = useState(false);
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
+  const hereRef = useRef(here);
+  hereRef.current = here;
   const [status, setStatus] = useState("");
   const [view, setView] = useState<"list" | "map">("list");
-  const drag = useDragToClose(() => setSheet(false));
+  const drag = useDragToClose(() => {
+    setSheet(false);
+    setSegment("activities", hereRef.current ? "near" : "cities_here");
+  });
+  useEffect(() => {
+    if (sheet) drag.show();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheet]);
 
   const all = useMemo(
     () => content.activities.filter((a) => a.city === slug),
@@ -123,6 +135,10 @@ export default function CityActivities() {
   );
   useEffect(() => () => setSegment("activities", "cities"), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
+    if (seg === "filters") {
+      setSheet(true);
+      return;
+    }
     if (seg === "cities" && !here && !arrived.current) {
       arrived.current = true;
       setSegment("activities", "cities_here");
@@ -177,6 +193,28 @@ export default function CityActivities() {
     </Pressable>
   );
 
+  const [openSection, setOpenSection] = useState<string | null>(null);
+  const section = (key: string, title: string, summary: string, children: React.ReactNode) => {
+    const isOpen = openSection === key;
+    return (
+      <View key={key} style={[styles.fsection, { borderColor: colors.line }]}>
+        <Pressable
+          onPress={() => setOpenSection(isOpen ? null : key)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: isOpen }}
+          style={styles.fsectionHead}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.ink, fontWeight: "700", fontSize: 16 }}>{title}</Text>
+            <Text style={{ color: colors.muted }} numberOfLines={1}>{summary}</Text>
+          </View>
+          <Text style={{ color: colors.muted, fontSize: 18 }}>{isOpen ? "⌃" : "⌄"}</Text>
+        </Pressable>
+        {isOpen && <View style={styles.wrap}>{children}</View>}
+      </View>
+    );
+  };
+
   return (
     <Screen title={localized(city.name, locale)}>
       <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
@@ -191,30 +229,25 @@ export default function CityActivities() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {chip(l.all, !filters.category, () => set({ category: null }), "all")}
         {ACTIVITY_CATEGORIES.filter((c) => all.some((a) => a.category === c)).map((c) =>
-          chip(categoryLabel(c, l.categories), filters.category === c, () => set({ category: c }), c),
+          <CategoryChip
+            key={c}
+            category={c}
+            label={categoryLabel(c, l.categories)}
+            selected={filters.category === c}
+            onPress={() => set({ category: filters.category === c ? null : c })}
+            colors={colors}
+          />,
         )}
       </ScrollView>
-      <View style={styles.row}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setSheet(true)}
-          style={[styles.button, { borderColor: colors.line, backgroundColor: colors.card }]}
-        >
-          <Text style={{ color: colors.ink, fontWeight: "700" }}>
-            {l.filters}
-            {activeCount ? ` (${activeCount})` : ""}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={locate}
-          style={[styles.button, { borderColor: colors.green }]}
-        >
-          <Text style={{ color: colors["green-text"], fontWeight: "700" }}>
-            {here ? l.clearNearby : l.useLocation}
-          </Text>
-        </Pressable>
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={locate}
+        style={[styles.button, { flex: 0, backgroundColor: colors.green, borderColor: colors.green }]}
+      >
+        <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>
+          📍 {here ? l.clearNearby : l.useLocation}
+        </Text>
+      </Pressable>
       {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
       <View style={styles.row}>
         <Text style={{ color: colors.ink, fontWeight: "700", flex: 1 }}>
@@ -274,9 +307,10 @@ export default function CityActivities() {
           <Card
             key={a.slug}
             title={localized(a.name, locale)}
-            meta={`${categoryLabel(a.category, l.categories)} · ${priceLabel(a.price, priceLabels, money)}`}
+            meta={priceLabel(a.price, priceLabels, money)}
             onPress={() => Linking.openURL(a.url)}
           >
+            <CategoryBadge category={a.category} label={categoryLabel(a.category, l.categories)} colors={colors} />
             <Text style={{ color: colors.muted }}>
               {a.organization} · {orgTypeLabel(a.orgType, l.orgTypes)}
             </Text>
@@ -320,42 +354,34 @@ export default function CityActivities() {
       {shown.length === 0 ? <Card title={l.noResults} body={l.noResultsText} /> : null}
       <Text style={{ color: colors.muted, fontSize: 13 }}>{l.pricesNote}</Text>
 
-      <Modal visible={sheet} animationType="fade" transparent onRequestClose={() => drag.dismiss()} onShow={drag.show}>
+      <Overlay>{sheet && (<View style={StyleSheet.absoluteFill}>
         <Pressable style={styles.backdrop} onPress={() => drag.dismiss()} />
-        <View style={{ maxHeight: "75%", flexShrink: 1, overflow: "hidden", borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
-        <Animated.View style={[styles.sheet, { flexShrink: 1 }, { backgroundColor: colors.card }, drag.style]}>
+        <View style={{ maxHeight: "85%", flexShrink: 1, overflow: "hidden", marginHorizontal: 12, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
+        <Animated.View style={[styles.sheet, { flexShrink: 1, overflow: "hidden", borderWidth: 1, borderBottomWidth: 0, paddingBottom: 20 + barInset, backgroundColor: dark ? "rgba(28,42,74,0.72)" : "rgba(255,255,255,0.72)", borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)" }, drag.style]}>
+          <BlurView intensity={50} tint={dark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
           <View {...drag.handlers} style={{ paddingBottom: 8 }}>
             <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#9aa3b2", marginBottom: 10 }} />
             <Text style={[styles.sheetTitle, { color: colors.navy }]}>{l.filters}</Text>
           </View>
           <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 12 }}>
-            <Text style={[styles.label, { color: colors.muted }]}>{l.cost}</Text>
-            <View style={styles.wrap}>
+            {section("cost", l.cost, filters.cost ? costLabels[filters.cost] : l.allCosts, <>
               {chip(l.allCosts, !filters.cost, () => set({ cost: null }), "c-all")}
               {COST_BANDS.map((b) => chip(costLabels[b], filters.cost === b, () => set({ cost: b }), b))}
-            </View>
-            {hasBoroughs ? (
-              <>
-                <Text style={[styles.label, { color: colors.muted }]}>{l.borough}</Text>
-                <View style={styles.wrap}>
+            </>)}
+            {hasBoroughs
+              ? section("borough", l.borough, filters.borough ? l.boroughs[filters.borough] : l.allBoroughs, <>
                   {chip(l.allBoroughs, !filters.borough, () => set({ borough: null, area: null }), "b-all")}
-                  {BOROUGHS.map((b) =>
-                    chip(l.boroughs[b], filters.borough === b, () => set({ borough: b, area: null }), b),
-                  )}
-                </View>
-              </>
-            ) : null}
-            {areas.length ? (
-              <>
-                <Text style={[styles.label, { color: colors.muted }]}>{l.area}</Text>
-                <View style={styles.wrap}>
+                  {BOROUGHS.map((b) => chip(l.boroughs[b], filters.borough === b, () => set({ borough: b, area: null }), b))}
+                </>)
+              : null}
+            {areas.length
+              ? section("area", l.area, filters.area ?? l.allAreas, <>
                   {chip(l.allAreas, !filters.area, () => set({ area: null }), "a-all")}
                   {areas.map((a) => chip(a, filters.area === a, () => set({ area: a }), a))}
-                </View>
-              </>
-            ) : null}
-            <View style={styles.row}>
-              <Text style={{ color: colors.ink, flex: 1, fontWeight: "600" }}>{l.showAlcohol}</Text>
+                </>)
+              : null}
+            <View style={[styles.row, styles.fsection, { borderColor: colors.line }]}>
+              <Text style={{ color: colors.ink, flex: 1, fontWeight: "700", fontSize: 16 }}>{l.showAlcohol}</Text>
               <Switch value={filters.alcohol} onValueChange={(alcohol) => set({ alcohol })} />
             </View>
             <Pressable
@@ -370,13 +396,15 @@ export default function CityActivities() {
           </ScrollView>
         </Animated.View>
         </View>
-        <Pressable style={{ height: TAB_BAR_SPACE - 20 }} onPress={() => drag.dismiss()} />
-      </Modal>
+        
+      </View>)}</Overlay>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  fsection: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 10 },
+  fsectionHead: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 },
   input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, minHeight: 44, fontSize: 16 },
   chips: { gap: 8, paddingVertical: 2 },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, minHeight: 36, justifyContent: "center" },

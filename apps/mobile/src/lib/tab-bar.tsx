@@ -1,9 +1,10 @@
+import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View, ScrollView } from "react-native";
 import { BlurView } from "expo-blur";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { useApp } from "./app";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -37,10 +38,22 @@ export const SEGMENTS: Record<string, readonly { key: string; en: string; es: st
   activities: [
     { key: "cities", en: "Cities", es: "Ciudades" },
     { key: "near", en: "Near me", es: "Cerca" },
+    { key: "filters", en: "Filters", es: "Filtros" },
   ],
 };
 
 /** Space screens leave at the bottom so the floating bar never covers content. */
+let barInset = 0;
+const barListeners = new Set<(n: number) => void>();
+/** Distance from the screen bottom to the top of the floating tab bar, so sheets can sit right on it. */
+export function useTabBarInset(): number {
+  const [n, setN] = React.useState(barInset);
+  React.useEffect(() => {
+    barListeners.add(setN);
+    return () => void barListeners.delete(setN);
+  }, []);
+  return n;
+}
 export const TAB_BAR_SPACE = 170;
 
 export function useSegment(tab: string): string {
@@ -69,14 +82,29 @@ function usePill(index: number) {
 }
 
 function Segmented({ tab }: { tab: string }) {
+  const path = usePathname();
+  // Activity filters only apply on a city page.
+  const items = (SEGMENTS[tab] ?? []).filter(
+    (s) => !(tab === "activities" && s.key === "filters" && path === "/activities"),
+  );
+  // Remount when the item count changes so the pill is measured afresh.
+  return <SegmentedRow key={items.length} tab={tab} items={items} />;
+}
+
+function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: string; en: string; es: string }[] }) {
   const { locale, colors, dark, setSegment } = useApp();
-  const items = SEGMENTS[tab] ?? [];
   const raw = useSegment(tab);
   // "cities_here" (on a city page, not sorted by distance) shows as Cities but still lets a tap on Cities go back.
   const current = raw.split("_")[0];
   const found = items.findIndex((s) => s.key === current);
   const index = Math.max(0, found);
   const pill = usePill(index);
+  const [rowWidth, setRowWidth] = useState(0);
+  const count = Math.max(items.length, 1);
+  useEffect(() => {
+    if (rowWidth) pill.setWidth(rowWidth / count);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rowWidth, count]);
   if (items.length > 3) {
     return (
       <ScrollView
@@ -112,7 +140,7 @@ function Segmented({ tab }: { tab: string }) {
     <View
       accessibilityRole="tablist"
       style={[styles.segRow, dark && { backgroundColor: "#2e4372", borderRadius: 12 }]}
-      onLayout={(e) => pill.setWidth(e.nativeEvent.layout.width / Math.max(items.length, 1))}
+      onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
     >
       {pill.width > 0 && found >= 0 && (
         <Animated.View
@@ -169,7 +197,14 @@ export function TabBar({ state, navigateToTab }: Props) {
       tint={dark ? "dark" : "light"}
       style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.max(insets.bottom - 16, 8) + 16 }}
     />
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom - 16, 8) }]}>
+    <View
+      pointerEvents="box-none"
+      style={[styles.wrap, { bottom: Math.max(insets.bottom - 16, 8) }]}
+      onLayout={(e) => {
+        barInset = Math.round(e.nativeEvent.layout.height + Math.max(insets.bottom - 16, 8));
+        barListeners.forEach((f) => f(barInset));
+      }}
+    >
       <BlurView
         intensity={40}
         tint={dark ? "dark" : "light"}

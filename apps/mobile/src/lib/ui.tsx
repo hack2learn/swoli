@@ -1,3 +1,4 @@
+import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -5,8 +6,21 @@ import { useApp } from "./app";
 import { TAB_BAR_SPACE } from "./tab-bar";
 import { Backdrop, Glass, useAccessibility } from "./glass";
 
+const OverlayCtx = createContext<((node: ReactNode) => void) | null>(null);
+
+/** Renders its children above the screen but below the floating tab bar (used for filter sheets). */
+export function Overlay({ children }: { children?: ReactNode }) {
+  const set = useContext(OverlayCtx);
+  useEffect(() => {
+    set?.(children);
+  });
+  useEffect(() => () => set?.(null), [set]);
+  return null;
+}
+
 export function Screen({ title, children }: { title: string; children?: ReactNode }) {
   const { colors } = useApp();
+  const [overlay, setOverlay] = useState<ReactNode>(null);
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -15,8 +29,9 @@ export function Screen({ title, children }: { title: string; children?: ReactNod
         accessibilityLabel={title}
         contentContainerStyle={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE }]}
       >
-        {children}
+        <OverlayCtx.Provider value={setOverlay}>{children}</OverlayCtx.Provider>
       </ScrollView>
+      {overlay}
     </View>
   );
 }

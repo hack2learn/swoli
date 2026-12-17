@@ -86,9 +86,9 @@ export default function Activities() {
       <Pressable
         accessibilityRole="button"
         onPress={locate}
-        style={[styles.button, { borderColor: colors.green }]}
+        style={[styles.button, { backgroundColor: colors.green, borderColor: colors.green }]}
       >
-        <Text style={{ color: colors["green-text"], fontWeight: "700" }}>{l.useLocation}</Text>
+        <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>📍 {l.useLocation}</Text>
       </Pressable>
       {status ? (
         <Text accessibilityLiveRegion="polite" style={{ color: colors.muted }}>
