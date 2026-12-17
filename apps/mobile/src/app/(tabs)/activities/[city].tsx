@@ -370,7 +370,7 @@ export default function CityActivities() {
           </ScrollView>
         </Animated.View>
         </View>
-        <Pressable style={{ height: barInset }} onPress={() => drag.dismiss()} />
+        <Pressable style={{ height: Math.max(barInset - 22, 0) }} onPress={() => drag.dismiss()} />
       </Modal>
     </Screen>
   );
