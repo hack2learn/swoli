@@ -195,10 +195,10 @@ export default function Meetings() {
       </View>
       <Pressable
         onPress={nearMe}
-        style={[styles.button, { borderColor: colors.line, borderWidth: 1, backgroundColor: colors.card }]}
+        style={[styles.button, { borderColor: colors.green, borderWidth: 1.5, backgroundColor: colors.green }]}
         accessibilityRole="button"
       >
-        <Text style={{ color: colors.ink, fontWeight: "700" }}>📍 {t.near}</Text>
+        <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>📍 {t.near}</Text>
       </Pressable>
       <Text style={{ color: colors.muted, fontSize: 13 }}>{t.privacy}</Text>
 
