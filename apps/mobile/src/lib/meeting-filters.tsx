@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Overlay } from "./ui";
+import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useApp } from "./app";
 import { useDragToClose } from "./drag-sheet";
 import { useTabBarInset } from "./tab-bar";
@@ -67,6 +68,12 @@ interface Props {
 export function FilterSheet({ visible, value, languages, onClose, onApply }: Props) {
   const { messages, locale, colors, dark } = useApp();
   const barInset = useTabBarInset();
+  useEffect(() => {
+    if (!visible) return;
+    setDraft(value);
+    drag.show();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
   const f = messages.finder as unknown as Record<string, unknown> & {
     formats: Record<string, string>;
   };
@@ -125,19 +132,10 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
     v === "" ? s("languageAny") : v === "mine" ? s("languageMine") : languageName(v, locale);
 
   return (
-    <Modal
-      visible={visible}
-      animationType="fade"
-      transparent
-      onRequestClose={() => drag.dismiss()}
-      onShow={() => {
-        setDraft(value);
-        drag.show();
-      }}
-    >
+    <Overlay>{visible && (<View style={StyleSheet.absoluteFill}>
       <Pressable style={styles.backdrop} onPress={() => drag.dismiss()} accessibilityLabel={es ? "Cerrar" : "Close"} />
       <View style={styles.clip}>
-      <Animated.View style={[styles.sheet, { backgroundColor: dark ? "rgba(28,42,74,0.72)" : "rgba(255,255,255,0.72)", borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)", paddingBottom: 12 }, drag.style]}>
+      <Animated.View style={[styles.sheet, { backgroundColor: dark ? "rgba(28,42,74,0.72)" : "rgba(255,255,255,0.72)", borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)", paddingBottom: 12 + barInset }, drag.style]}>
         <BlurView intensity={50} tint={dark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
         <View {...drag.handlers} style={{ paddingTop: 8, paddingBottom: 4 }} hitSlop={{ top: 16 }}>
           <View style={styles.handle} />
@@ -191,14 +189,14 @@ export function FilterSheet({ visible, value, languages, onClose, onApply }: Pro
         </View>
       </Animated.View>
       </View>
-      <Pressable style={{ height: Math.max(barInset - 22, 0) }} onPress={() => drag.dismiss()} />
-    </Modal>
+      
+    </View>)}</Overlay>
   );
 }
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)" },
-  clip: { maxHeight: "75%", flexShrink: 1, overflow: "hidden", marginHorizontal: 12, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  clip: { maxHeight: "85%", flexShrink: 1, overflow: "hidden", marginHorizontal: 12, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   sheet: {
     flexShrink: 1,
     overflow: "hidden",
