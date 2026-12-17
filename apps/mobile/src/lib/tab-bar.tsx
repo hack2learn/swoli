@@ -82,6 +82,12 @@ function Segmented({ tab }: { tab: string }) {
   const found = items.findIndex((s) => s.key === current);
   const index = Math.max(0, found);
   const pill = usePill(index);
+  const [rowWidth, setRowWidth] = useState(0);
+  const count = Math.max(items.length, 1);
+  useEffect(() => {
+    if (rowWidth) pill.setWidth(rowWidth / count);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rowWidth, count]);
   if (items.length > 3) {
     return (
       <ScrollView
@@ -117,7 +123,7 @@ function Segmented({ tab }: { tab: string }) {
     <View
       accessibilityRole="tablist"
       style={[styles.segRow, dark && { backgroundColor: "#2e4372", borderRadius: 12 }]}
-      onLayout={(e) => pill.setWidth(e.nativeEvent.layout.width / Math.max(items.length, 1))}
+      onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
     >
       {pill.width > 0 && found >= 0 && (
         <Animated.View
