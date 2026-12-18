@@ -17,7 +17,7 @@ const next = Astro.url.pathname + Astro.url.search + `#m${id}`;
 
 {
   Astro.locals.user ? (
-    <form method="post" action={`/api/v1/meetings/${id}/favorite`} class={`favorite-form${strap ? " favorite-strap" : ""}`}>
+    <form method="post" action={`/api/v1/meetings/${id}/favorite`} class={`favorite-form${strap ? " favorite-strap" : ""}`} data-favorite-form data-label-on={m.unsaveMeeting} data-label-off={m.saveMeeting}>
       <input type="hidden" name="on" value={favorite ? "0" : "1"} />
       <input type="hidden" name="next" value={next} />
       <button
@@ -48,3 +48,38 @@ const next = Astro.url.pathname + Astro.url.search + `#m${id}`;
     </div>
   ) : null
 }
+
+<script>
+  // Hearts without reloading the page, so the list, scroll position and map stay as they are.
+  document.addEventListener("submit", async (event) => {
+    const form = (event.target as HTMLElement).closest<HTMLFormElement>("[data-favorite-form]");
+    if (!form) return;
+    event.preventDefault();
+    const button = form.querySelector<HTMLButtonElement>(".favorite-button")!;
+    const input = form.querySelector<HTMLInputElement>('input[name="on"]')!;
+    const on = input.value !== "0";
+    const apply = (value: boolean) => {
+      const label = (value ? form.dataset.labelOn : form.dataset.labelOff) ?? "";
+      button.classList.toggle("is-on", value);
+      button.setAttribute("aria-pressed", String(value));
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.querySelector("path")?.setAttribute("fill", value ? "currentColor" : "none");
+      input.value = value ? "0" : "1";
+    };
+    apply(on);
+    button.disabled = true;
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ on }),
+      });
+      if (!res.ok) apply(!on);
+    } catch {
+      apply(!on);
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
