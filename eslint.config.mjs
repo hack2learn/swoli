@@ -6,7 +6,13 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["**/dist/**", "**/.astro/**", "**/node_modules/**", "infra/**"],
+    ignores: [
+      "**/dist/**",
+      "**/.astro/**",
+      "**/node_modules/**",
+      "infra/**",
+      "placeholder/**",
+    ],
   },
   { languageOptions: { globals: { ...globals.node } } },
   js.configs.recommended,

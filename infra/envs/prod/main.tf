@@ -1,7 +1,6 @@
 locals {
   domain_name = "soberwayoflife.org"
-  # false: password-protected and noindex (dark launch). true: public. The Phase 4 launch flips only this.
-  public = false
+  beta_domain = "beta.${local.domain_name}"
 }
 
 data "aws_route53_zone" "this" {
@@ -9,6 +8,7 @@ data "aws_route53_zone" "this" {
   private_zone = false
 }
 
+# The "Stay Tuned" page on the apex and www until launch.
 module "site" {
   source = "../../modules/site"
 
@@ -19,8 +19,19 @@ module "site" {
   zone_id         = data.aws_route53_zone.this.zone_id
   www_redirect    = true
 
-  basic_auth = !local.public
-  noindex    = !local.public
+  content_dir = "${path.root}/../../../placeholder"
+}
+
+# The app while in beta: public, but search engines are asked not to list it.
+module "beta" {
+  source = "../../modules/site"
+
+  name          = "soberwayoflife-beta-site"
+  function_name = "soberwayoflife-beta-edge"
+  domain_name   = local.beta_domain
+  zone_id       = data.aws_route53_zone.this.zone_id
+
+  noindex = true
 
   # Pages are rendered by the Lambda; only static assets come from S3.
   lambda_function_url = module.app.function_url
@@ -29,12 +40,12 @@ module "site" {
   web_acl_arn = module.waf.arn
 }
 
-# Amazon Location API key for the browser's map tiles (only from this site).
+# Amazon Location API key for the browser's map tiles (only from beta and, after launch, the apex).
 module "maps_key" {
   source = "../../modules/maps-key"
 
   name     = "swoli-prod-maps"
-  referers = ["https://${local.domain_name}/*"]
+  referers = ["https://${local.beta_domain}/*", "https://${local.domain_name}/*"]
 }
 
 module "network" {
@@ -89,25 +100,25 @@ module "monitoring" {
   web_function_name       = module.app.web_function_name
   importer_function_name  = module.app.importer_function_name
   importer_log_group_name = module.app.importer_log_group_name
-  distribution_id         = module.site.distribution_id
+  distribution_id         = module.beta.distribution_id
   db_identifier           = module.database.identifier
   nat_instance_id         = module.network.nat_instance_id
 }
 
 output "site_url" {
-  value = "https://${local.domain_name}"
+  value = "https://${local.beta_domain}"
 }
 
 output "bucket" {
-  value = module.site.bucket
+  value = module.beta.bucket
 }
 
 output "distribution_id" {
-  value = module.site.distribution_id
+  value = module.beta.distribution_id
 }
 
 output "key_value_store_arn" {
-  value = module.site.key_value_store_arn
+  value = module.beta.key_value_store_arn
 }
 
 output "web_function_name" {

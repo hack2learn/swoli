@@ -12,6 +12,7 @@ export default defineConfig({
     // as X-Forwarded-Host, and Astro's cross-site form check compares the Origin header against it.
     allowedDomains: [
       { hostname: "staging.soberwayoflife.org", protocol: "https" },
+      { hostname: "beta.soberwayoflife.org", protocol: "https" },
       { hostname: "soberwayoflife.org", protocol: "https" },
       { hostname: "www.soberwayoflife.org", protocol: "https" },
       { hostname: "localhost" },
