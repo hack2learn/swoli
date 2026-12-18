@@ -230,8 +230,10 @@ export function TabBar({ state, navigateToTab }: Props) {
           style={[
             styles.inner,
             {
-              backgroundColor: dark ? "#24365e" : "#e8eefb",
-              borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)",
+              backgroundColor: dark ? "#0e1730" : "#e8eefb",
+              borderColor: dark ? "rgba(0,0,0,0.5)" : "rgba(13,47,107,0.12)",
+              borderTopColor: dark ? "rgba(0,0,0,0.7)" : "rgba(13,47,107,0.12)",
+              borderBottomColor: dark ? "rgba(255,255,255,0.12)" : "rgba(13,47,107,0.12)",
             },
           ]}
           onLayout={(e) => pill.setWidth((e.nativeEvent.layout.width - 8) / routes.length)}
@@ -242,7 +244,7 @@ export function TabBar({ state, navigateToTab }: Props) {
                 styles.navPill,
                 {
                   width: pill.width,
-                  backgroundColor: dark ? "rgba(255,255,255,0.18)" : "rgba(26,77,165,0.15)",
+                  backgroundColor: dark ? "rgba(255,255,255,0.16)" : "rgba(26,77,165,0.15)",
                   transform: [{ translateX: pill.x }],
                 },
               ]}
