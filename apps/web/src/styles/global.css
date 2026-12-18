@@ -633,6 +633,8 @@ button.secondary:hover {
 }
 
 .meeting-card {
+  position: relative;
+  overflow: hidden;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
