@@ -19,6 +19,8 @@ const points = new TtlCache<MeetingPoint[]>(TTL_MS, 100);
 
 export function cachedSearchMeetings(search: MeetingSearch) {
   // Cache key excludes 'now' (which changes every minute) to allow cache hits for identical searches
+  // Favorites are per person, so a search for a signed-in user never goes through the shared cache.
+  if (search.userId) return searchMeetings(search);
   const { now, ...cacheKey } = search;
   void now;
   return pages.getOrLoad(JSON.stringify(cacheKey), () => searchMeetings(search));

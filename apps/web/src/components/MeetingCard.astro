@@ -2,6 +2,7 @@
 import { plainTags } from "../lib/labels.ts";
 import { getMessages, localePath, type Locale } from "../i18n/index.ts";
 import { formatDistance, formatTime, weekdayName } from "../lib/format.ts";
+import FavoriteButton from "./FavoriteButton.astro";
 import MeetingAccess from "./MeetingAccess.astro";
 import MeetingLabels from "./MeetingLabels.astro";
 import type { MeetingSummary } from "@swoli/db";
@@ -33,6 +34,7 @@ const tags = plainTags(meeting.formats)
   data-lat={meeting.latitude}
   data-lng={meeting.longitude}
 >
+  <FavoriteButton id={meeting.id} favorite={meeting.isFavorite} />
   <MeetingLabels meeting={meeting} />
   <h3>
     <a href={localePath(locale, `/meetings/${meeting.id}`)}>{meeting.name}</a>

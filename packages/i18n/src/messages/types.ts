@@ -360,6 +360,8 @@ export interface Messages {
     aboutLink: string;
   };
   account: {
+    saveMeeting: string;
+    unsaveMeeting: string;
     signIn: string;
     signUp: string;
     signOut: string;

@@ -61,6 +61,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const search = {
       ...toSearch(query, topic, visitor),
       preferLanguages: undefined,
+      userId: locals.user?.id,
       now,
       limit: PAGE_SIZE,
       offset: page * PAGE_SIZE,
