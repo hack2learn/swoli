@@ -2613,3 +2613,9 @@ h3,
 .recovery-codes li {
   padding: 0.25rem 0;
 }
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
