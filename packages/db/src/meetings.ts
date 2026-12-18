@@ -399,3 +399,13 @@ export async function removeFavorite(
     sql`DELETE FROM meeting_favorites WHERE user_id = ${userId} AND meeting_id = ${meetingId}`,
   );
 }
+
+export async function isFavorite(
+  userId: number,
+  meetingId: number,
+): Promise<boolean> {
+  const result = await getDb().execute(
+    sql`SELECT 1 FROM meeting_favorites WHERE user_id = ${userId} AND meeting_id = ${meetingId}`,
+  );
+  return result.rows.length > 0;
+}

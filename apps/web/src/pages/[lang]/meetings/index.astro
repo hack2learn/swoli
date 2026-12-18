@@ -93,6 +93,7 @@ if (wantsResults) {
       const search = toSearch(query, topicSlug, visitor);
       const page = await cachedSearchMeetings({
         ...search,
+        userId: Astro.locals.user?.id,
         limit: paging.size,
         offset: (paging.page - 1) * paging.size,
       });

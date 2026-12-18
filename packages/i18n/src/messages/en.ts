@@ -532,6 +532,8 @@ export const en: Messages = {
     aboutLink: "About & privacy",
   },
   account: {
+    saveMeeting: "Save this meeting",
+    unsaveMeeting: "Remove from saved meetings",
     signIn: "Sign in",
     signUp: "Create account",
     signOut: "Sign out",

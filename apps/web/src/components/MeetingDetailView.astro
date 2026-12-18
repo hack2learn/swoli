@@ -1,4 +1,6 @@
 ---
+import FavoriteButton from "./FavoriteButton.astro";
+import { isFavorite } from "@swoli/db";
 import { plainTags } from "../lib/labels.ts";
 import MeetingAccess from "./MeetingAccess.astro";
 import MeetingLabels from "./MeetingLabels.astro";
@@ -30,6 +32,9 @@ const showMap =
   meeting.latitude != null &&
   meeting.longitude != null &&
   meeting.venue !== "online";
+const favorite = Astro.locals.user
+  ? await isFavorite(Astro.locals.user.id, meeting.id).catch(() => false)
+  : false;
 const when = `${weekdayName(locale, meeting.weekday)}, ${formatTime(locale, meeting.startTime)}`;
 ---
 
@@ -38,6 +43,7 @@ const when = `${weekdayName(locale, meeting.weekday)}, ${formatTime(locale, meet
     <a href={localePath(locale, "/meetings")}>← {f.backToResults}</a>
   </p>
   <MeetingLabels meeting={meeting} />
+  <FavoriteButton id={meeting.id} favorite={favorite} />
   <h1>{meeting.name}</h1>
   <p class="lead">
     <strong>{when}</strong>
