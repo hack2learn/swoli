@@ -50,6 +50,13 @@
       "when": 1796750919445,
       "tag": "0006_rename_meeting_formats",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797558466013,
+      "tag": "0007_accounts_favorites",
+      "breakpoints": true
     }
   ]
 }

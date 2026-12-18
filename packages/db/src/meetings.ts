@@ -70,6 +70,8 @@ export interface MeetingSearch {
   preferLanguages?: string[];
   /** Order by the next occurrence from this moment (0 = Sunday, "HH:MM"); meetings already started today go last. */
   now?: { weekday: number; time: string };
+  /** A signed-in user: their favorite meetings come first. */
+  userId?: number;
   /** Addiction topic slug, or null/undefined for all topics. */
   addiction?: string | null;
   /** How many to return (1-100) and how many to skip, for paging. */
@@ -107,6 +109,8 @@ export interface MeetingSummary {
   notes: string | null;
   /** Languages spoken at the meeting, as ISO codes ("es", "de"); empty when unknown. */
   languages: string[];
+  /** True when the signed-in user hearted it; false for everyone else. */
+  isFavorite: boolean;
   /** The original list this meeting came from, and where to find it. */
   sourceName: string | null;
   sourceUrl: string | null;
@@ -192,6 +196,7 @@ function toSummary(row: Row): MeetingSummary {
     onlinePhone: str(row.online_phone),
     notes: str(row.notes),
     languages: (row.languages as string[]) ?? [],
+    isFavorite: row.is_favorite === true,
     sourceName: str(row.source_name),
     sourceUrl: str(row.source_url),
     via: String(row.source ?? "").split(":")[0],
@@ -258,6 +263,9 @@ export function buildSearchSql(params: MeetingSearch): SQL {
   const distance = point
     ? sql`, ST_Distance(m.geo, ${point}) AS distance_m`
     : sql``;
+  const favoriteColumn = params.userId
+    ? sql`, EXISTS (SELECT 1 FROM meeting_favorites mf WHERE mf.meeting_id = m.id AND mf.user_id = ${params.userId}) AS is_favorite`
+    : sql``;
   // Rank by the visitor's language preference (the first language listed is the one they prefer most),
   // then meetings that do not list a language, then everything else.
   const tier = params.preferLanguages?.length
@@ -268,11 +276,14 @@ export function buildSearchSql(params: MeetingSearch): SQL {
   const next = params.now
     ? sql`((m.weekday - extract(dow FROM ${local})::int + 7) % 7 + CASE WHEN m.weekday = extract(dow FROM ${local})::int AND m.start_time < ${local}::time THEN 7 ELSE 0 END), m.start_time, `
     : sql``;
+  const fav = params.userId
+    ? sql`(EXISTS (SELECT 1 FROM meeting_favorites mf WHERE mf.meeting_id = m.id AND mf.user_id = ${params.userId})) DESC, `
+    : sql``;
   const order = point
-    ? sql`ORDER BY ${next}${tier}m.geo <-> ${point}, m.weekday, m.start_time, m.id`
-    : sql`ORDER BY ${next}${tier}m.weekday, m.start_time, m.name, m.id`;
+    ? sql`ORDER BY ${fav}${next}${tier}m.geo <-> ${point}, m.weekday, m.start_time, m.id`
+    : sql`ORDER BY ${fav}${next}${tier}m.weekday, m.start_time, m.name, m.id`;
 
-  return sql`SELECT ${COLUMNS}${distance}, count(*) OVER() AS total FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit} OFFSET ${offset}`;
+  return sql`SELECT ${COLUMNS}${distance}${favoriteColumn}, count(*) OVER() AS total FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit} OFFSET ${offset}`;
 }
 
 /** The points for the map: every matching in-person meeting that has a position, nearest first. */
@@ -355,4 +366,36 @@ export function describeDbError(error: unknown): string {
       ?.code ?? (error as { code?: string } | null)?.code;
   const name = error instanceof Error ? error.name : "UnknownError";
   return code ? `${name} (${code})` : name;
+}
+
+/** The ids of the meetings this user hearted, newest first. */
+export async function listFavoriteIds(userId: number): Promise<number[]> {
+  const result = await getDb().execute(
+    sql`SELECT meeting_id FROM meeting_favorites WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT 500`,
+  );
+  return (result.rows as Row[]).map((r) => Number(r.meeting_id));
+}
+
+/** Hearts a meeting. Returns false when the meeting does not exist. */
+export async function addFavorite(
+  userId: number,
+  meetingId: number,
+): Promise<boolean> {
+  const result = await getDb().execute(
+    sql`INSERT INTO meeting_favorites (user_id, meeting_id) SELECT ${userId}, m.id FROM meetings m WHERE m.id = ${meetingId} ON CONFLICT DO NOTHING RETURNING meeting_id`,
+  );
+  if (result.rows.length) return true;
+  const exists = await getDb().execute(
+    sql`SELECT 1 FROM meeting_favorites WHERE user_id = ${userId} AND meeting_id = ${meetingId}`,
+  );
+  return exists.rows.length > 0;
+}
+
+export async function removeFavorite(
+  userId: number,
+  meetingId: number,
+): Promise<void> {
+  await getDb().execute(
+    sql`DELETE FROM meeting_favorites WHERE user_id = ${userId} AND meeting_id = ${meetingId}`,
+  );
 }
