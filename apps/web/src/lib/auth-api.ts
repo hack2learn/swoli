@@ -31,6 +31,9 @@ export function setSessionCookie(
 /** A cookie-authenticated change must come from this site; Bearer requests carry no cookie. */
 export function allowed(request: Request, url: URL): boolean {
   if (request.headers.get("authorization")?.startsWith("Bearer ")) return true;
+  // The app has no browser origin. A browser cannot add this header to a cross-site request without a
+  // CORS preflight, which this site never allows, so it only comes from the app.
+  if (request.headers.get("x-client") === "mobile") return true;
   return sameOrigin(request, url);
 }
 
