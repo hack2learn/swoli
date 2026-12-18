@@ -210,6 +210,7 @@ export function TabBar({ state, navigateToTab }: Props) {
         tint={dark ? "dark" : "light"}
         style={[
           styles.glass,
+          SEGMENTS[current] && { paddingTop: 12, paddingBottom: 10, gap: 10 },
           {
             backgroundColor: dark ? "#1c2a4a" : "#ffffff",
             borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)",
