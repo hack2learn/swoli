@@ -2575,6 +2575,7 @@ h3,
   opacity: 0.75;
 }
 .page-narrow {
+  padding-top: 3rem;
   max-width: 32rem;
 }
 .page-narrow .stack {
