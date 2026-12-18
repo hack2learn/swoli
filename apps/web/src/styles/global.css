@@ -2567,11 +2567,12 @@ h3,
   color: inherit;
   font-weight: 600;
   text-decoration: none;
-  padding: 0.4rem 0.6rem;
-  white-space: nowrap;
+  padding: 0.4rem;
+  display: inline-flex;
+  align-items: center;
 }
 .account-link:hover {
-  text-decoration: underline;
+  opacity: 0.75;
 }
 .page-narrow {
   max-width: 32rem;

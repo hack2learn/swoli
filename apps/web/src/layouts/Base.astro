@@ -155,12 +155,6 @@ const nav = [
           ))}
         </nav>
         <a
-          class="account-link"
-          href={localePath(locale, Astro.locals.user ? "/account" : "/login")}
-        >
-          {Astro.locals.user ? messages.account.account : messages.account.signIn}
-        </a>
-        <a
           class="help-button"
           href={localePath(locale, "/help")}
           aria-label={messages.nav.helpTitle}
@@ -173,6 +167,19 @@ const nav = [
             />
           </svg>
           <span>{messages.nav.help}</span>
+        </a>
+        <a
+          class="account-link"
+          href={localePath(locale, Astro.locals.user ? "/account" : "/login")}
+          aria-label={Astro.locals.user ? messages.account.account : messages.account.signIn}
+          title={Astro.locals.user ? messages.account.account : messages.account.signIn}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
+            <path
+              fill="currentColor"
+              d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"
+            />
+          </svg>
         </a>
         <AddictionSelect />
         <LanguageSelect />
