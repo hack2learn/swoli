@@ -113,11 +113,18 @@ export default function Home() {
         hitSlop={6}
         style={[styles.strap, { backgroundColor: dark ? "#d9a60f" : "#f6c21c" }]}
       >
-        <Ionicons
-          name={user ? "person" : "person-outline"}
-          size={20}
-          color={user ? (dark ? "#8f0016" : "#b3001b") : dark ? "#2b1d00" : "#5a3d00"}
-        />
+        <View
+          style={[
+            styles.badge,
+            { backgroundColor: user ? (dark ? "#ffffff" : "#b3001b") : dark ? "#1c2a4a" : "#ffffff", borderColor: dark ? "#2b1d00" : "#5a3d00" },
+          ]}
+        >
+          <Ionicons
+            name={user ? "person" : "person-outline"}
+            size={18}
+            color={user ? (dark ? "#b3001b" : "#ffffff") : dark ? "#ffffff" : "#0d2f6b"}
+          />
+        </View>
       </Pressable>
       </View>
     </Animated.View>
@@ -169,12 +176,21 @@ const styles = StyleSheet.create({
   right: { flex: 1.2 },
   plateWrap: { marginBottom: 4, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
   clip: { borderRadius: 20, overflow: "hidden" },
+  badge: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ rotate: "-45deg" }],
+  },
   strap: {
     position: "absolute",
     top: 16,
-    right: -38,
-    width: 120,
-    height: 34,
+    right: -40,
+    width: 124,
+    height: 40,
     alignItems: "center",
     justifyContent: "center",
     transform: [{ rotate: "45deg" }],
