@@ -12,9 +12,7 @@ import {
 import { router, type Href } from "expo-router";
 import { Accelerometer } from "expo-sensors";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../../lib/app";
-import { useAccount } from "../../lib/account";
 import { TAB_BAR_SPACE } from "../../lib/tab-bar";
 import { TodayReadings } from "../../lib/readings";
 import { TopicBanner } from "../../lib/topic-picker";
@@ -53,7 +51,6 @@ function useTilt(enabled: boolean) {
 
 export default function Home() {
   const { messages, colors, dark, locale } = useApp();
-  const { user } = useAccount();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { reduceMotion, solid } = useAccessibility();
@@ -87,7 +84,6 @@ export default function Home() {
 
   const plate = (
     <Animated.View style={[tilt, styles.plateWrap]}>
-      <View style={styles.clip}>
       <Glass dark={dark} solid={solid} style={styles.plate}>
         <View style={styles.plateRow}>
           <Image
@@ -106,27 +102,6 @@ export default function Home() {
           </View>
         </View>
       </Glass>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={locale === "es" ? "Cuenta" : "Account"}
-        onPress={() => router.push("/account")}
-        hitSlop={6}
-        style={[styles.strap, { backgroundColor: dark ? "#d9a60f" : "#f6c21c" }]}
-      >
-        <View
-          style={[
-            styles.badge,
-            { backgroundColor: user ? (dark ? "#ffffff" : "#b3001b") : dark ? "#1c2a4a" : "#ffffff", borderColor: dark ? "#2b1d00" : "#5a3d00" },
-          ]}
-        >
-          <Ionicons
-            name={user ? "person" : "person-outline"}
-            size={14}
-            color={user ? (dark ? "#b3001b" : "#ffffff") : dark ? "#ffffff" : "#0d2f6b"}
-          />
-        </View>
-      </Pressable>
-      </View>
     </Animated.View>
   );
 
@@ -175,31 +150,6 @@ const styles = StyleSheet.create({
   left: { flex: 1 },
   right: { flex: 1.2 },
   plateWrap: { marginBottom: 4, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
-  clip: { borderRadius: 20, overflow: "hidden" },
-  badge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
-    transform: [{ rotate: "-45deg" }],
-  },
-  strap: {
-    position: "absolute",
-    top: 10,
-    right: -30,
-    width: 92,
-    height: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    transform: [{ rotate: "45deg" }],
-    shadowColor: "#000",
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4,
-  },
   plate: {
     shadowColor: "#000",
     shadowOpacity: 0.3,
@@ -207,7 +157,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 10,
   },
-  plateRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingRight: 22 },
+  plateRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   logo: { width: 72, height: 56 },
   h1: { fontSize: 30, fontWeight: "800" },
   em: { fontStyle: "italic", fontWeight: "700" },

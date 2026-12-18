@@ -14,6 +14,7 @@ export const TABS = {
   meetings: { en: "Meetings", es: "Reuniones", icon: "people" },
   activities: { en: "Activities", es: "Actividades", icon: "compass" },
   learn: { en: "Learn", es: "Aprender", icon: "book" },
+  account: { en: "Account", es: "Cuenta", icon: "person" },
 } as const satisfies Record<string, { en: string; es: string; icon: string }>;
 
 /** Sub-tabs shown in the segmented control above the bar. The first one is the default. */
