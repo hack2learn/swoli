@@ -25,6 +25,7 @@ async function get(
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   const spacing = options.apiKey ? 150 : 6500;
 
+  let failure = "Reachout is rate limiting us";
   for (let attempt = 0; attempt < 4; attempt++) {
     const wait = Math.max(0, lastRequestAt + spacing - Date.now());
     if (Date.now() + wait > options.deadline) throw new Error("Out of time");
@@ -44,7 +45,17 @@ async function get(
       const retryAfter = Number(response.headers.get("retry-after")) || 60;
       if (Date.now() + retryAfter * 1000 > options.deadline)
         throw new Error("Out of time");
+      failure = "Reachout is rate limiting us";
       await sleep(retryAfter * 1000);
+      continue;
+    }
+    // A server error is usually momentary; one failed page out of hundreds must not abandon a whole fellowship.
+    if (response.status >= 500) {
+      const backoff = 5000 * 2 ** attempt;
+      if (Date.now() + backoff > options.deadline)
+        throw new Error("Out of time");
+      failure = `Reachout HTTP ${response.status}`;
+      await sleep(backoff);
       continue;
     }
     if (!response.ok) throw new Error(`Reachout HTTP ${response.status}`);
@@ -55,7 +66,7 @@ async function get(
     };
     return { data: body.data, next: body.meta?.next_cursor ?? null };
   }
-  throw new Error("Reachout is rate limiting us");
+  throw new Error(failure);
 }
 
 async function* pages(
