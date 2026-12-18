@@ -12,7 +12,9 @@ import {
 import { router, type Href } from "expo-router";
 import { Accelerometer } from "expo-sensors";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../../lib/app";
+import { useAccount } from "../../lib/account";
 import { TAB_BAR_SPACE } from "../../lib/tab-bar";
 import { TodayReadings } from "../../lib/readings";
 import { TopicBanner } from "../../lib/topic-picker";
@@ -51,6 +53,7 @@ function useTilt(enabled: boolean) {
 
 export default function Home() {
   const { messages, colors, dark, locale } = useApp();
+  const { user } = useAccount();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { reduceMotion, solid } = useAccessibility();
@@ -84,6 +87,7 @@ export default function Home() {
 
   const plate = (
     <Animated.View style={[tilt, styles.plateWrap]}>
+      <View style={styles.clip}>
       <Glass dark={dark} solid={solid} style={styles.plate}>
         <View style={styles.plateRow}>
           <Image
@@ -102,6 +106,20 @@ export default function Home() {
           </View>
         </View>
       </Glass>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={locale === "es" ? "Cuenta" : "Account"}
+        onPress={() => router.push("/account")}
+        hitSlop={6}
+        style={[styles.strap, { backgroundColor: dark ? "#d9a60f" : "#f6c21c" }]}
+      >
+        <Ionicons
+          name={user ? "person" : "person-outline"}
+          size={20}
+          color={user ? (dark ? "#8f0016" : "#b3001b") : dark ? "#2b1d00" : "#5a3d00"}
+        />
+      </Pressable>
+      </View>
     </Animated.View>
   );
 
@@ -139,15 +157,6 @@ export default function Home() {
         <View style={tablet && landscape ? styles.left : undefined}>{plate}</View>
         <View style={tablet && landscape ? styles.right : undefined}>{cards}</View>
       </ScrollView>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={locale === "es" ? "Cuenta" : "Account"}
-        onPress={() => router.push("/account")}
-        hitSlop={8}
-        style={{ position: "absolute", top: insets.top + 8, right: 16, width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: dark ? "rgba(13,27,52,0.7)" : "rgba(205,215,232,0.8)" }}
-      >
-        <Text style={{ fontSize: 20 }}>👤</Text>
-      </Pressable>
       <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
     </View>
   );
@@ -159,6 +168,22 @@ const styles = StyleSheet.create({
   left: { flex: 1 },
   right: { flex: 1.2 },
   plateWrap: { marginBottom: 4, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
+  clip: { borderRadius: 20, overflow: "hidden" },
+  strap: {
+    position: "absolute",
+    top: 16,
+    right: -38,
+    width: 120,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ rotate: "45deg" }],
+    shadowColor: "#000",
+    shadowOpacity: 0.3,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
   plate: {
     shadowColor: "#000",
     shadowOpacity: 0.3,
