@@ -1483,7 +1483,7 @@ button.secondary:hover {
 .chip-count {
   font-size: max(0.78rem, var(--min-text));
   font-weight: 800;
-  opacity: 0.8;
+  color: var(--muted);
 }
 
 /* Today's reading */
@@ -2589,17 +2589,17 @@ h3,
 .page-narrow input {
   font: inherit;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border, #8a94a6);
+  border: 1px solid var(--line);
   border-radius: 0.5rem;
-  background: var(--surface, #fff);
+  background: var(--card);
   color: inherit;
 }
 .page-narrow small {
   font-weight: 400;
-  opacity: 0.8;
+  color: var(--muted);
 }
 .form-error {
-  color: var(--danger, #b00020);
+  color: var(--help);
   font-weight: 600;
 }
 .recovery-codes {
