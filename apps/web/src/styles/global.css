@@ -359,7 +359,7 @@ button:hover {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 1rem 1.25rem;
+  padding: 0.55rem 1.25rem;
   margin-top: 1.5rem;
   box-shadow: var(--shadow-card);
 }
