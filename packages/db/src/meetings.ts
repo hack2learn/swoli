@@ -269,7 +269,7 @@ export function buildSearchSql(params: MeetingSearch): SQL {
       ? sql`((m.weekday - ${now.weekday} + 7) % 7 + CASE WHEN m.weekday = ${now.weekday} AND m.start_time < ${now.time}::time THEN 7 ELSE 0 END), `
       : sql``;
   const order = point
-    ? sql`ORDER BY ${tier}m.geo <-> ${point}, ${next}m.weekday, m.start_time, m.id`
+    ? sql`ORDER BY ${tier}${next}m.geo <-> ${point}, m.weekday, m.start_time, m.id`
     : sql`ORDER BY ${tier}${next}m.weekday, m.start_time, m.name, m.id`;
 
   return sql`SELECT ${COLUMNS}${distance}, count(*) OVER() AS total FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit} OFFSET ${offset}`;
