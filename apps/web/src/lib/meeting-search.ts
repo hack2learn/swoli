@@ -18,7 +18,10 @@ const pages = new TtlCache<{ meetings: MeetingSummary[]; total: number }>(
 const points = new TtlCache<MeetingPoint[]>(TTL_MS, 100);
 
 export function cachedSearchMeetings(search: MeetingSearch) {
-  return pages.getOrLoad(JSON.stringify(search), () => searchMeetings(search));
+  // Cache key excludes 'now' (which changes every minute) to allow cache hits for identical searches
+  const { now, ...cacheKey } = search;
+  void now;
+  return pages.getOrLoad(JSON.stringify(cacheKey), () => searchMeetings(search));
 }
 
 export function cachedSearchPoints(search: MeetingSearch) {
