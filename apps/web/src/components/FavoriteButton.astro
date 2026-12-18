@@ -4,9 +4,11 @@ import { getMessages, type Locale } from "../i18n/index.ts";
 interface Props {
   id: number;
   favorite: boolean;
+  /** A diagonal corner strap, for meeting cards. */
+  strap?: boolean;
 }
 
-const { id, favorite } = Astro.props;
+const { id, favorite, strap = false } = Astro.props;
 const locale = Astro.locals.locale as Locale;
 const m = getMessages(locale).account;
 const label = favorite ? m.unsaveMeeting : m.saveMeeting;
@@ -15,7 +17,7 @@ const next = Astro.url.pathname + Astro.url.search + `#m${id}`;
 
 {
   Astro.locals.user ? (
-    <form method="post" action={`/api/v1/meetings/${id}/favorite`} class="favorite-form">
+    <form method="post" action={`/api/v1/meetings/${id}/favorite`} class={`favorite-form${strap ? " favorite-strap" : ""}`}>
       <input type="hidden" name="on" value={favorite ? "0" : "1"} />
       <input type="hidden" name="next" value={next} />
       <button
