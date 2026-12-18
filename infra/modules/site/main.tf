@@ -124,15 +124,13 @@ data "aws_cloudfront_cache_policy" "this" {
   name = var.cache_policy_name
 }
 
+# Read even without a Lambda origin: whether there is one is unknown until the function URL exists, and a
+# count cannot depend on that.
 data "aws_cloudfront_cache_policy" "disabled" {
-  count = local.has_lambda ? 1 : 0
-
   name = "Managed-CachingDisabled"
 }
 
 data "aws_cloudfront_origin_request_policy" "all_viewer" {
-  count = local.has_lambda ? 1 : 0
-
   name = "Managed-AllViewerExceptHostHeader"
 }
 
@@ -180,6 +178,7 @@ resource "aws_cloudfront_distribution" "site" {
   default_root_object = local.has_lambda ? null : "index.html"
   price_class         = "PriceClass_100"
   aliases             = local.hosts
+  web_acl_id          = var.web_acl_arn
 
   origin {
     domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
@@ -220,8 +219,8 @@ resource "aws_cloudfront_distribution" "site" {
     allowed_methods            = local.has_lambda ? ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"] : ["GET", "HEAD"]
     cached_methods             = ["GET", "HEAD"]
     compress                   = true
-    cache_policy_id            = local.has_lambda ? data.aws_cloudfront_cache_policy.disabled[0].id : data.aws_cloudfront_cache_policy.this.id
-    origin_request_policy_id   = local.has_lambda ? data.aws_cloudfront_origin_request_policy.all_viewer[0].id : null
+    cache_policy_id            = local.has_lambda ? data.aws_cloudfront_cache_policy.disabled.id : data.aws_cloudfront_cache_policy.this.id
+    origin_request_policy_id   = local.has_lambda ? data.aws_cloudfront_origin_request_policy.all_viewer.id : null
     response_headers_policy_id = var.noindex ? aws_cloudfront_response_headers_policy.noindex[0].id : null
 
     function_association {

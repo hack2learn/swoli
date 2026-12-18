@@ -4,7 +4,7 @@ import node from "@astrojs/node";
 import react from "@astrojs/react";
 
 export default defineConfig({
-  site: "https://staging.soberwayoflife.org",
+  site: "https://soberwayoflife.org",
   output: "server",
   adapter: node({ mode: "standalone" }),
   security: {

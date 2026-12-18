@@ -9,9 +9,8 @@ Sober Way of Life (`soberwayoflife.org`). See [docs/plan.md](docs/plan.md) for t
 | `infra/bootstrap`    | S3 bucket that stores all OpenTofu state (applied once)                                  |
 | `infra/global`       | Domain registration in Route 53                                                          |
 | `infra/modules/site` | Reusable static site: private S3 bucket, CloudFront, ACM certificate, DNS, edge function |
-| `infra/envs/prod`    | `soberwayoflife.org` (serves `placeholder/` until launch)                                |
+| `infra/envs/prod`    | `soberwayoflife.org` (password protected, `noindex` until launch)                        |
 | `infra/envs/staging` | `staging.soberwayoflife.org` (password protected, `noindex`)                             |
-| `placeholder/`       | The "Stay Tuned" page that prod serves today                                             |
 
 State lives in `s3://swoli-tofu-state-569366760310`, one key per root.
 
@@ -43,13 +42,15 @@ pnpm lint
 pnpm build
 ```
 
-## Staging
+## Staging and production
 
 `https://staging.soberwayoflife.org` is password protected and not indexed by search engines. Merging to `main` deploys it automatically (`.github/workflows/deploy-staging.yml`).
 
-To set or rotate the password: `scripts/set-staging-password.sh swoli --generate`. The password lives only in a CloudFront KeyValueStore, never in git or OpenTofu state.
+`https://soberwayoflife.org` is deployed by hand: run the "Deploy production" workflow (`gh workflow run deploy-prod.yml`, optionally `-f ref=<commit on main>`) and approve it in the Actions tab. Both use `.github/workflows/deploy.yml`, with the variables of the GitHub environment (`staging` or `production`). Until launch, production is password protected and `noindex` too; launching is setting `public = true` in `infra/envs/prod/main.tf` and applying it.
 
-Merging to `main` runs the whole deploy: database migrations (a Lambda inside the VPC), the meeting importer's code, the web Lambda, static files to S3, and a CDN cache clear. Infrastructure changes (anything under `infra/`: settings, schedules, permissions) are not part of it; apply them by hand with `tofu apply` in `infra/envs/staging`.
+To set or rotate a password: `scripts/set-site-password.sh <staging|prod> swoli --generate`. The password lives only in a CloudFront KeyValueStore, never in git or OpenTofu state.
+
+A deploy runs database migrations (a Lambda inside the VPC), the meeting importer's code, the web Lambda, static files to S3, and a CDN cache clear. Infrastructure changes (anything under `infra/`: settings, schedules, permissions) are not part of it; apply them by hand with `tofu apply` in `infra/envs/staging` or `infra/envs/prod`. Production's alarm address goes in `infra/envs/prod/terraform.tfvars` (see `terraform.tfvars.example`).
 
 ## Help now and Resources
 

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import * as SecureStore from "expo-secure-store";
+import { API_ORIGIN } from "./origin";
 
-const API = "https://staging.soberwayoflife.org";
 const KEY = "swoli-session";
 
 let token: string | null = null;
@@ -24,7 +24,7 @@ interface AccountState {
 const Ctx = createContext<AccountState | null>(null);
 
 async function call(path: string, init: RequestInit = {}) {
-  const res = await fetch(`${API}${path}`, {
+  const res = await fetch(`${API_ORIGIN}${path}`, {
     ...init,
     headers: { "content-type": "application/json", "x-client": "mobile", ...authHeaders() },
   });

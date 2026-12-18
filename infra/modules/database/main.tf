@@ -48,9 +48,10 @@ resource "aws_db_instance" "this" {
   engine_version = var.engine_version
   instance_class = var.instance_class
 
-  allocated_storage = var.allocated_storage
-  storage_type      = "gp3"
-  storage_encrypted = true
+  allocated_storage     = var.allocated_storage
+  max_allocated_storage = var.max_allocated_storage
+  storage_type          = "gp3"
+  storage_encrypted     = true
 
   db_name  = var.db_name
   username = var.master_username
@@ -64,7 +65,7 @@ resource "aws_db_instance" "this" {
   publicly_accessible    = false
   multi_az               = false
 
-  backup_retention_period    = 7
+  backup_retention_period    = var.backup_retention_period
   auto_minor_version_upgrade = true
   copy_tags_to_snapshot      = true
 

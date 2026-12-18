@@ -1,5 +1,5 @@
 import { getDb, schema } from "@swoli/db";
-import { count, eq, sql } from "drizzle-orm";
+import { and, count, eq, gte, sql } from "drizzle-orm";
 import type { NormalizedMeeting } from "./normalize.ts";
 
 const BATCH = 400;
@@ -61,6 +61,23 @@ export async function countBySource(source: string): Promise<number> {
     .select({ n: count() })
     .from(schema.meetings)
     .where(eq(schema.meetings.source, source));
+  return Number(row?.n ?? 0);
+}
+
+/** How many listings of a source were stored since a run began (across every invocation of that run). */
+export async function countSeenSince(
+  source: string,
+  since: Date,
+): Promise<number> {
+  const [row] = await getDb()
+    .select({ n: count() })
+    .from(schema.meetings)
+    .where(
+      and(
+        eq(schema.meetings.source, source),
+        gte(schema.meetings.lastSeenAt, since),
+      ),
+    );
   return Number(row?.n ?? 0);
 }
 

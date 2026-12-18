@@ -22,7 +22,7 @@ resource "aws_security_group" "app" {
   }
 }
 
-# Placeholder code. CI replaces it on every deploy (see .github/workflows/deploy-staging.yml).
+# Placeholder code. CI replaces it on every deploy (see .github/workflows/deploy.yml).
 data "archive_file" "web_placeholder" {
   type        = "zip"
   output_path = "${path.module}/.web-placeholder.zip"
@@ -244,6 +244,13 @@ data "aws_iam_policy_document" "importer" {
     actions   = ["rds-db:connect"]
     resources = ["arn:aws:rds-db:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:dbuser:${var.db_resource_id}/${var.importer_db_user}"]
   }
+
+  # A full import that runs out of time hands the rest to a new invocation of itself. The ARN is built
+  # as a string because the function depends on this role.
+  statement {
+    actions   = ["lambda:InvokeFunction"]
+    resources = ["arn:aws:lambda:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:function:${var.name}-importer"]
+  }
 }
 
 resource "aws_iam_role_policy" "importer" {
@@ -292,6 +299,14 @@ resource "aws_lambda_function" "importer" {
   lifecycle {
     ignore_changes = [filename, source_code_hash]
   }
+}
+
+# The schedules and the importer's own hand-offs are asynchronous invocations. Lambda would retry a failed
+# one twice, starting duplicate chains of the same import, so failures are left to the alarms instead.
+resource "aws_lambda_function_event_invoke_config" "importer" {
+  function_name                = aws_lambda_function.importer.function_name
+  maximum_retry_attempts       = 0
+  maximum_event_age_in_seconds = 3600
 }
 
 data "aws_iam_policy_document" "scheduler_trust" {

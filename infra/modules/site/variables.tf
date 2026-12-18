@@ -37,7 +37,7 @@ variable "www_redirect" {
 }
 
 variable "basic_auth" {
-  description = "Require HTTP Basic Auth. The credential is the \"auth\" key in the key-value store and is set with scripts/set-staging-password.sh."
+  description = "Require HTTP Basic Auth. The credential is the \"auth\" key in the key-value store and is set with scripts/set-site-password.sh."
   type        = bool
   default     = false
 }
@@ -82,5 +82,11 @@ variable "origin_secret" {
 variable "static_path_patterns" {
   description = "Paths served from S3 when lambda_function_url is set."
   type        = list(string)
-  default     = ["/_astro/*", "/favicon.*", "/robots.txt", "/images/*"]
+  default     = ["/_astro/*", "/favicon.*", "/robots.txt", "/images/*", "/content/*"]
+}
+
+variable "web_acl_arn" {
+  description = "If set, this AWS WAF web ACL (CLOUDFRONT scope) protects the distribution."
+  type        = string
+  default     = null
 }

@@ -11,13 +11,20 @@ import {
   type NormalizedMeeting,
 } from "./normalize.ts";
 import {
+  startPosition,
   streamFellowshipMeetings,
+  type FellowshipPosition,
   type ReachoutOptions,
 } from "./reachout/client.ts";
 import { normalizeReachoutMeeting } from "./reachout/normalize.ts";
 import { importMedlinePlus } from "./medlineplus/import.ts";
 import { SampleSet, type Caps } from "./sample.ts";
-import { countBySource, removeStale, upsertMeetings } from "./store.ts";
+import {
+  countBySource,
+  countSeenSince,
+  removeStale,
+  upsertMeetings,
+} from "./store.ts";
 
 export interface ImportResult {
   source: string;
@@ -100,43 +107,61 @@ async function importBmltServer(
   return store(`bmlt:${server.id}`, server.name, raw.length, rows, runStart);
 }
 
+/** Progress inside a Reachout fellowship, kept between invocations of one run. */
+export interface ReachoutProgress {
+  /** How many listings the fellowship had before the run began. */
+  previous: number;
+  /** How many listings were read so far. */
+  fetched: number;
+  position: FellowshipPosition;
+}
+
 /**
  * Reads one fellowship page by page and stores each page as it arrives, so even the biggest ones (AA has
- * hundreds of thousands of meetings) never sit in memory. What the fellowship no longer lists is removed
- * only after every page has been read without error.
+ * hundreds of thousands of meetings) never sit in memory. After `pauseAt` it stops at the next page boundary
+ * and returns where it was, so a later invocation can carry on. What the fellowship no longer lists is
+ * removed only after every page has been read without error.
  */
 async function importReachoutFellowship(
   code: string,
   options: ReachoutOptions,
   runStart: Date,
-): Promise<ImportResult> {
+  progress?: ReachoutProgress,
+  pauseAt?: number,
+): Promise<{ result: ImportResult } | { paused: ReachoutProgress }> {
   const source = `reachout:${code.toLowerCase()}`;
-  const previous = await countBySource(source);
+  const previous = progress?.previous ?? (await countBySource(source));
+  let fetched = progress?.fetched ?? 0;
+  const position = progress?.position ?? (await startPosition(code, options));
+  // Only dedupes within this invocation; upserts are idempotent, so a repeat across invocations is harmless.
   const seen = new Set<string>();
-  let fetched = 0;
 
-  for await (const page of streamFellowshipMeetings(code, options)) {
-    fetched += page.length;
+  for await (const page of streamFellowshipMeetings(code, options, position)) {
+    fetched += page.meetings.length;
     const rows = dedupe(
-      page
+      page.meetings
         .map(normalizeReachoutMeeting)
         .filter((r): r is NormalizedMeeting => r !== null),
     ).filter((r) => !seen.has(r.sourceId));
     for (const r of rows) seen.add(r.sourceId);
     if (rows.length) await upsertMeetings(rows);
+    if (pauseAt !== undefined && Date.now() > pauseAt && page.next) {
+      return { paused: { previous, fetched, position: page.next } };
+    }
   }
 
+  const stored = await countSeenSince(source, runStart);
   const result: ImportResult = {
     source: `Reachout: ${code}`,
     fetched,
-    stored: seen.size,
+    stored,
   };
-  if (seen.size > 0 && shouldRemoveStale(previous, seen.size)) {
+  if (stored > 0 && shouldRemoveStale(previous, stored)) {
     result.removed = await removeStale(source, runStart);
   } else {
     result.skippedRemoval = true;
   }
-  return result;
+  return { result };
 }
 
 /**
@@ -174,9 +199,13 @@ async function sampleReachoutFellowship(
 ): Promise<ImportResult> {
   const samples = new SampleSet(caps);
   let fetched = 0;
-  for await (const page of streamFellowshipMeetings(code, options)) {
-    fetched += page.length;
-    for (const raw of page) {
+  for await (const page of streamFellowshipMeetings(
+    code,
+    options,
+    await startPosition(code, options),
+  )) {
+    fetched += page.meetings.length;
+    for (const raw of page.meetings) {
       const row = normalizeReachoutMeeting(raw);
       if (row) samples.add(row);
     }
@@ -251,6 +280,21 @@ async function sampleBmltServers(
   }
 }
 
+export type ImportUnit =
+  | { kind: "bmlt"; server: BmltServer }
+  | { kind: "reachout"; code: string }
+  | { kind: "medlineplus" };
+
+/** Where a full import stopped, so the next invocation carries on. */
+export interface ImportCursor {
+  /** ISO time of the first invocation; stale removal uses it. */
+  runStart: string;
+  /** Remaining work; units[0] is the one in progress. */
+  units: ImportUnit[];
+  /** Progress inside units[0] when it is a Reachout fellowship. */
+  reachout?: ReachoutProgress;
+}
+
 export interface ImportOptions {
   sources?: SourceName[];
   /** Reachout fellowship codes to read. Defaults to every fellowship (with an API key) or the small ones (without). */
@@ -262,66 +306,140 @@ export interface ImportOptions {
   caps?: Caps;
   /** Stop starting new work after this time (epoch milliseconds). */
   deadline: number;
+  /** Full imports stop at a safe point after this time (epoch ms) and return `next`. */
+  pauseAt?: number;
+  /** Carries on a full import where an earlier invocation stopped. `sources`, `fellowships` and `skipFellowships` are then ignored. */
+  resume?: ImportCursor;
 }
 
 /** Imports every source. A failing source is reported and skipped; the others still run. */
-export async function importAll(
-  options: ImportOptions,
-): Promise<{ results: ImportResult[]; stored: number; failed: number }> {
-  const runStart = new Date();
+export async function importAll(options: ImportOptions): Promise<{
+  results: ImportResult[];
+  stored: number;
+  failed: number;
+  next?: ImportCursor;
+}> {
+  const runStart = options.resume
+    ? new Date(options.resume.runStart)
+    : new Date();
   const sources = options.sources ?? ["bmlt", "reachout"];
   const results: ImportResult[] = [];
+  const reachout: ReachoutOptions = {
+    apiKey: options.reachoutApiKey || undefined,
+    deadline: options.deadline,
+  };
 
+  // The results are logged, so a failure keeps only a short reason (never a whole query and its data).
+  const failure = (label: string, error: unknown): ImportResult => {
+    const reason = failureReason(error);
+    console.error(`Import failed for ${label}`, reason);
+    return { source: label, error: reason };
+  };
   const run = async (label: string, work: () => Promise<ImportResult>) => {
     try {
       results.push(await work());
     } catch (error) {
-      console.error(
-        `Import failed for ${label}`,
-        error instanceof Error ? error.message : "unknown",
-      );
-      results.push({
-        source: label,
-        error: error instanceof Error ? error.message : String(error),
-      });
+      results.push(failure(label, error));
     }
   };
-
-  if (sources.includes("bmlt") && options.caps) {
-    await sampleBmltServers(options.caps, runStart, options.deadline, results);
-  } else if (sources.includes("bmlt")) {
-    for (const server of await fetchServerList()) {
-      if (Date.now() > options.deadline) break;
-      await run(server.name, () => importBmltServer(server, runStart));
-    }
-  }
-
-  if (sources.includes("reachout")) {
-    const reachout: ReachoutOptions = {
-      apiKey: options.reachoutApiKey || undefined,
-      deadline: options.deadline,
-    };
-    const defaults = reachout.apiKey ? REACHOUT_CODES : FREE_TIER_FELLOWSHIPS;
-    const skip = new Set(options.skipFellowships ?? []);
-    for (const code of (options.fellowships ?? defaults).filter(
-      (c) => !skip.has(c),
-    )) {
-      await run(`Reachout: ${code}`, () =>
-        options.caps
-          ? sampleReachoutFellowship(code, reachout, options.caps, runStart)
-          : importReachoutFellowship(code, reachout, runStart),
-      );
-    }
-  }
-
-  // Health topics have their own, much slower schedule, so they are only read when asked for by name.
-  if (sources.includes("medlineplus")) {
-    await run("MedlinePlus", importMedlinePlus);
-  }
-
-  return {
+  const summary = (next?: ImportCursor) => ({
     results,
     stored: results.reduce((sum, r) => sum + (r.stored ?? 0), 0),
     failed: results.filter((r) => r.error).length,
+    ...(next ? { next } : {}),
+  });
+
+  const reachoutCodes = () => {
+    const defaults = reachout.apiKey ? REACHOUT_CODES : FREE_TIER_FELLOWSHIPS;
+    const skip = new Set(options.skipFellowships ?? []);
+    return (options.fellowships ?? defaults).filter((c) => !skip.has(c));
   };
+
+  const caps = options.caps;
+  if (caps) {
+    if (sources.includes("bmlt")) {
+      await sampleBmltServers(caps, runStart, options.deadline, results);
+    }
+    if (sources.includes("reachout")) {
+      for (const code of reachoutCodes()) {
+        await run(`Reachout: ${code}`, () =>
+          sampleReachoutFellowship(code, reachout, caps, runStart),
+        );
+      }
+    }
+    // Health topics have their own, much slower schedule, so they are only read when asked for by name.
+    if (sources.includes("medlineplus")) {
+      await run("MedlinePlus", importMedlinePlus);
+    }
+    return summary();
+  }
+
+  // A full import is a list of units worked through in order. Each invocation finishes at least one unit
+  // (or one Reachout page) before it may pause, so a chain of invocations always makes progress.
+  let units: ImportUnit[];
+  let progress: ReachoutProgress | undefined;
+  if (options.resume) {
+    units = options.resume.units;
+    progress = options.resume.reachout;
+  } else {
+    units = [];
+    if (sources.includes("bmlt")) {
+      for (const server of await fetchServerList()) {
+        units.push({ kind: "bmlt", server });
+      }
+    }
+    if (sources.includes("reachout")) {
+      for (const code of reachoutCodes())
+        units.push({ kind: "reachout", code });
+    }
+    // Health topics have their own, much slower schedule, so they are only read when asked for by name.
+    if (sources.includes("medlineplus")) units.push({ kind: "medlineplus" });
+  }
+
+  let didWork = false;
+  while (units.length) {
+    if (
+      didWork &&
+      options.pauseAt !== undefined &&
+      Date.now() > options.pauseAt
+    ) {
+      return summary({ runStart: runStart.toISOString(), units });
+    }
+    if (Date.now() > options.deadline) break;
+
+    const unit = units[0]!;
+    if (unit.kind === "bmlt") {
+      await run(unit.server.name, () =>
+        importBmltServer(unit.server, runStart),
+      );
+    } else if (unit.kind === "medlineplus") {
+      await run("MedlinePlus", importMedlinePlus);
+    } else {
+      const label = `Reachout: ${unit.code}`;
+      try {
+        const outcome = await importReachoutFellowship(
+          unit.code,
+          reachout,
+          runStart,
+          progress,
+          options.pauseAt,
+        );
+        if ("paused" in outcome) {
+          return summary({
+            runStart: runStart.toISOString(),
+            units,
+            reachout: outcome.paused,
+          });
+        }
+        results.push(outcome.result);
+      } catch (error) {
+        results.push(failure(label, error));
+      }
+    }
+    units = units.slice(1);
+    progress = undefined;
+    didWork = true;
+  }
+
+  return summary();
 }

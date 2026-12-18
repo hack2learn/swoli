@@ -45,3 +45,15 @@ variable "master_username" {
   type    = string
   default = "swoli_admin"
 }
+
+variable "max_allocated_storage" {
+  description = "Upper limit (GB) for storage autoscaling. Null turns autoscaling off."
+  type        = number
+  default     = null
+}
+
+variable "backup_retention_period" {
+  description = "Days of automated backups to keep."
+  type        = number
+  default     = 7
+}

@@ -24,7 +24,7 @@ const kvs = cf.kvs();
     expected = null;
   }
   var auth = request.headers.authorization;
-  var openApi = request.uri.indexOf("/api/v1/") === 0;
+  var openApi = request.uri.indexOf("/api/v1/") === 0 || request.uri.indexOf("/content/") === 0;
   if (!openApi && (!expected || !auth || auth.value !== expected)) {
     return {
       statusCode: 401,
