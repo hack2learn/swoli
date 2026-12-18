@@ -359,4 +359,42 @@ export interface Messages {
     text: string;
     aboutLink: string;
   };
+  account: {
+    signIn: string;
+    signUp: string;
+    signOut: string;
+    account: string;
+    username: string;
+    usernameHint: string;
+    password: string;
+    passwordHint: string;
+    newPassword: string;
+    createAccount: string;
+    haveAccount: string;
+    noAccount: string;
+    forgot: string;
+    recoverTitle: string;
+    recoverLead: string;
+    recoveryCode: string;
+    resetPassword: string;
+    signedInAs: (name: string) => string;
+    privacy: string;
+    noRecoveryWarning: string;
+    codesTitle: string;
+    codesLead: string;
+    codesDone: string;
+    newCodes: string;
+    deleteTitle: string;
+    deleteLead: string;
+    deleteButton: string;
+    errors: {
+      username: string;
+      password: string;
+      taken: string;
+      credentials: string;
+      recovery: string;
+      tooMany: string;
+      generic: string;
+    };
+  };
 }

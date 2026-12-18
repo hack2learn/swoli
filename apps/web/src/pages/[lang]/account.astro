@@ -1,0 +1,59 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getMessages, localePath } from "../../i18n/index.ts";
+import { SESSION_COOKIE, sameOrigin } from "../../lib/auth.ts";
+import { endSession, newRecoveryCodes, removeAccount } from "../../lib/auth-actions.ts";
+
+const locale = Astro.locals.locale;
+const a = getMessages(locale).account;
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(localePath(locale, "/login") + "?next=" + encodeURIComponent(localePath(locale, "/account")), 303);
+
+let codes: string[] | null = null;
+let error: keyof typeof a.errors | null = null;
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const action = String(form.get("action") ?? "");
+  if (!sameOrigin(Astro.request, Astro.url)) error = "generic";
+  else {
+    try {
+      if (action === "signout") {
+        if (Astro.locals.sessionToken) await endSession(Astro.locals.sessionToken);
+        Astro.cookies.delete(SESSION_COOKIE, { path: "/" });
+        return Astro.redirect(localePath(locale, "/"), 303);
+      }
+      if (action === "codes") codes = await newRecoveryCodes(user.id);
+      if (action === "delete") {
+        await removeAccount(user.id);
+        Astro.cookies.delete(SESSION_COOKIE, { path: "/" });
+        return Astro.redirect(localePath(locale, "/"), 303);
+      }
+    } catch {
+      error = "generic";
+    }
+  }
+}
+---
+
+<Base title={a.account} description={a.privacy}>
+  <div class="wrap page-narrow">
+    <h1>{a.account}</h1>
+    <p>{a.signedInAs(user.username)}</p>
+    {error && <p role="alert" class="form-error">{a.errors[error]}</p>}
+    {codes && (
+      <section>
+        <h2>{a.codesTitle}</h2>
+        <p>{a.codesLead}</p>
+        <ul class="recovery-codes">{codes.map((c) => <li><code>{c}</code></li>)}</ul>
+      </section>
+    )}
+    <form method="post"><input type="hidden" name="action" value="signout" /><button class="button" type="submit">{a.signOut}</button></form>
+    <form method="post"><input type="hidden" name="action" value="codes" /><button class="button" type="submit">{a.newCodes}</button></form>
+    <section>
+      <h2>{a.deleteTitle}</h2>
+      <p>{a.deleteLead}</p>
+      <form method="post"><input type="hidden" name="action" value="delete" /><button class="button" type="submit">{a.deleteButton}</button></form>
+    </section>
+    <p class="muted">{a.privacy}</p>
+  </div>
+</Base>

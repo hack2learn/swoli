@@ -9,6 +9,10 @@ declare namespace App {
     /** The country the visitor chose on the Help now page (a code, or "other"), if any. */
     country: string | null;
     /** How the visitor wants the site to look (theme and color-blind palette). */
+    /** The signed-in user, or null. */
+    user: import("@swoli/db").AccountUser | null;
+    /** The session token this request came with (cookie or Bearer), for signing out. */
+    sessionToken: string | null;
     display: import("./lib/display.ts").Display;
   }
 }
