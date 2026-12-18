@@ -93,6 +93,7 @@ function Segmented({ tab }: { tab: string }) {
 
 function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: string; en: string; es: string }[] }) {
   const { locale, colors, dark, setSegment } = useApp();
+  const path = usePathname();
   const raw = useSegment(tab);
   // "cities_here" (on a city page, not sorted by distance) shows as Cities but still lets a tap on Cities go back.
   const current = raw.split("_")[0];
@@ -121,7 +122,10 @@ function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: stri
               key={s.key}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              onPress={() => setSegment(tab, s.key)}
+              onPress={() => {
+                setSegment(tab, s.key);
+                if (tab === "learn" && path !== "/learn") router.navigate("/learn");
+              }}
               style={[
                 styles.segScrollItem,
                 on && { backgroundColor: dark ? "rgba(255,255,255,0.3)" : "rgba(26,77,165,0.15)" },
@@ -161,7 +165,10 @@ function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: stri
             key={s.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            onPress={() => setSegment(tab, s.key)}
+            onPress={() => {
+                setSegment(tab, s.key);
+                if (tab === "learn" && path !== "/learn") router.navigate("/learn");
+              }}
             style={styles.segItem}
           >
             <Text
