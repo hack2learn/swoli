@@ -47,8 +47,10 @@ if (Astro.request.method === "POST") {
         <ul class="recovery-codes">{codes.map((c) => <li><code>{c}</code></li>)}</ul>
       </section>
     )}
+    <div class="button-row">
     <form method="post"><input type="hidden" name="action" value="signout" /><button class="button" type="submit">{a.signOut}</button></form>
     <form method="post"><input type="hidden" name="action" value="codes" /><button class="button" type="submit">{a.newCodes}</button></form>
+    </div>
     <section>
       <h2>{a.deleteTitle}</h2>
       <p>{a.deleteLead}</p>
