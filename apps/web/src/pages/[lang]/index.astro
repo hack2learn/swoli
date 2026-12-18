@@ -60,8 +60,6 @@ const sections = (
       )}
     </div>
 
-    <TodayReadings />
-
     <div class="cards">
       {sections.map((s) => (
         <a class="card" href={s.href}>
@@ -70,5 +68,7 @@ const sections = (
         </a>
       ))}
     </div>
+
+    <TodayReadings />
   </div>
 </Base>

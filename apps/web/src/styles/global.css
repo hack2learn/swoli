@@ -368,7 +368,7 @@ button:hover {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr));
   gap: 1rem;
-  margin-block: 1.5rem 3rem;
+  margin-block: 1.5rem 1rem;
 }
 
 .card {
@@ -1332,7 +1332,7 @@ button.secondary:hover {
 
 /* Today's readings */
 .readings {
-  margin-block: 1.75rem;
+  margin-block: 0.75rem 1.75rem;
 }
 
 .readings ul {
