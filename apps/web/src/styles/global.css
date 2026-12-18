@@ -2645,7 +2645,7 @@ h3,
   transform: rotate(45deg);
   background:
     linear-gradient(to bottom, color-mix(in srgb, var(--strap) 55%, white), var(--strap) 45%, color-mix(in srgb, var(--strap) 80%, black));
-  color: var(--strap-text);
+  color: var(--heart);
   box-shadow:
     0 3px 6px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 color-mix(in srgb, var(--strap) 40%, white),
