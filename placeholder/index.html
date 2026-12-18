@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sober Way of Life</title>
+  <meta name="description" content="Sober Way of Life - stay tuned.">
+  <meta name="theme-color" content="#1e78d2">
+  <meta property="og:title" content="Sober Way of Life">
+  <meta property="og:description" content="Stay tuned.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://soberwayoflife.org/">
+  <meta property="og:image" content="https://soberwayoflife.org/banner.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1e78d2; }
+    main {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .edge { position: relative; flex: 1 1 0; min-height: 0; display: none; }
+    .edge::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+    .top { background: #0670d9; }
+    .top::before {
+      background-image: url("banner-top.webp");
+      -webkit-mask-image: linear-gradient(to top, #000, transparent);
+      mask-image: linear-gradient(to top, #000, transparent);
+    }
+    .bottom { background: #1a5410; }
+    .bottom::before {
+      background-image: url("banner-bottom.webp");
+      -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+      mask-image: linear-gradient(to bottom, #000, transparent);
+    }
+    picture { display: block; flex: 1 1 auto; min-height: 0; }
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 8%;
+    }
+
+    /* Very wide screens crop more, so anchor higher to keep the text in view. */
+    @media (min-aspect-ratio: 19/10) {
+      img { object-position: 50% 20%; }
+    }
+
+    /* Upright screens (phones, tablets): show the whole banner at full width and
+       extend its own sky and grass colors above and below it. */
+    @media (max-aspect-ratio: 6/5) {
+      .edge { display: block; }
+      picture { flex: 0 0 auto; }
+      img { height: auto; aspect-ratio: 3 / 2; }
+    }
+
+    @supports (height: 100dvh) {
+      html, body, main { height: 100dvh; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="edge top" aria-hidden="true"></div>
+    <picture>
+      <source type="image/webp"
+              srcset="banner-768.webp 768w, banner-1280.webp 1280w, banner-1536.webp 1536w"
+              sizes="(max-aspect-ratio: 6/5) 100vw, max(100vw, 150vh)">
+      <img src="banner.png" width="1536" height="1024" alt="Sober Way of Life - Stay Tuned">
+    </picture>
+    <div class="edge bottom" aria-hidden="true"></div>
+  </main>
+</body>
+</html>

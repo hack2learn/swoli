@@ -60,7 +60,7 @@ export function PrivacySheet({ open, onClose }: { open: boolean; onClose: () => 
             ))}
             <Pressable
               accessibilityRole="link"
-              onPress={() => Linking.openURL(`https://soberwayoflife.org/${locale}/about`)}
+              onPress={() => Linking.openURL(`https://beta.soberwayoflife.org/${locale}/about`)}
             >
               <Text style={[styles.link, { color: colors.blue }]}>{t.more}</Text>
             </Pressable>
