@@ -121,7 +121,7 @@ export default function Home() {
         >
           <Ionicons
             name={user ? "person" : "person-outline"}
-            size={18}
+            size={14}
             color={user ? (dark ? "#b3001b" : "#ffffff") : dark ? "#ffffff" : "#0d2f6b"}
           />
         </View>
@@ -177,9 +177,9 @@ const styles = StyleSheet.create({
   plateWrap: { marginBottom: 4, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
   clip: { borderRadius: 20, overflow: "hidden" },
   badge: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
@@ -187,10 +187,10 @@ const styles = StyleSheet.create({
   },
   strap: {
     position: "absolute",
-    top: 16,
-    right: -40,
-    width: 124,
-    height: 40,
+    top: 10,
+    right: -30,
+    width: 92,
+    height: 28,
     alignItems: "center",
     justifyContent: "center",
     transform: [{ rotate: "45deg" }],
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 10,
   },
-  plateRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  plateRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingRight: 22 },
   logo: { width: 72, height: 56 },
   h1: { fontSize: 30, fontWeight: "800" },
   em: { fontStyle: "italic", fontWeight: "700" },
