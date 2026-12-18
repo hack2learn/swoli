@@ -64,7 +64,7 @@ export function Glass({
 }) {
   const fill = solid
     ? dark ? "rgba(13,27,52,0.96)" : "rgba(255,255,255,0.96)"
-    : dark ? "rgba(13,27,52,0.55)" : "rgba(255,255,255,0.55)";
+    : dark ? "rgba(13,27,52,0.55)" : "rgba(205,215,232,0.72)";
   const body = (
     <>
       {!solid && <BlurView intensity={40} tint={dark ? "dark" : "light"} style={StyleSheet.absoluteFill} />}
@@ -99,5 +99,5 @@ const styles = StyleSheet.create({
 
 /** Translucent fill for inputs, chips and toggles sitting on glass. */
 export function glassFill(dark: boolean): string {
-  return dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.6)";
+  return dark ? "rgba(255,255,255,0.12)" : "rgba(205,215,232,0.6)";
 }
