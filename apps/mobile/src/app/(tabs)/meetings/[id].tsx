@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Linking, Platform, Pressable, Text } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { Heart } from "../../../lib/heart";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { PinMap } from "../../../lib/pin-map";
@@ -54,6 +55,7 @@ export default function MeetingDetail() {
         title={whenLabel(meeting, locale)}
         meta={[meeting.fellowshipName, meeting.timezone].filter(Boolean).join(" · ")}
         body={where || undefined}
+        trailing={<Heart id={meeting.id} />}
       />
       {hasPin && meeting.venue !== "online" ? (
         <PinMap

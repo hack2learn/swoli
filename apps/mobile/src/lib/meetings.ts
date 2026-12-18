@@ -1,3 +1,4 @@
+import { authHeaders } from "./account";
 export const API_ORIGIN = "https://staging.soberwayoflife.org";
 
 export interface Meeting {
@@ -49,7 +50,7 @@ export interface SearchResult {
 export async function searchMeetings(body: SearchBody): Promise<SearchResult> {
   const res = await fetch(`${API_ORIGIN}/api/v1/meetings/search`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...authHeaders() },
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(String(res.status));

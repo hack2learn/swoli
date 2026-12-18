@@ -6,6 +6,7 @@ import splashTablet from "../../assets/splash-tablet.png";
 import splashTabletLandscape from "../../assets/splash-tablet-landscape.png";
 import { Stack } from "expo-router";
 import { AppProvider, useApp } from "../lib/app";
+import { AccountProvider } from "../lib/account";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -44,8 +45,10 @@ function Loading() {
 export default function RootLayout() {
   return (
     <AppProvider>
-      <Stack screenOptions={{ headerShown: false }} />
-      <Loading />
+      <AccountProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+        <Loading />
+      </AccountProvider>
     </AppProvider>
   );
 }

@@ -1,0 +1,171 @@
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { router } from "expo-router";
+import { Screen } from "../lib/ui";
+import { Glass, useAccessibility } from "../lib/glass";
+import { useApp } from "../lib/app";
+import { useAccount } from "../lib/account";
+
+const T = {
+  en: {
+    title: "Account",
+    intro: "Optional. Sign in to save meetings; they show first in your list. No email needed.",
+    user: "Username",
+    pass: "Password (10+ characters)",
+    in: "Sign in",
+    up: "Create account",
+    toUp: "New here? Create an account",
+    toIn: "Have an account? Sign in",
+    out: "Sign out",
+    back: "Back",
+    as: "Signed in as",
+    codes: "Save these recovery codes. They are the only way to get back in if you forget your password, and are shown once:",
+    done: "I saved them",
+    errors: {
+      username: "Use 3–30 letters, numbers, dots, dashes or underscores.",
+      password: "Password must be at least 10 characters.",
+      taken: "That username is taken.",
+      credentials: "Wrong username or password.",
+      tooMany: "Too many tries. Wait a few minutes.",
+      generic: "Something went wrong. Try again.",
+    } as Record<string, string>,
+  },
+  es: {
+    title: "Cuenta",
+    intro: "Opcional. Inicia sesión para guardar reuniones; aparecen primero en tu lista. No necesitas correo.",
+    user: "Usuario",
+    pass: "Contraseña (10+ caracteres)",
+    in: "Iniciar sesión",
+    up: "Crear cuenta",
+    toUp: "¿Nuevo? Crea una cuenta",
+    toIn: "¿Ya tienes cuenta? Inicia sesión",
+    out: "Cerrar sesión",
+    back: "Volver",
+    as: "Sesión iniciada como",
+    codes: "Guarda estos códigos de recuperación. Son la única forma de volver a entrar si olvidas tu contraseña y se muestran una vez:",
+    done: "Los guardé",
+    errors: {
+      username: "Usa de 3 a 30 letras, números, puntos, guiones o guiones bajos.",
+      password: "La contraseña debe tener al menos 10 caracteres.",
+      taken: "Ese usuario ya existe.",
+      credentials: "Usuario o contraseña incorrectos.",
+      tooMany: "Demasiados intentos. Espera unos minutos.",
+      generic: "Algo salió mal. Inténtalo de nuevo.",
+    } as Record<string, string>,
+  },
+};
+
+export default function Account() {
+  const { locale, colors, dark } = useApp();
+  const { solid } = useAccessibility();
+  const { user, signIn, signUp, signOut } = useAccount();
+  const t = T[locale === "es" ? "es" : "en"];
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [name, setName] = useState("");
+  const [pass, setPass] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [codes, setCodes] = useState<string[] | null>(null);
+
+  const submit = async () => {
+    setBusy(true);
+    setError("");
+    const r: { error?: string; recoveryCodes?: string[] } =
+      mode === "in" ? await signIn(name.trim(), pass) : await signUp(name.trim(), pass);
+    setBusy(false);
+    if (r.error) return setError(t.errors[r.error] ?? t.errors.generic);
+    setPass("");
+    if (r.recoveryCodes?.length) setCodes(r.recoveryCodes);
+    else router.back();
+  };
+
+  const button = (label: string, onPress: () => void, primary = true) => (
+    <Pressable
+      accessibilityRole="button"
+      disabled={busy}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.btn,
+        primary
+          ? { backgroundColor: dark ? colors["green-text"] : colors.navy }
+          : { borderWidth: 1.5, borderColor: dark ? "rgba(255,255,255,0.45)" : colors.navy },
+        { opacity: busy ? 0.5 : pressed ? 0.8 : 1 },
+      ]}
+    >
+      <Text style={{ color: primary ? (dark ? "#0b1322" : "#fff") : dark ? "#fff" : colors.navy, fontWeight: "700", fontSize: 16 }}>{label}</Text>
+    </Pressable>
+  );
+  const input = {
+    color: colors.ink,
+    borderColor: dark ? "rgba(255,255,255,0.3)" : "rgba(13,47,107,0.3)",
+  };
+
+  return (
+    <Screen title={t.title}>
+      <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: "800", color: colors.navy }}>
+        {t.title}
+      </Text>
+      <Glass dark={dark} solid={solid}>
+        <View style={{ gap: 12 }}>
+          {codes ? (
+            <>
+              <Text style={{ color: colors.ink }}>{t.codes}</Text>
+              <Text selectable style={{ color: colors.ink, fontFamily: "Courier", fontSize: 16, lineHeight: 24 }}>
+                {codes.join("\n")}
+              </Text>
+              {button(t.done, () => router.back())}
+            </>
+          ) : user ? (
+            <>
+              <Text style={{ color: colors.ink, fontSize: 16 }}>
+                {t.as} <Text style={{ fontWeight: "800" }}>{user}</Text>
+              </Text>
+              {button(t.out, () => signOut().then(() => router.back()), false)}
+            </>
+          ) : (
+            <>
+              <Text style={{ color: colors.ink }}>{t.intro}</Text>
+              <TextInput
+                accessibilityLabel={t.user}
+                placeholder={t.user}
+                placeholderTextColor={colors.muted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={name}
+                onChangeText={setName}
+                style={[styles.input, input]}
+              />
+              <TextInput
+                accessibilityLabel={t.pass}
+                placeholder={t.pass}
+                placeholderTextColor={colors.muted}
+                secureTextEntry
+                autoCapitalize="none"
+                value={pass}
+                onChangeText={setPass}
+                style={[styles.input, input]}
+              />
+              {error ? (
+                <Text accessibilityRole="alert" style={{ color: dark ? "#ff9aa8" : "#b3001b" }}>
+                  {error}
+                </Text>
+              ) : null}
+              {button(mode === "in" ? t.in : t.up, submit)}
+              {button(mode === "in" ? t.toUp : t.toIn, () => setMode(mode === "in" ? "up" : "in"), false)}
+            </>
+          )}
+        </View>
+      </Glass>
+      {!codes ? (
+        <Pressable accessibilityRole="button" onPress={() => router.back()} style={{ alignSelf: "center", padding: 8 }}>
+          <Text style={{ color: colors.navy, fontWeight: "700" }}>{t.back}</Text>
+        </Pressable>
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  btn: { borderRadius: 999, paddingVertical: 14, minHeight: 48, alignItems: "center" },
+});
