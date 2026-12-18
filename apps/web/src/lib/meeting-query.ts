@@ -164,12 +164,10 @@ export function toSearch(
   const chosen =
     query.language && query.language !== "mine" ? query.language : null;
 
-  // Calculate current weekday and time for sorting by next occurrence
-  // Note: JavaScript getDay() returns 0=Sun, 1=Mon, ..., 6=Sat
-  // But PostgreSQL uses 0=Mon, 1=Tue, ..., 6=Sun so we convert
+  // Asks for "next occurrence" ordering; the database works out each meeting's local time itself.
   const now = new Date();
   const nowForSort = {
-    weekday: (now.getDay() + 6) % 7,
+    weekday: now.getDay(),
     time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
   };
 

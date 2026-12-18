@@ -263,11 +263,11 @@ export function buildSearchSql(params: MeetingSearch): SQL {
   const tier = params.preferLanguages?.length
     ? sql`COALESCE((SELECT min(p.i) FROM unnest(${pgArray(params.preferLanguages, "text")}) WITH ORDINALITY AS p(code, i) WHERE p.code = ANY(m.languages)), CASE WHEN cardinality(m.languages) = 0 THEN 1000 ELSE 2000 END), `
     : sql``;
-  const now = params.now;
-  const next =
-    now && Number.isInteger(now.weekday) && now.weekday >= 0 && now.weekday <= 6 && /^\d{2}:\d{2}$/.test(now.time)
-      ? sql`((m.weekday - ${now.weekday} + 7) % 7 + CASE WHEN m.weekday = ${now.weekday} AND m.start_time < ${now.time}::time THEN 7 ELSE 0 END), `
-      : sql``;
+  // Next occurrence, counted in each meeting's own time zone, so "now" is right wherever the meeting is.
+  const local = sql`(now() AT TIME ZONE COALESCE(NULLIF(m.timezone, ''), 'UTC'))`;
+  const next = params.now
+    ? sql`((m.weekday - extract(dow FROM ${local})::int + 7) % 7 + CASE WHEN m.weekday = extract(dow FROM ${local})::int AND m.start_time < ${local}::time THEN 7 ELSE 0 END), m.start_time, `
+    : sql``;
   const order = point
     ? sql`ORDER BY ${tier}${next}m.geo <-> ${point}, m.weekday, m.start_time, m.id`
     : sql`ORDER BY ${tier}${next}m.weekday, m.start_time, m.name, m.id`;
