@@ -1,5 +1,5 @@
 import { authHeaders } from "./account";
-export const API_ORIGIN = "https://staging.soberwayoflife.org";
+import { API_ORIGIN } from "./origin";
 
 export interface Meeting {
   id: number;

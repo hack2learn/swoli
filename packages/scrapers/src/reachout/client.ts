@@ -62,8 +62,8 @@ async function* pages(
   path: string,
   params: Record<string, string>,
   options: ReachoutOptions,
-): AsyncGenerator<ReachoutMeeting[]> {
-  let cursor: string | null = null;
+  cursor: string | null,
+): AsyncGenerator<{ data: ReachoutMeeting[]; next: string | null }> {
   do {
     const { data, next } = await get(
       path,
@@ -71,7 +71,7 @@ async function* pages(
       options,
     );
     if (!Array.isArray(data)) throw new Error("Unexpected Reachout response");
-    yield data as ReachoutMeeting[];
+    yield { data: data as ReachoutMeeting[], next };
     cursor = next;
   } while (cursor);
 }
@@ -91,16 +91,57 @@ export async function fetchCountries(
   return [...countries].sort();
 }
 
+/** Where a fellowship's listings are being read: each country in order, then the online list (index === countries.length). */
+export interface FellowshipPosition {
+  countries: string[];
+  index: number;
+  cursor: string | null;
+}
+
+export interface FellowshipPage {
+  meetings: ReachoutMeeting[];
+  /** Where to carry on after this page, or null when it was the last one. */
+  next: FellowshipPosition | null;
+}
+
+/** The start of a fellowship's listings. */
+export async function startPosition(
+  code: string,
+  options: ReachoutOptions,
+): Promise<FellowshipPosition> {
+  return {
+    countries: await fetchCountries(code, options),
+    index: 0,
+    cursor: null,
+  };
+}
+
 /**
- * The meetings of one fellowship, a page at a time: each country's listings, then the online ones.
+ * The meetings of one fellowship, a page at a time from `from`: each country's listings, then the online ones.
  * Throws if any part fails, so a caller never mistakes a partial fetch for a complete one.
  */
 export async function* streamFellowshipMeetings(
   code: string,
   options: ReachoutOptions,
-): AsyncGenerator<ReachoutMeeting[]> {
-  for (const country of await fetchCountries(code, options)) {
-    yield* pages("/meetings", { country, fellowship: code }, options);
+  from: FellowshipPosition,
+): AsyncGenerator<FellowshipPage> {
+  const { countries } = from;
+  let cursor = from.cursor;
+  for (let index = from.index; index <= countries.length; index++) {
+    const [path, params]: [string, Record<string, string>] =
+      index < countries.length
+        ? ["/meetings", { country: countries[index]!, fellowship: code }]
+        : ["/online", { fellowship: code, include_hybrid: "1" }];
+    for await (const page of pages(path, params, options, cursor)) {
+      yield {
+        meetings: page.data,
+        next: page.next
+          ? { countries, index, cursor: page.next }
+          : index < countries.length
+            ? { countries, index: index + 1, cursor: null }
+            : null,
+      };
+    }
+    cursor = null;
   }
-  yield* pages("/online", { fellowship: code, include_hybrid: "1" }, options);
 }
