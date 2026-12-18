@@ -17,7 +17,7 @@ export default function CopingGuide() {
         {title}
       </Text>
       <Text style={{ color: colors.ink, fontSize: 16 }}>{localized(guide.intro, locale)}</Text>
-      <Glass dark={dark}>
+      <Glass dark={dark} solid={false}>
         {guide.steps.map((step, i) => (
           <Text key={i} style={{ color: colors.ink, fontSize: 16, paddingVertical: 6 }}>
             <Text style={{ fontWeight: "800", color: colors["green-text"] }}>{i + 1}. </Text>
