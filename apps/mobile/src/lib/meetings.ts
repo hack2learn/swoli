@@ -89,7 +89,8 @@ export async function fetchLanguages(): Promise<string[]> {
 export function nowForSearch(): { weekday: number; time: string } {
   const d = new Date();
   return {
-    weekday: d.getDay(),
+    // Convert JavaScript weekday (0=Sun) to PostgreSQL weekday (0=Mon)
+    weekday: (d.getDay() + 6) % 7,
     time: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
   };
 }
