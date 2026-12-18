@@ -84,9 +84,15 @@ export default function Account() {
       accessibilityRole="button"
       disabled={busy}
       onPress={onPress}
-      style={[styles.btn, primary ? { backgroundColor: colors.navy } : { borderWidth: 1, borderColor: colors.navy }]}
+      style={({ pressed }) => [
+        styles.btn,
+        primary
+          ? { backgroundColor: dark ? colors["green-text"] : colors.navy }
+          : { borderWidth: 1.5, borderColor: dark ? "rgba(255,255,255,0.45)" : colors.navy },
+        { opacity: busy ? 0.5 : pressed ? 0.8 : 1 },
+      ]}
     >
-      <Text style={{ color: primary ? "#fff" : colors.navy, fontWeight: "700", fontSize: 16 }}>{label}</Text>
+      <Text style={{ color: primary ? (dark ? "#0b1322" : "#fff") : dark ? "#fff" : colors.navy, fontWeight: "700", fontSize: 16 }}>{label}</Text>
     </Pressable>
   );
   const input = {
@@ -161,5 +167,5 @@ export default function Account() {
 
 const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-  btn: { borderRadius: 999, paddingVertical: 13, alignItems: "center" },
+  btn: { borderRadius: 999, paddingVertical: 14, minHeight: 48, alignItems: "center" },
 });

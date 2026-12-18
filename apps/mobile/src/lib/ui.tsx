@@ -57,8 +57,10 @@ export function Card({
     <>
       <View style={styles.cardHead}>
         <Text style={[styles.cardTitle, { color: colors.ink }]}>{title}</Text>
-        {trailing}
-        {onPress ? <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text> : null}
+        <View style={styles.cardEnd}>
+          {trailing}
+          {onPress ? <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text> : null}
+        </View>
       </View>
       {meta ? <Text style={{ color: colors.muted }}>{meta}</Text> : null}
       {body ? <Text style={{ color: colors.ink }}>{body}</Text> : null}
@@ -75,5 +77,6 @@ export function Card({
 const styles = StyleSheet.create({
   screen: { padding: 16, gap: 12 },
   cardTitle: { fontSize: 17, fontWeight: "700", flexShrink: 1 },
+  cardEnd: { flexDirection: "row", alignItems: "center", gap: 10 },
   cardHead: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
 });
