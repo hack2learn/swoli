@@ -9,11 +9,6 @@ locals {
     staging    = { role = "swoli-github-deploy-staging", state = data.terraform_remote_state.staging.outputs }
     production = { role = "swoli-github-deploy-prod", state = data.terraform_remote_state.prod.outputs }
   }
-
-  # Accepted while the staging workflow moves from the main branch to the staging environment.
-  transitional_subs = {
-    staging = ["${local.repo_sub}:ref:refs/heads/main"]
-  }
 }
 
 data "aws_caller_identity" "current" {}
@@ -66,7 +61,7 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = concat(["${local.repo_sub}:environment:${each.key}"], lookup(local.transitional_subs, each.key, []))
+      values   = ["${local.repo_sub}:environment:${each.key}"]
     }
   }
 }
