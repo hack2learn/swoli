@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
+import { Heart } from "../../../lib/heart";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
@@ -269,6 +270,7 @@ export default function Meetings() {
           ]
             .filter(Boolean)
             .join(" · ")}
+          trailing={<Heart id={m.id} />}
           onPress={() => router.push(`/meetings/${m.id}`)}
         />
       ))}

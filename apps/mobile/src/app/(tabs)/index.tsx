@@ -139,6 +139,15 @@ export default function Home() {
         <View style={tablet && landscape ? styles.left : undefined}>{plate}</View>
         <View style={tablet && landscape ? styles.right : undefined}>{cards}</View>
       </ScrollView>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={locale === "es" ? "Cuenta" : "Account"}
+        onPress={() => router.push("/account")}
+        hitSlop={8}
+        style={{ position: "absolute", top: insets.top + 8, right: 16, width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: dark ? "rgba(13,27,52,0.7)" : "rgba(205,215,232,0.8)" }}
+      >
+        <Text style={{ fontSize: 20 }}>👤</Text>
+      </Pressable>
       <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
     </View>
   );

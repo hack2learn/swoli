@@ -41,12 +41,14 @@ export function Card({
   body,
   meta,
   onPress,
+  trailing,
   children,
 }: {
   title: string;
   body?: string;
   meta?: string;
   onPress?: () => void;
+  trailing?: ReactNode;
   children?: ReactNode;
 }) {
   const { colors, dark } = useApp();
@@ -55,6 +57,7 @@ export function Card({
     <>
       <View style={styles.cardHead}>
         <Text style={[styles.cardTitle, { color: colors.ink }]}>{title}</Text>
+        {trailing}
         {onPress ? <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text> : null}
       </View>
       {meta ? <Text style={{ color: colors.muted }}>{meta}</Text> : null}
