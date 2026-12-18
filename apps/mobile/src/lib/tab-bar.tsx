@@ -14,6 +14,7 @@ export const TABS = {
   meetings: { en: "Meetings", es: "Reuniones", icon: "people" },
   activities: { en: "Activities", es: "Actividades", icon: "compass" },
   learn: { en: "Learn", es: "Aprender", icon: "book" },
+  account: { en: "Account", es: "Cuenta", icon: "person" },
 } as const satisfies Record<string, { en: string; es: string; icon: string }>;
 
 /** Sub-tabs shown in the segmented control above the bar. The first one is the default. */
@@ -229,8 +230,10 @@ export function TabBar({ state, navigateToTab }: Props) {
           style={[
             styles.inner,
             {
-              backgroundColor: dark ? "#24365e" : "#e8eefb",
-              borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)",
+              backgroundColor: dark ? "#0e1730" : "#e8eefb",
+              borderColor: dark ? "rgba(0,0,0,0.5)" : "rgba(13,47,107,0.12)",
+              borderTopColor: dark ? "rgba(0,0,0,0.7)" : "rgba(13,47,107,0.12)",
+              borderBottomColor: dark ? "rgba(255,255,255,0.12)" : "rgba(13,47,107,0.12)",
             },
           ]}
           onLayout={(e) => pill.setWidth((e.nativeEvent.layout.width - 8) / routes.length)}
@@ -241,7 +244,7 @@ export function TabBar({ state, navigateToTab }: Props) {
                 styles.navPill,
                 {
                   width: pill.width,
-                  backgroundColor: dark ? "rgba(255,255,255,0.18)" : "rgba(26,77,165,0.15)",
+                  backgroundColor: dark ? "rgba(255,255,255,0.16)" : "rgba(26,77,165,0.15)",
                   transform: [{ translateX: pill.x }],
                 },
               ]}
@@ -262,10 +265,10 @@ export function TabBar({ state, navigateToTab }: Props) {
               >
                 <Ionicons
                   name={(on ? tab.icon : `${tab.icon}-outline`) as IconName}
-                  size={24}
+                  size={22}
                   color={on ? (dark ? "#ffffff" : colors.navy) : ink}
                 />
-                <Text style={[styles.navLabel, { color: ink, opacity: on ? 1 : 0.75 }]}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.navLabel, { color: ink, opacity: on ? 1 : 0.75 }]}>
                   {label}
                 </Text>
               </Pressable>
@@ -302,6 +305,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
   },
   navPill: { position: "absolute", top: 4, bottom: 4, left: 4, borderRadius: 20 },
-  navItem: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2, minHeight: 56 },
-  navLabel: { fontSize: 12, fontWeight: "600" },
+  navItem: { flex: 1, paddingHorizontal: 2, alignItems: "center", justifyContent: "center", gap: 2, minHeight: 56 },
+  navLabel: { fontSize: 11, fontWeight: "600" },
 });

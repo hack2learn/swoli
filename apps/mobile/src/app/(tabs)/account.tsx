@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { router } from "expo-router";
-import { Screen } from "../lib/ui";
-import { Glass, useAccessibility } from "../lib/glass";
-import { useApp } from "../lib/app";
-import { useAccount } from "../lib/account";
+import { Screen } from "../../lib/ui";
+import { Glass, useAccessibility } from "../../lib/glass";
+import { useApp } from "../../lib/app";
+import { useAccount } from "../../lib/account";
 
 const T = {
   en: {
@@ -76,7 +75,6 @@ export default function Account() {
     if (r.error) return setError(t.errors[r.error] ?? t.errors.generic);
     setPass("");
     if (r.recoveryCodes?.length) setCodes(r.recoveryCodes);
-    else router.back();
   };
 
   const button = (label: string, onPress: () => void, primary = true) => (
@@ -113,14 +111,14 @@ export default function Account() {
               <Text selectable style={{ color: colors.ink, fontFamily: "Courier", fontSize: 16, lineHeight: 24 }}>
                 {codes.join("\n")}
               </Text>
-              {button(t.done, () => router.back())}
+              {button(t.done, () => setCodes(null))}
             </>
           ) : user ? (
             <>
               <Text style={{ color: colors.ink, fontSize: 16 }}>
                 {t.as} <Text style={{ fontWeight: "800" }}>{user}</Text>
               </Text>
-              {button(t.out, () => signOut().then(() => router.back()), false)}
+              {button(t.out, () => signOut(), false)}
             </>
           ) : (
             <>
@@ -156,11 +154,6 @@ export default function Account() {
           )}
         </View>
       </Glass>
-      {!codes ? (
-        <Pressable accessibilityRole="button" onPress={() => router.back()} style={{ alignSelf: "center", padding: 8 }}>
-          <Text style={{ color: colors.navy, fontWeight: "700" }}>{t.back}</Text>
-        </Pressable>
-      ) : null}
     </Screen>
   );
 }
