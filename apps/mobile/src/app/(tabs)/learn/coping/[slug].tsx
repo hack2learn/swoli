@@ -16,16 +16,16 @@ export default function CopingGuide() {
       <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: "800", color: colors.navy }}>
         {title}
       </Text>
-      <Text style={{ color: colors.ink, fontSize: 16 }}>{localized(guide.intro, locale)}</Text>
       <Glass dark={dark} solid={false}>
+        <Text style={{ color: colors.ink, fontSize: 16, paddingBottom: 8 }}>{localized(guide.intro, locale)}</Text>
         {guide.steps.map((step, i) => (
           <Text key={i} style={{ color: colors.ink, fontSize: 16, paddingVertical: 6 }}>
             <Text style={{ fontWeight: "800", color: colors["green-text"] }}>{i + 1}. </Text>
             {localized(step, locale)}
           </Text>
         ))}
+        <Text style={{ color: colors.ink, fontSize: 16, paddingTop: 8 }}>{localized(guide.closing, locale)}</Text>
       </Glass>
-      <Text style={{ color: colors.ink, fontSize: 16 }}>{localized(guide.closing, locale)}</Text>
     </Screen>
   );
 }
