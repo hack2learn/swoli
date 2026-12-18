@@ -168,6 +168,9 @@ const nav = [
           </svg>
           <span>{messages.nav.help}</span>
         </a>
+        <AddictionSelect />
+        <LanguageSelect />
+        <DisplayMenu />
         <a
           class="account-link"
           href={localePath(locale, Astro.locals.user ? "/account" : "/login")}
@@ -181,9 +184,6 @@ const nav = [
             />
           </svg>
         </a>
-        <AddictionSelect />
-        <LanguageSelect />
-        <DisplayMenu />
       </div>
     </header>
 
