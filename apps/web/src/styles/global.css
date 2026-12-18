@@ -359,9 +359,14 @@ button:hover {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 0.55rem 1.25rem;
-  margin-top: 1.5rem;
+  padding: 0.3rem 1rem;
+  margin-top: 1.25rem;
   box-shadow: var(--shadow-card);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.filter-banner p {
+  margin: 0;
 }
 
 .cards {
