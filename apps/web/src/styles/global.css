@@ -1483,7 +1483,7 @@ button.secondary:hover {
 .chip-count {
   font-size: max(0.78rem, var(--min-text));
   font-weight: 800;
-  opacity: 0.8;
+  color: var(--muted);
 }
 
 /* Today's reading */
@@ -2561,4 +2561,53 @@ h3,
     width: 16px;
     height: 16px;
   }
+}
+
+.account-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.4rem 0.6rem;
+  white-space: nowrap;
+}
+.account-link:hover {
+  text-decoration: underline;
+}
+.page-narrow {
+  max-width: 32rem;
+}
+.page-narrow .stack {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.page-narrow label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+.page-narrow input {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: inherit;
+}
+.page-narrow small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.form-error {
+  color: var(--help);
+  font-weight: 600;
+}
+.recovery-codes {
+  columns: 2;
+  list-style: none;
+  padding: 0;
+  font-size: 1.1rem;
+}
+.recovery-codes li {
+  padding: 0.25rem 0;
 }

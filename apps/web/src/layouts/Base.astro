@@ -155,6 +155,12 @@ const nav = [
           ))}
         </nav>
         <a
+          class="account-link"
+          href={localePath(locale, Astro.locals.user ? "/account" : "/login")}
+        >
+          {Astro.locals.user ? messages.account.account : messages.account.signIn}
+        </a>
+        <a
           class="help-button"
           href={localePath(locale, "/help")}
           aria-label={messages.nav.helpTitle}

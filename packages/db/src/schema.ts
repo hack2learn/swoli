@@ -141,6 +141,8 @@ export const users = pgTable(
     id: bigserial("id", { mode: "number" }).primaryKey(),
     /** Lower-case, so names are unique regardless of case. */
     username: text("username").notNull(),
+    /** scrypt hash with its own salt and parameters; never the password. */
+    passwordHash: text("password_hash").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -185,4 +187,18 @@ export const meetingFavorites = pgTable(
     uniqueIndex("meeting_favorites_uq").on(t.userId, t.meetingId),
     index("meeting_favorites_meeting_idx").on(t.meetingId),
   ],
+);
+
+/** One-time codes for getting back into an account. Only hashes are kept. */
+export const recoveryCodes = pgTable(
+  "recovery_codes",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    userId: bigint("user_id", { mode: "number" })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+  },
+  (t) => [index("recovery_codes_user_idx").on(t.userId)],
 );

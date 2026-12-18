@@ -8,6 +8,9 @@ import {
 } from "./i18n/locales.ts";
 import { DISPLAY_COOKIE, parseDisplay } from "./lib/display.ts";
 import { COUNTRY_COOKIE, parseCountryChoice } from "./lib/country.ts";
+import { SESSION_COOKIE } from "./lib/auth.ts";
+import { sessionUser } from "./lib/auth-actions.ts";
+import { databaseConfigured } from "@swoli/db";
 import { ADDICTION_COOKIE, parseAddictionCookie } from "./lib/preferences.ts";
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -53,6 +56,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.addiction = parseAddictionCookie(
     context.cookies.get(ADDICTION_COOKIE)?.value,
   );
+
+  // The mobile app sends its session as a Bearer token; the website uses the cookie.
+  const bearer = context.request.headers
+    .get("authorization")
+    ?.match(/^Bearer (.+)$/)?.[1];
+  const token = bearer ?? context.cookies.get(SESSION_COOKIE)?.value ?? null;
+  context.locals.sessionToken = token;
+  context.locals.user = null;
+  if (token && databaseConfigured()) {
+    try {
+      context.locals.user = await sessionUser(token);
+    } catch {
+      // A database problem must not break pages for signed-out content.
+    }
+  }
 
   context.locals.display = parseDisplay(
     context.cookies.get(DISPLAY_COOKIE)?.value,

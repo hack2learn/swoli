@@ -1,0 +1,62 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getMessages, localePath } from "../../i18n/index.ts";
+import { recover } from "../../lib/auth-actions.ts";
+import { sameOrigin } from "../../lib/auth.ts";
+import { setSessionCookie } from "../../lib/auth-api.ts";
+
+const locale = Astro.locals.locale;
+const a = getMessages(locale).account;
+
+let error: keyof typeof a.errors | null = null;
+let username = "";
+let codes: string[] | null = null;
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  username = String(form.get("username") ?? "");
+  if (!sameOrigin(Astro.request, Astro.url)) error = "generic";
+  else {
+    try {
+      const result = await recover(username, form.get("code"), form.get("password"));
+      if (result.ok) {
+        setSessionCookie(Astro.cookies, result.token, result.expiresAt);
+        codes = result.recoveryCodes ?? null;
+      } else error = result.error;
+    } catch {
+      error = "generic";
+    }
+  }
+}
+---
+
+<Base title={a.recoverTitle} description={a.recoverLead}>
+  <div class="wrap page-narrow">
+    {codes ? (
+      <>
+        <h1>{a.codesTitle}</h1>
+        <p>{a.codesLead}</p>
+        <ul class="recovery-codes">{codes.map((c) => <li><code>{c}</code></li>)}</ul>
+        <a class="button" href={localePath(locale, "/account")}>{a.codesDone}</a>
+      </>
+    ) : (
+      <>
+        <h1>{a.recoverTitle}</h1>
+        <p>{a.recoverLead}</p>
+        {error && <p role="alert" class="form-error">{a.errors[error]}</p>}
+        <form method="post" class="stack">
+          <label>{a.username}
+            <input name="username" value={username} autocomplete="username" autocapitalize="none" spellcheck="false" required />
+          </label>
+          <label>{a.recoveryCode}
+            <input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
+          </label>
+          <label>{a.newPassword}
+            <input name="password" type="password" autocomplete="new-password" minlength="10" required />
+            <small>{a.passwordHint}</small>
+          </label>
+          <button type="submit" class="button">{a.resetPassword}</button>
+        </form>
+      </>
+    )}
+  </div>
+</Base>
