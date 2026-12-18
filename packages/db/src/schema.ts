@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   bigserial,
   boolean,
   customType,
@@ -131,4 +132,57 @@ export const healthTopics = pgTable(
       .defaultNow(),
   },
   (t) => [uniqueIndex("health_topics_slug_language_uq").on(t.slug, t.language)],
+);
+
+/** A sign-in name only: no real name, no email. */
+export const users = pgTable(
+  "users",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    /** Lower-case, so names are unique regardless of case. */
+    username: text("username").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [uniqueIndex("users_username_uq").on(t.username)],
+);
+
+/** Only a hash of the random session token is stored. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    userId: bigint("user_id", { mode: "number" })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("sessions_token_hash_uq").on(t.tokenHash),
+    index("sessions_user_idx").on(t.userId),
+  ],
+);
+
+export const meetingFavorites = pgTable(
+  "meeting_favorites",
+  {
+    userId: bigint("user_id", { mode: "number" })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    meetingId: bigint("meeting_id", { mode: "number" })
+      .notNull()
+      .references(() => meetings.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("meeting_favorites_uq").on(t.userId, t.meetingId),
+    index("meeting_favorites_meeting_idx").on(t.meetingId),
+  ],
 );

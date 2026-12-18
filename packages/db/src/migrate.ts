@@ -79,6 +79,14 @@ export async function handler() {
       `ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO ${appUser}`,
     );
 
+    // The website writes only these account tables.
+    await client.query(
+      `GRANT SELECT, INSERT, UPDATE, DELETE ON users, sessions, meeting_favorites TO ${appUser}`,
+    );
+    await client.query(
+      `GRANT USAGE ON SEQUENCE users_id_seq, sessions_id_seq TO ${appUser}`,
+    );
+
     for (const a of ADDICTIONS) {
       await db
         .insert(addictions)

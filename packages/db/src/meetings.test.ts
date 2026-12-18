@@ -137,4 +137,20 @@ describe("buildPointsSql", () => {
     );
     expect(points({}, 99999).params).toContain(1000);
   });
+
+  it("puts a signed-in user's favorites first, before the time order", () => {
+    const { sql, params } = build({
+      userId: 42,
+      now: { weekday: 1, time: "10:00" },
+    });
+    expect(sql).toMatch(/ORDER BY \(EXISTS \(SELECT 1 FROM meeting_favorites/);
+    expect(sql).toMatch(/\) DESC, \(\(m\.weekday/);
+    expect(sql).toContain("AS is_favorite");
+    expect(params).toContain(42);
+  });
+
+  it("has no favorites logic for visitors who are not signed in", () => {
+    const { sql } = build({ now: { weekday: 1, time: "10:00" } });
+    expect(sql).not.toContain("meeting_favorites");
+  });
 });
