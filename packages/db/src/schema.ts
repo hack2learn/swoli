@@ -202,3 +202,9 @@ export const recoveryCodes = pgTable(
   },
   (t) => [index("recovery_codes_user_idx").on(t.userId)],
 );
+
+/** Sign-up challenges already solved, so a solution cannot be used twice. Kept until they expire. */
+export const usedChallenges = pgTable("used_challenges", {
+  id: text("id").primaryKey(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});

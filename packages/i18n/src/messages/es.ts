@@ -582,6 +582,7 @@ export const es: Messages = {
       credentials: "Usuario o contraseña incorrectos.",
       recovery: "Ese usuario o código de recuperación no funcionó.",
       tooMany: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      captcha: "No pudimos confirmar que no eres un robot. Asegúrate de tener JavaScript activado e inténtalo de nuevo.",
       generic: "Algo salió mal. Inténtalo de nuevo.",
     },
   },

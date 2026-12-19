@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import * as SecureStore from "expo-secure-store";
+import type { Challenge } from "altcha-lib";
+import { solveCaptcha } from "./captcha";
 import { API_ORIGIN } from "./origin";
 
 const KEY = "swoli-session";
@@ -63,9 +65,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       .finally(() => setReady(true));
   }, [load]);
 
-  const finish = async (path: string, username: string, password: string) => {
+  const finish = async (path: string, username: string, password: string, extra: Record<string, unknown> = {}) => {
     try {
-      const r = await call(path, { method: "POST", body: JSON.stringify({ username, password }) });
+      const r = await call(path, { method: "POST", body: JSON.stringify({ username, password, ...extra }) });
       if (!r.ok || typeof r.data.token !== "string") return { error: String(r.data.error ?? "generic") };
       token = r.data.token;
       await SecureStore.setItemAsync(KEY, token);
@@ -81,7 +83,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     favorites,
     ready,
     signIn: (u, p) => finish("/api/v1/auth/login", u, p),
-    signUp: (u, p) => finish("/api/v1/auth/signup", u, p),
+    signUp: async (u, p) => {
+      try {
+        const c = await call("/api/v1/auth/challenge");
+        const altcha = c.ok ? await solveCaptcha(c.data as unknown as Challenge) : null;
+        if (!altcha) return { error: "captcha" };
+        return finish("/api/v1/auth/signup", u, p, { altcha });
+      } catch {
+        return { error: "generic" };
+      }
+    },
     signOut: async () => {
       await call("/api/v1/auth/logout", { method: "POST" }).catch(() => {});
       token = null;
