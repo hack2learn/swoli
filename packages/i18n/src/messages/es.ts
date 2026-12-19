@@ -541,6 +541,27 @@ export const es: Messages = {
   footer: {
     text: "Sin rastreadores ni anuncios. Tus elecciones de tema e idioma se guardan solo en cookies en tu navegador.",
     aboutLink: "Acerca de y privacidad",
+    feedbackLink: "Enviar comentarios",
+  },
+  feedback: {
+    title: "Enviar comentarios",
+    lead: "Cuéntanos qué funciona, qué no, o qué te gustaría ver. Leemos todos los mensajes.",
+    message: "Tus comentarios",
+    email: "Tu correo (opcional)",
+    emailHint: "Solo si quieres una respuesta. No lo usamos para nada más.",
+    send: "Enviar comentarios",
+    privacy:
+      "Tu mensaje se envía por correo al equipo de Sober Way of Life. No lo guardamos en este sitio. No incluyas datos que no quieras compartir.",
+    sentTitle: "Gracias",
+    sentLead: "Tus comentarios se enviaron.",
+    errors: {
+      message: "Escribe un mensaje de hasta 5.000 caracteres.",
+      email:
+        "Esa dirección de correo no parece correcta. Corrígela o déjala vacía.",
+      captcha:
+        "No pudimos confirmar que no eres un robot. Asegúrate de tener JavaScript activado e inténtalo de nuevo.",
+      generic: "Algo salió mal. Inténtalo de nuevo.",
+    },
   },
   account: {
     saveMeeting: "Guardar esta reunión",

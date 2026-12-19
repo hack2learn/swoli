@@ -527,6 +527,26 @@ export const en: Messages = {
   footer: {
     text: "No trackers, no ads. Your topic and language choices are stored only in cookies in your browser.",
     aboutLink: "About & privacy",
+    feedbackLink: "Send feedback",
+  },
+  feedback: {
+    title: "Send feedback",
+    lead: "Tell us what works, what doesn't, or what you'd like to see. We read every message.",
+    message: "Your feedback",
+    email: "Your email (optional)",
+    emailHint: "Only if you want a reply. We use it for nothing else.",
+    send: "Send feedback",
+    privacy:
+      "Your message is emailed to the Sober Way of Life team. We don't store it on this site. Please leave out details you don't want to share.",
+    sentTitle: "Thank you",
+    sentLead: "Your feedback was sent.",
+    errors: {
+      message: "Write a message of up to 5,000 characters.",
+      email: "That email address doesn't look right. Fix it or leave it empty.",
+      captcha:
+        "We couldn't confirm you're not a bot. Make sure JavaScript is on and try again.",
+      generic: "Something went wrong. Try again.",
+    },
   },
   account: {
     saveMeeting: "Save this meeting",

@@ -203,7 +203,13 @@ const nav = [
       <div class="wrap">
         <p>
           {messages.footer.text}
-          <a href={localePath(locale, "/about")}>{messages.footer.aboutLink}</a>
+          <a href={localePath(locale, "/about")}>
+            {messages.footer.aboutLink}
+          </a>{" "}
+          ·
+          <a href={localePath(locale, "/feedback")}>
+            {messages.footer.feedbackLink}
+          </a>
         </p>
       </div>
     </footer>

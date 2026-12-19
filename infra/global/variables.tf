@@ -17,3 +17,9 @@ variable "contact" {
     country_code   = string # ISO 3166-1 alpha-2, e.g. US
   })
 }
+
+variable "feedback_to" {
+  description = "Inbox that receives the website's feedback form. Keep in step with feedback_to in modules/app."
+  type        = string
+  default     = "soberwayoflife.org@gmail.com"
+}

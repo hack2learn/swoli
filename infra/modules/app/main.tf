@@ -113,6 +113,35 @@ resource "aws_iam_role_policy" "web" {
   policy = data.aws_iam_policy_document.web.json
 }
 
+# The feedback form may send only from mail_from and only to feedback_to, so the role cannot be used to spam.
+data "aws_iam_policy_document" "web_feedback" {
+  statement {
+    actions = ["ses:SendEmail"]
+    resources = [
+      "arn:aws:ses:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:identity/${split("@", var.mail_from)[1]}",
+      "arn:aws:ses:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:identity/${var.feedback_to}",
+    ]
+
+    condition {
+      test     = "StringEquals"
+      variable = "ses:FromAddress"
+      values   = [var.mail_from]
+    }
+
+    condition {
+      test     = "ForAllValues:StringEquals"
+      variable = "ses:Recipients"
+      values   = [var.feedback_to]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "web_feedback" {
+  name   = "send-feedback"
+  role   = aws_iam_role.web.id
+  policy = data.aws_iam_policy_document.web_feedback.json
+}
+
 resource "aws_cloudwatch_log_group" "web" {
   name              = "/aws/lambda/${var.name}-web"
   retention_in_days = var.log_retention_days
@@ -153,6 +182,8 @@ resource "aws_lambda_function" "web" {
       NODE_EXTRA_CA_CERTS          = "/var/task/rds-global-bundle.pem"
       MAP_REGION                   = data.aws_region.current.region
       MAP_API_KEY                  = var.map_api_key == null ? "" : var.map_api_key
+      MAIL_FROM                    = var.mail_from
+      FEEDBACK_TO                  = var.feedback_to
     }
   }
 
