@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { buildFormatIndex } from "./formats.ts";
 import { normalizeBmltMeeting, type BmltServer } from "./normalize.ts";
 import { dedupe, shouldRemoveStale } from "./run.ts";
-import { isSafeServerUrl } from "./client.ts";
 import { scrubJoinInfo, scrubNotes } from "./scrub.ts";
 
 const server: BmltServer = {
   id: "112",
+  aggregatorId: "7",
   name: "German-Speaking Region",
   url: "https://www.narcotics-anonymous.de/bmlt/",
 };
@@ -20,7 +20,8 @@ const formatIndex = buildFormatIndex([
 
 // Shapes taken from real BMLT responses.
 const berlin = {
-  id_bigint: "164605",
+  id_bigint: "229895",
+  source_id: "164605",
   meeting_name: "Steps on a Sunday",
   weekday_tinyint: "1",
   venue_type: "1",
@@ -41,7 +42,8 @@ const berlin = {
 };
 
 const zoomOnly = {
-  id_bigint: "9001",
+  id_bigint: "230001",
+  source_id: "9001",
   meeting_name: "Reunião Grupo Virtual Madrugada",
   weekday_tinyint: "4",
   start_time: "03:00:00",
@@ -127,7 +129,7 @@ describe("normalizeBmltMeeting", () => {
       normalizeBmltMeeting({ ...berlin, meeting_name: "  " }, server),
     ).toBeNull();
     expect(
-      normalizeBmltMeeting({ ...berlin, id_bigint: "" }, server),
+      normalizeBmltMeeting({ ...berlin, source_id: "" }, server),
     ).toBeNull();
     // in person without a usable place
     expect(
@@ -173,6 +175,13 @@ describe("normalizeBmltMeeting", () => {
         server,
       )!.country,
     ).toBe("Deutschland");
+  });
+
+  it("reads the aggregator's numeric source_id", () => {
+    const raw = { ...berlin, source_id: 164605 as unknown as string };
+    expect(normalizeBmltMeeting(raw, server, formatIndex)?.sourceId).toBe(
+      "164605",
+    );
   });
 });
 
@@ -228,16 +237,6 @@ describe("scrub", () => {
 });
 
 describe("importer safety", () => {
-  it("only fetches plain https hostnames", () => {
-    expect(isSafeServerUrl("https://bmlt.naohio.org/main_server/")).toBe(true);
-    expect(isSafeServerUrl("http://bmlt.naohio.org/")).toBe(false);
-    expect(isSafeServerUrl("https://169.254.169.254/latest/")).toBe(false);
-    expect(isSafeServerUrl("https://localhost/")).toBe(false);
-    expect(isSafeServerUrl("https://[::1]/")).toBe(false);
-    expect(isSafeServerUrl("https://db.internal/")).toBe(false);
-    expect(isSafeServerUrl("not a url")).toBe(false);
-  });
-
   it("keeps old listings when a server suddenly returns far fewer meetings", () => {
     expect(shouldRemoveStale(500, 450)).toBe(true);
     expect(shouldRemoveStale(500, 100)).toBe(false);

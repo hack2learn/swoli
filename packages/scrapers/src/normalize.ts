@@ -18,12 +18,15 @@ import {
 } from "./scrub.ts";
 
 export interface BmltServer {
+  /** The server's id in the aggregator's server list (`sourceId`); meetings are stored under `bmlt:<id>`. */
   id: string;
+  /** The server's id inside the aggregator, used to ask for its meetings and formats. */
+  aggregatorId: string;
   name: string;
   url: string;
 }
 
-/** A meeting as returned by a BMLT root server. Every value is a string, and any may be missing or empty. */
+/** A meeting as returned by the BMLT aggregator. Values are strings except `source_id` (a JSON number), and any may be missing or empty. */
 export type BmltMeeting = Record<string, string | undefined>;
 
 export interface NormalizedMeeting {
@@ -121,7 +124,8 @@ export function normalizeBmltMeeting(
   server: BmltServer,
   formatIndex: FormatIndex = emptyFormatIndex(),
 ): NormalizedMeeting | null {
-  const sourceId = raw.id_bigint?.trim();
+  // The aggregator renumbers `id_bigint`; `source_id` is the id on the meeting's own server, so stored listings keep their ids.
+  const sourceId = String(raw.source_id ?? "").trim();
   const name = text(raw.meeting_name);
   const weekday = Number(raw.weekday_tinyint) - 1; // BMLT: 1 = Sunday
   const start = raw.start_time?.match(/^(\d{2}):(\d{2})/);
