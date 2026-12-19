@@ -35,7 +35,8 @@ interface AccountState {
 
 const Ctx = createContext<AccountState | null>(null);
 
-async function call(path: string, init: RequestInit = {}) {
+/** JSON request to the app's API with the session's Bearer token. */
+export async function call(path: string, init: RequestInit = {}) {
   const res = await fetch(`${API_ORIGIN}${path}`, {
     ...init,
     headers: {

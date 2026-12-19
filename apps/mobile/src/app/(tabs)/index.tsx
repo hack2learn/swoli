@@ -17,6 +17,7 @@ import { TAB_BAR_SPACE } from "../../lib/tab-bar";
 import { TodayReadings } from "../../lib/readings";
 import { TopicBanner } from "../../lib/topic-picker";
 import { PrivacySheet, privacyLabel } from "../../lib/privacy-sheet";
+import { FeedbackSheet } from "../../lib/feedback-sheet";
 import { Backdrop, Glass, useAccessibility } from "../../lib/glass";
 
 type Key = "meetings" | "resources" | "activities";
@@ -77,7 +78,7 @@ export default function Home() {
   const { width, height } = useWindowDimensions();
   const { reduceMotion, solid } = useAccessibility();
   const tilt = useTilt(!reduceMotion);
-  const [privacy, setPrivacy] = useState(false);
+  const [sheet, setSheet] = useState<"privacy" | "feedback" | null>(null);
   const tablet = Math.min(width, height) >= 600;
   const landscape = width > height;
   const ink = dark ? "#ffffff" : "#0d2f6b";
@@ -87,6 +88,13 @@ export default function Home() {
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   };
+  const pill = [
+    styles.pill,
+    {
+      borderColor: dark ? "rgba(255,255,255,0.3)" : "rgba(13,47,107,0.2)",
+      backgroundColor: dark ? "rgba(13,27,52,0.7)" : "rgba(255,255,255,0.8)",
+    },
+  ];
 
   const card = (key: Key, big = false) => (
     <Glass
@@ -164,23 +172,26 @@ export default function Home() {
       <Glass dark={dark} solid={solid}>
         <TodayReadings />
       </Glass>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setPrivacy(true)}
-        style={[
-          styles.pill,
-          {
-            borderColor: dark ? "rgba(255,255,255,0.3)" : "rgba(13,47,107,0.2)",
-            backgroundColor: dark
-              ? "rgba(13,27,52,0.7)"
-              : "rgba(255,255,255,0.8)",
-          },
-        ]}
-      >
-        <Text style={{ color: ink, fontWeight: "700" }}>
-          🔒 {privacyLabel(locale)}
-        </Text>
-      </Pressable>
+      <View style={styles.pills}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setSheet("privacy")}
+          style={pill}
+        >
+          <Text style={{ color: ink, fontWeight: "700" }}>
+            🔒 {privacyLabel(locale)}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setSheet("feedback")}
+          style={pill}
+        >
+          <Text style={{ color: ink, fontWeight: "700" }}>
+            💬 {messages.footer.feedbackLink}
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 
@@ -201,7 +212,11 @@ export default function Home() {
           {cards}
         </View>
       </ScrollView>
-      <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
+      <PrivacySheet open={sheet === "privacy"} onClose={() => setSheet(null)} />
+      <FeedbackSheet
+        open={sheet === "feedback"}
+        onClose={() => setSheet(null)}
+      />
     </View>
   );
 }
@@ -251,6 +266,12 @@ const styles = StyleSheet.create({
   },
   bigTitle: { fontSize: 22, fontWeight: "800" },
   cardTitle: { fontSize: 18, fontWeight: "700" },
+  pills: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 10,
+  },
   pill: {
     alignSelf: "center",
     borderWidth: 1,
