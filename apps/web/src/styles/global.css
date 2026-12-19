@@ -2611,6 +2611,14 @@ h3,
   color: var(--help);
   font-weight: 600;
 }
+/* Fixed dark text: the orange background stays the same in light and dark themes. */
+.warning-note {
+  background: #ff9966;
+  color: #1f1300;
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+}
 .recovery-codes {
   columns: 2;
   list-style: none;
