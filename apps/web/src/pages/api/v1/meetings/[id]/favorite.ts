@@ -8,7 +8,8 @@ import { allowed, json } from "../../../../../lib/auth-api.ts";
  */
 export const POST: APIRoute = async ({ request, locals, params, url }) => {
   const id = Number(params.id);
-  if (!Number.isInteger(id) || id < 1) return json({ error: "bad-request" }, 400);
+  if (!Number.isInteger(id) || id < 1)
+    return json({ error: "bad-request" }, 400);
   if (!allowed(request, url)) return json({ error: "forbidden" }, 403);
   if (!locals.user) return json({ error: "signin" }, 401);
   if (!databaseConfigured()) return json({ error: "unavailable" }, 503);
@@ -30,7 +31,8 @@ export const POST: APIRoute = async ({ request, locals, params, url }) => {
   }
 
   if (on) {
-    if (!(await addFavorite(locals.user.id, id))) return json({ error: "not-found" }, 404);
+    if (!(await addFavorite(locals.user.id, id)))
+      return json({ error: "not-found" }, 404);
   } else {
     await removeFavorite(locals.user.id, id);
   }

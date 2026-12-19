@@ -52,6 +52,9 @@ export const LIGHT: Tokens = {
   "amber-text": "#7a4b00",
   "note-bg": "#fff8e1",
   "note-line": "#f5d77a",
+  // Same orange note in every theme, with dark text
+  "warning-bg": "#ff9966",
+  "warning-text": "#1f1300",
   "online-bg": "#e3f0ff",
   "online-text": "#124a8f",
   "teal-bg": "#d9f2ee",
@@ -121,6 +124,8 @@ export const DARK: Tokens = {
   "amber-text": "#ffd98a",
   "note-bg": "#3a3010",
   "note-line": "#6b5a1c",
+  "warning-bg": "#ff9966",
+  "warning-text": "#1f1300",
   "online-bg": "#18305c",
   "online-text": "#a6cdff",
   "teal-bg": "#0f3a36",

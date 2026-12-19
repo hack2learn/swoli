@@ -1,5 +1,14 @@
 import { useEffect } from "react";
-import { Animated, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Animated,
+  Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useApp } from "./app";
 import { useDragToClose } from "./drag-sheet";
 import { TAB_BAR_SPACE } from "./tab-bar";
@@ -31,7 +40,13 @@ const TEXT = {
   },
 } as const;
 
-export function PrivacySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function PrivacySheet({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
   const { locale, colors } = useApp();
   const t = locale === "es" ? TEXT.es : TEXT.en;
   const sheet = useDragToClose(onClose);
@@ -39,8 +54,17 @@ export function PrivacySheet({ open, onClose }: { open: boolean; onClose: () => 
     if (open) sheet.show();
   }, [open, sheet]);
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={() => sheet.dismiss()}>
-      <Pressable style={styles.backdrop} accessibilityLabel={t.close} onPress={() => sheet.dismiss()} />
+    <Modal
+      visible={open}
+      transparent
+      animationType="fade"
+      onRequestClose={() => sheet.dismiss()}
+    >
+      <Pressable
+        style={styles.backdrop}
+        accessibilityLabel={t.close}
+        onPress={() => sheet.dismiss()}
+      />
       <View style={styles.bottom} pointerEvents="box-none">
         <Animated.View
           accessibilityViewIsModal
@@ -48,28 +72,39 @@ export function PrivacySheet({ open, onClose }: { open: boolean; onClose: () => 
         >
           <View {...sheet.handlers} style={styles.grab}>
             <View style={[styles.handle, { backgroundColor: colors.line }]} />
-            <Text accessibilityRole="header" style={[styles.title, { color: colors.navy }]}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.title, { color: colors.navy }]}
+            >
               {t.title}
             </Text>
           </View>
           <ScrollView contentContainerStyle={{ gap: 10 }}>
             {t.items.map((item) => (
               <Text key={item} style={[styles.item, { color: colors.ink }]}>
-                •  {item}
+                • {item}
               </Text>
             ))}
             <Pressable
               accessibilityRole="link"
-              onPress={() => Linking.openURL(`https://beta.soberwayoflife.org/${locale}/about`)}
+              onPress={() =>
+                Linking.openURL(
+                  `https://beta.soberwayoflife.org/${locale}/about`,
+                )
+              }
             >
-              <Text style={[styles.link, { color: colors.blue }]}>{t.more}</Text>
+              <Text style={[styles.link, { color: colors.blue }]}>
+                {t.more}
+              </Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
               onPress={() => sheet.dismiss()}
               style={[styles.close, { backgroundColor: colors.green }]}
             >
-              <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>{t.close}</Text>
+              <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>
+                {t.close}
+              </Text>
             </Pressable>
           </ScrollView>
           <View style={{ height: TAB_BAR_SPACE - 20 }} />
@@ -84,7 +119,14 @@ export function privacyLabel(locale: string) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.35)" },
+  backdrop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.35)",
+  },
   bottom: { flex: 1, justifyContent: "flex-end" },
   sheet: {
     borderTopLeftRadius: 24,
@@ -102,5 +144,11 @@ const styles = StyleSheet.create({
   title: { fontSize: 20, fontWeight: "800" },
   item: { fontSize: 16, lineHeight: 22 },
   link: { fontSize: 16, fontWeight: "600", paddingVertical: 10 },
-  close: { borderRadius: 12, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  close: {
+    borderRadius: 12,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
 });

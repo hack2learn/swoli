@@ -13,7 +13,11 @@ import {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" },
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex",
+    },
   });
 
 const PAGE_SIZE = 25;
@@ -33,13 +37,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const params = new URLSearchParams();
   for (const key of ["q", "lat", "lng", "r", "when", "venue", "for", "lang"]) {
     const v = body[key];
-    if (typeof v === "string" || typeof v === "number") params.set(key, String(v));
+    if (typeof v === "string" || typeof v === "number")
+      params.set(key, String(v));
   }
-  if (Array.isArray(body.day)) body.day.forEach((d) => params.append("day", String(d)));
-  if (Array.isArray(body.fmt)) body.fmt.slice(0, 40).forEach((f) => typeof f === "string" && params.append("fmt", f));
+  if (Array.isArray(body.day))
+    body.day.forEach((d) => params.append("day", String(d)));
+  if (Array.isArray(body.fmt))
+    body.fmt
+      .slice(0, 40)
+      .forEach((f) => typeof f === "string" && params.append("fmt", f));
   const rawNow = body.now as { weekday?: unknown; time?: unknown } | undefined;
   const now =
-    rawNow && typeof rawNow.weekday === "number" && typeof rawNow.time === "string"
+    rawNow &&
+    typeof rawNow.weekday === "number" &&
+    typeof rawNow.time === "string"
       ? { weekday: rawNow.weekday, time: rawNow.time }
       : undefined;
   const query = parseFinderQuery(params);
@@ -54,10 +65,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
   if (!databaseConfigured()) return json({ error: "unavailable" }, 503);
 
-  const topic = typeof body.topic === "string" && /^[a-z-]{1,40}$/.test(body.topic) ? body.topic : null;
+  const topic =
+    typeof body.topic === "string" && /^[a-z-]{1,40}$/.test(body.topic)
+      ? body.topic
+      : null;
   const page = Math.max(0, Math.min(Number(body.page) || 0, 40));
   try {
-    const visitor = [...visitorLanguages(request.headers.get("accept-language"), locale)];
+    const visitor = [
+      ...visitorLanguages(request.headers.get("accept-language"), locale),
+    ];
     const search = {
       ...toSearch(query, topic, visitor),
       preferLanguages: undefined,

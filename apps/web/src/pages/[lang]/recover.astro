@@ -17,7 +17,11 @@ if (Astro.request.method === "POST") {
   if (!sameOrigin(Astro.request, Astro.url)) error = "generic";
   else {
     try {
-      const result = await recover(username, form.get("code"), form.get("password"));
+      const result = await recover(
+        username,
+        form.get("code"),
+        form.get("password"),
+      );
       if (result.ok) {
         setSessionCookie(Astro.cookies, result.token, result.expiresAt);
         codes = result.recoveryCodes ?? null;
@@ -35,26 +39,62 @@ if (Astro.request.method === "POST") {
       <>
         <h1>{a.codesTitle}</h1>
         <p>{a.codesLead}</p>
-        <ul class="recovery-codes">{codes.map((c) => <li><code>{c}</code></li>)}</ul>
-        <a class="button" href={localePath(locale, "/account")}>{a.codesDone}</a>
+        <ul class="recovery-codes">
+          {codes.map((c) => (
+            <li>
+              <code>{c}</code>
+            </li>
+          ))}
+        </ul>
+        <a class="button" href={localePath(locale, "/account")}>
+          {a.codesDone}
+        </a>
       </>
     ) : (
       <>
         <h1>{a.recoverTitle}</h1>
         <p>{a.recoverLead}</p>
-        {error && <p role="alert" class="form-error">{a.errors[error]}</p>}
+        {error && (
+          <p role="alert" class="form-error">
+            {a.errors[error]}
+          </p>
+        )}
         <form method="post" class="stack">
-          <label>{a.username}
-            <input name="username" value={username} autocomplete="username" autocapitalize="none" spellcheck="false" required />
+          <label>
+            {a.username}
+            <input
+              name="username"
+              value={username}
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            />
           </label>
-          <label>{a.recoveryCode}
-            <input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
+          <label>
+            {a.recoveryCode}
+            <input
+              name="code"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              required
+            />
           </label>
-          <label>{a.newPassword}
-            <input name="password" type="password" autocomplete="new-password" minlength="10" required />
+          <label>
+            {a.newPassword}
+            <input
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="10"
+              required
+            />
             <small>{a.passwordHint}</small>
           </label>
-          <button type="submit" class="button">{a.resetPassword}</button>
+          <button type="submit" class="button">
+            {a.resetPassword}
+          </button>
         </form>
       </>
     )}

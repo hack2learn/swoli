@@ -8,7 +8,8 @@ import { useAccount } from "../../lib/account";
 const T = {
   en: {
     title: "Account",
-    intro: "Optional. Sign in to save meetings; they show first in your list. No email needed.",
+    intro:
+      "Optional. Sign in to save meetings; they show first in your list. No email needed.",
     user: "Username",
     pass: "Password (10+ characters)",
     in: "Sign in",
@@ -18,7 +19,8 @@ const T = {
     out: "Sign out",
     back: "Back",
     as: "Signed in as",
-    codes: "Save these recovery codes. They are the only way to get back in if you forget your password, and are shown once:",
+    codes:
+      "Save these recovery codes. They are the only way to get back in if you forget your password, and are shown once:",
     done: "I saved them",
     errors: {
       username: "Use 3–30 letters, numbers, dots, dashes or underscores.",
@@ -32,7 +34,8 @@ const T = {
   },
   es: {
     title: "Cuenta",
-    intro: "Opcional. Inicia sesión para guardar reuniones; aparecen primero en tu lista. No necesitas correo.",
+    intro:
+      "Opcional. Inicia sesión para guardar reuniones; aparecen primero en tu lista. No necesitas correo.",
     user: "Usuario",
     pass: "Contraseña (10+ caracteres)",
     in: "Iniciar sesión",
@@ -42,10 +45,12 @@ const T = {
     out: "Cerrar sesión",
     back: "Volver",
     as: "Sesión iniciada como",
-    codes: "Guarda estos códigos de recuperación. Son la única forma de volver a entrar si olvidas tu contraseña y se muestran una vez:",
+    codes:
+      "Guarda estos códigos de recuperación. Son la única forma de volver a entrar si olvidas tu contraseña y se muestran una vez:",
     done: "Los guardé",
     errors: {
-      username: "Usa de 3 a 30 letras, números, puntos, guiones o guiones bajos.",
+      username:
+        "Usa de 3 a 30 letras, números, puntos, guiones o guiones bajos.",
       password: "La contraseña debe tener al menos 10 caracteres.",
       taken: "Ese usuario ya existe.",
       credentials: "Usuario o contraseña incorrectos.",
@@ -72,7 +77,9 @@ export default function Account() {
     setBusy(true);
     setError("");
     const r: { error?: string; recoveryCodes?: string[] } =
-      mode === "in" ? await signIn(name.trim(), pass) : await signUp(name.trim(), pass);
+      mode === "in"
+        ? await signIn(name.trim(), pass)
+        : await signUp(name.trim(), pass);
     setBusy(false);
     if (r.error) return setError(t.errors[r.error] ?? t.errors.generic);
     setPass("");
@@ -88,11 +95,28 @@ export default function Account() {
         styles.btn,
         primary
           ? { backgroundColor: dark ? colors["green-text"] : colors.navy }
-          : { borderWidth: 1.5, borderColor: dark ? "rgba(255,255,255,0.45)" : colors.navy },
+          : {
+              borderWidth: 1.5,
+              borderColor: dark ? "rgba(255,255,255,0.45)" : colors.navy,
+            },
         { opacity: busy ? 0.5 : pressed ? 0.8 : 1 },
       ]}
     >
-      <Text style={{ color: primary ? (dark ? "#0b1322" : "#fff") : dark ? "#fff" : colors.navy, fontWeight: "700", fontSize: 16 }}>{label}</Text>
+      <Text
+        style={{
+          color: primary
+            ? dark
+              ? "#0b1322"
+              : "#fff"
+            : dark
+              ? "#fff"
+              : colors.navy,
+          fontWeight: "700",
+          fontSize: 16,
+        }}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
   const input = {
@@ -102,7 +126,10 @@ export default function Account() {
 
   return (
     <Screen title={t.title}>
-      <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: "800", color: colors.navy }}>
+      <Text
+        accessibilityRole="header"
+        style={{ fontSize: 26, fontWeight: "800", color: colors.navy }}
+      >
         {t.title}
       </Text>
       <Glass dark={dark} solid={solid}>
@@ -110,7 +137,15 @@ export default function Account() {
           {codes ? (
             <>
               <Text style={{ color: colors.ink }}>{t.codes}</Text>
-              <Text selectable style={{ color: colors.ink, fontFamily: "Courier", fontSize: 16, lineHeight: 24 }}>
+              <Text
+                selectable
+                style={{
+                  color: colors.ink,
+                  fontFamily: "Courier",
+                  fontSize: 16,
+                  lineHeight: 24,
+                }}
+              >
                 {codes.join("\n")}
               </Text>
               {button(t.done, () => setCodes(null))}
@@ -146,12 +181,19 @@ export default function Account() {
                 style={[styles.input, input]}
               />
               {error ? (
-                <Text accessibilityRole="alert" style={{ color: dark ? "#ff9aa8" : "#b3001b" }}>
+                <Text
+                  accessibilityRole="alert"
+                  style={{ color: dark ? "#ff9aa8" : "#b3001b" }}
+                >
                   {error}
                 </Text>
               ) : null}
               {button(mode === "in" ? t.in : t.up, submit)}
-              {button(mode === "in" ? t.toUp : t.toIn, () => setMode(mode === "in" ? "up" : "in"), false)}
+              {button(
+                mode === "in" ? t.toUp : t.toIn,
+                () => setMode(mode === "in" ? "up" : "in"),
+                false,
+              )}
             </>
           )}
         </View>
@@ -161,6 +203,17 @@ export default function Account() {
 }
 
 const styles = StyleSheet.create({
-  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-  btn: { borderRadius: 999, paddingVertical: 14, minHeight: 48, alignItems: "center" },
+  input: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+  },
+  btn: {
+    borderRadius: 999,
+    paddingVertical: 14,
+    minHeight: 48,
+    alignItems: "center",
+  },
 });

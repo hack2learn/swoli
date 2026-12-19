@@ -25,7 +25,6 @@ import {
   type SearchBody,
 } from "../../../lib/meetings";
 
-
 const T = {
   en: {
     placeholder: "City, address or ZIP code",
@@ -40,8 +39,18 @@ const T = {
     venue: "Format",
     radius: "Distance",
     any: "Any",
-    times: { morning: "Morning", afternoon: "Afternoon", evening: "Evening", overnight: "Night" },
-    venues: { any: "Any", in_person: "In person", online: "Online", hybrid: "Hybrid" },
+    times: {
+      morning: "Morning",
+      afternoon: "Afternoon",
+      evening: "Evening",
+      overnight: "Night",
+    },
+    venues: {
+      any: "Any",
+      in_person: "In person",
+      online: "Online",
+      hybrid: "Hybrid",
+    },
     more: "Load more",
     privacy: "Your location is rounded and never stored.",
     order: "Nearest first, starting with today",
@@ -62,8 +71,18 @@ const T = {
     venue: "Formato",
     radius: "Distancia",
     any: "Cualquiera",
-    times: { morning: "Mañana", afternoon: "Tarde", evening: "Noche", overnight: "Madrugada" },
-    venues: { any: "Cualquiera", in_person: "Presencial", online: "En línea", hybrid: "Híbrida" },
+    times: {
+      morning: "Mañana",
+      afternoon: "Tarde",
+      evening: "Noche",
+      overnight: "Madrugada",
+    },
+    venues: {
+      any: "Cualquiera",
+      in_person: "Presencial",
+      online: "En línea",
+      hybrid: "Híbrida",
+    },
     more: "Ver más",
     privacy: "Tu ubicación se redondea y nunca se guarda.",
     order: "Más cercanas primero, empezando por hoy",
@@ -78,7 +97,9 @@ export default function Meetings() {
   const { solid } = useAccessibility();
   const t = locale === "es" ? T.es : T.en;
   const [q, setQ] = useState("");
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
+    null,
+  );
   const [filters, setFilters] = useState<MeetingFilters>(DEFAULT_FILTERS);
   const [sheet, setSheet] = useState(false);
   const [languages, setLanguages] = useState<string[]>([]);
@@ -93,7 +114,11 @@ export default function Meetings() {
     fetchLanguages().then(setLanguages, () => setLanguages([]));
   }, []);
 
-  async function run(next: Partial<SearchBody> = {}, append = false, f = filters) {
+  async function run(
+    next: Partial<SearchBody> = {},
+    append = false,
+    f = filters,
+  ) {
     const body: SearchBody = {
       ui: locale,
       topic,
@@ -146,7 +171,10 @@ export default function Meetings() {
       setSegment("meetings", "search");
       return;
     }
-    const c = { lat: Math.round(pos.lat * 100) / 100, lng: Math.round(pos.lng * 100) / 100 };
+    const c = {
+      lat: Math.round(pos.lat * 100) / 100,
+      lng: Math.round(pos.lng * 100) / 100,
+    };
     setCoords(c);
     setQ("");
     setSegment("meetings", "near");
@@ -161,10 +189,20 @@ export default function Meetings() {
       accessibilityState={{ selected: on }}
       style={[
         styles.chip,
-        { borderColor: on ? colors.green : colors.line, backgroundColor: on ? colors["tint-green"] : glassFill(dark) },
+        {
+          borderColor: on ? colors.green : colors.line,
+          backgroundColor: on ? colors["tint-green"] : glassFill(dark),
+        },
       ]}
     >
-      <Text style={{ color: on ? colors["green-text"] : colors.ink, fontWeight: "600" }}>{label}</Text>
+      <Text
+        style={{
+          color: on ? colors["green-text"] : colors.ink,
+          fontWeight: "600",
+        }}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 
@@ -172,83 +210,119 @@ export default function Meetings() {
     <Screen title={locale === "es" ? "Reuniones" : "Meetings"}>
       <TopicBanner />
       <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
-      <View style={styles.searchRow}>
-        <TextInput
-          value={q}
-          onChangeText={(v) => {
-            setQ(v);
-            setCoords(null);
-            if (seg === "near") setSegment("meetings", "search");
-          }}
-          onSubmitEditing={() => run({ q, lat: undefined, lng: undefined })}
-          placeholder={t.placeholder}
-          placeholderTextColor={colors.muted}
-          returnKeyType="search"
-          style={[styles.input, { borderColor: colors.line, backgroundColor: glassFill(dark), color: colors.ink }]}
-        />
+        <View style={styles.searchRow}>
+          <TextInput
+            value={q}
+            onChangeText={(v) => {
+              setQ(v);
+              setCoords(null);
+              if (seg === "near") setSegment("meetings", "search");
+            }}
+            onSubmitEditing={() => run({ q, lat: undefined, lng: undefined })}
+            placeholder={t.placeholder}
+            placeholderTextColor={colors.muted}
+            returnKeyType="search"
+            style={[
+              styles.input,
+              {
+                borderColor: colors.line,
+                backgroundColor: glassFill(dark),
+                color: colors.ink,
+              },
+            ]}
+          />
+          <Pressable
+            onPress={() => run({ q, lat: undefined, lng: undefined })}
+            style={[styles.button, { backgroundColor: colors.green }]}
+            accessibilityRole="button"
+          >
+            <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>
+              {t.search}
+            </Text>
+          </Pressable>
+        </View>
         <Pressable
-          onPress={() => run({ q, lat: undefined, lng: undefined })}
-          style={[styles.button, { backgroundColor: colors.green }]}
+          onPress={nearMe}
+          style={[
+            styles.button,
+            {
+              borderColor: colors.green,
+              borderWidth: 1.5,
+              backgroundColor: colors.green,
+            },
+          ]}
           accessibilityRole="button"
         >
-          <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>{t.search}</Text>
+          <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>
+            📍 {t.near}
+          </Text>
         </Pressable>
-      </View>
-      <Pressable
-        onPress={nearMe}
-        style={[styles.button, { borderColor: colors.green, borderWidth: 1.5, backgroundColor: colors.green }]}
-        accessibilityRole="button"
-      >
-        <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>📍 {t.near}</Text>
-      </Pressable>
-      <Text style={{ color: colors.muted, fontSize: 13 }}>{t.privacy}</Text>
+        <Text style={{ color: colors.muted, fontSize: 13 }}>{t.privacy}</Text>
 
-      <Pressable
-        onPress={() => setSegment("meetings", "filters")}
-        style={[styles.button, { borderColor: colors.line, borderWidth: 1, backgroundColor: glassFill(dark) }]}
-        accessibilityRole="button"
-      >
-        <Text style={{ color: colors.ink, fontWeight: "700" }}>⚙︎ {t.filters(activeFilterCount(filters))}</Text>
-      </Pressable>
-      <FilterSheet
-        visible={sheet}
-        value={filters}
-        languages={languages}
-        onClose={() => {
-          setSheet(false);
-          setSegment("meetings", lastSeg.current);
-        }}
-        onApply={(f) => {
-          setFilters(f);
-          setSheet(false);
-          setSegment("meetings", lastSeg.current);
-          void run({}, false, f);
-        }}
-      />
+        <Pressable
+          onPress={() => setSegment("meetings", "filters")}
+          style={[
+            styles.button,
+            {
+              borderColor: colors.line,
+              borderWidth: 1,
+              backgroundColor: glassFill(dark),
+            },
+          ]}
+          accessibilityRole="button"
+        >
+          <Text style={{ color: colors.ink, fontWeight: "700" }}>
+            ⚙︎ {t.filters(activeFilterCount(filters))}
+          </Text>
+        </Pressable>
+        <FilterSheet
+          visible={sheet}
+          value={filters}
+          languages={languages}
+          onClose={() => {
+            setSheet(false);
+            setSegment("meetings", lastSeg.current);
+          }}
+          onApply={(f) => {
+            setFilters(f);
+            setSheet(false);
+            setSegment("meetings", lastSeg.current);
+            void run({}, false, f);
+          }}
+        />
 
-      {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
-      {busy && <Text style={{ color: colors.muted }}>…</Text>}
-      {results && (
-        <View style={styles.countRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.ink, fontWeight: "700" }}>{t.count(total)}</Text>
-            <Text style={{ color: colors.muted, fontSize: 13 }}>{t.order}</Text>
-          </View>
-          {results.length > 0 && (
-            <View style={styles.chips}>
-              {chip(t.list, view === "list", () => setView("list"))}
-              {chip(t.map, view === "map", () => setView("map"))}
+        {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
+        {busy && <Text style={{ color: colors.muted }}>…</Text>}
+        {results && (
+          <View style={styles.countRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.ink, fontWeight: "700" }}>
+                {t.count(total)}
+              </Text>
+              <Text style={{ color: colors.muted, fontSize: 13 }}>
+                {t.order}
+              </Text>
             </View>
-          )}
-        </View>
-      )}
-      {results && results.length === 0 && <Card title={t.none} />}
+            {results.length > 0 && (
+              <View style={styles.chips}>
+                {chip(t.list, view === "list", () => setView("list"))}
+                {chip(t.map, view === "map", () => setView("map"))}
+              </View>
+            )}
+          </View>
+        )}
+        {results && results.length === 0 && <Card title={t.none} />}
       </Glass>
       {view === "map" && results && (
         <PinMap
           minSpan={0.2}
           pins={results
-            .filter((m) => m.latitude != null && m.longitude != null && m.venue !== "online")
+            .filter(
+              (m) =>
+                m.latitude != null &&
+                m.longitude != null &&
+                m.venue !== "online",
+            )
             .map((m) => ({
               id: String(m.id),
               lat: m.latitude as number,
@@ -259,22 +333,28 @@ export default function Meetings() {
           onOpen={(id) => router.push(`/meetings/${id}`)}
         />
       )}
-      {view === "list" && results?.map((m) => (
-        <Card
-          key={m.id}
-          title={m.name}
-          meta={[whenLabel(m, locale), m.fellowshipName].filter(Boolean).join(" · ")}
-          body={[
-            whereLabel(m) || (m.onlineUrl ? (locale === "es" ? "En línea" : "Online") : ""),
-            m.distanceKm != null ? formatDistance(m.distanceKm, locale) : "",
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-          trailing={<Heart id={m.id} />}
-          onPress={() => router.push(`/meetings/${m.id}`)}
-        />
-      ))}
-      {results && results.length < total && !busy &&
+      {view === "list" &&
+        results?.map((m) => (
+          <Card
+            key={m.id}
+            title={m.name}
+            meta={[whenLabel(m, locale), m.fellowshipName]
+              .filter(Boolean)
+              .join(" · ")}
+            body={[
+              whereLabel(m) ||
+                (m.onlineUrl ? (locale === "es" ? "En línea" : "Online") : ""),
+              m.distanceKm != null ? formatDistance(m.distanceKm, locale) : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            trailing={<Heart id={m.id} />}
+            onPress={() => router.push(`/meetings/${m.id}`)}
+          />
+        ))}
+      {results &&
+        results.length < total &&
+        !busy &&
         chip(t.more, false, () => run({ page: page + 1 }, true))}
     </Screen>
   );
@@ -282,9 +362,28 @@ export default function Meetings() {
 
 const styles = StyleSheet.create({
   searchRow: { flexDirection: "row", gap: 8 },
-  input: { flex: 1, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
-  button: { borderRadius: 10, paddingHorizontal: 16, paddingVertical: 12, alignItems: "center", justifyContent: "center" },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+  },
+  button: {
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   countRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, minHeight: 36 },
+  chip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 36,
+  },
 });

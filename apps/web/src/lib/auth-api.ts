@@ -12,7 +12,16 @@ export const json = (body: unknown, status = 200) =>
     },
   });
 
-const STATUS = { username: 400, password: 400, taken: 409, credentials: 401, recovery: 401, tooMany: 429, captcha: 400, generic: 500 } as const;
+const STATUS = {
+  username: 400,
+  password: 400,
+  taken: 409,
+  credentials: 401,
+  recovery: 401,
+  tooMany: 429,
+  captcha: 400,
+  generic: 500,
+} as const;
 
 export function setSessionCookie(
   cookies: AstroCookies,
@@ -38,7 +47,11 @@ export function allowed(request: Request, url: URL): boolean {
 }
 
 /** The JSON answer for the mobile app. The token is returned only to Bearer clients. */
-export function authResponse(result: AuthResult, cookies: AstroCookies, request: Request) {
+export function authResponse(
+  result: AuthResult,
+  cookies: AstroCookies,
+  request: Request,
+) {
   if (!result.ok) return json({ error: result.error }, STATUS[result.error]);
   const mobile = request.headers.get("x-client") === "mobile";
   if (!mobile) setSessionCookie(cookies, result.token, result.expiresAt);
@@ -49,10 +62,14 @@ export function authResponse(result: AuthResult, cookies: AstroCookies, request:
   });
 }
 
-export async function readBody(request: Request): Promise<Record<string, unknown>> {
+export async function readBody(
+  request: Request,
+): Promise<Record<string, unknown>> {
   try {
     const body = await request.json();
-    return body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+    return body && typeof body === "object"
+      ? (body as Record<string, unknown>)
+      : {};
   } catch {
     return {};
   }

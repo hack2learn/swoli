@@ -9,7 +9,8 @@ import { safeNextPath } from "../../lib/preferences.ts";
 const locale = Astro.locals.locale;
 const a = getMessages(locale).account;
 const next = safeNextPath(Astro.url.searchParams.get("next") ?? "/");
-if (Astro.locals.user) return Astro.redirect(localePath(locale, "/account"), 303);
+if (Astro.locals.user)
+  return Astro.redirect(localePath(locale, "/account"), 303);
 
 let error: keyof typeof a.errors | null = null;
 let username = "";
@@ -22,7 +23,10 @@ if (Astro.request.method === "POST") {
       const result = await signIn(username, form.get("password"));
       if (result.ok) {
         setSessionCookie(Astro.cookies, result.token, result.expiresAt);
-        return Astro.redirect(safeNextPath(String(form.get("next") ?? next)), 303);
+        return Astro.redirect(
+          safeNextPath(String(form.get("next") ?? next)),
+          303,
+        );
       }
       error = result.error;
     } catch {
@@ -35,19 +39,43 @@ if (Astro.request.method === "POST") {
 <Base title={a.signIn} description={a.privacy}>
   <div class="wrap page-narrow">
     <h1>{a.signIn}</h1>
-    {error && <p role="alert" class="form-error">{a.errors[error]}</p>}
+    {error && (
+      <p role="alert" class="form-error">
+        {a.errors[error]}
+      </p>
+    )}
     <form method="post" class="stack" autocomplete="on">
       <input type="hidden" name="next" value={next} />
-      <label>{a.username}
-        <input name="username" value={username} autocomplete="username" autocapitalize="none" spellcheck="false" required />
+      <label>
+        {a.username}
+        <input
+          name="username"
+          value={username}
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+        />
       </label>
-      <label>{a.password}
-        <input name="password" type="password" autocomplete="current-password" required />
+      <label>
+        {a.password}
+        <input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
       </label>
-      <button type="submit" class="button">{a.signIn}</button>
+      <button type="submit" class="button">
+        {a.signIn}
+      </button>
     </form>
-    <p><a href={localePath(locale, "/recover")}>{a.forgot}</a></p>
-    <p>{a.noAccount} <a href={localePath(locale, "/signup")}>{a.signUp}</a></p>
+    <p>
+      <a href={localePath(locale, "/recover")}>{a.forgot}</a>
+    </p>
+    <p>
+      {a.noAccount} <a href={localePath(locale, "/signup")}>{a.signUp}</a>
+    </p>
     <p class="muted">{a.privacy}</p>
   </div>
 </Base>

@@ -1,6 +1,13 @@
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, View, ScrollView } from "react-native";
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  ScrollView,
+} from "react-native";
 import { BlurView } from "expo-blur";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,7 +25,10 @@ export const TABS = {
 } as const satisfies Record<string, { en: string; es: string; icon: string }>;
 
 /** Sub-tabs shown in the segmented control above the bar. The first one is the default. */
-export const SEGMENTS: Record<string, readonly { key: string; en: string; es: string }[]> = {
+export const SEGMENTS: Record<
+  string,
+  readonly { key: string; en: string; es: string }[]
+> = {
   learn: [
     { key: "coping", en: "Coping", es: "Afrontar" },
     { key: "therapies", en: "Therapies", es: "Terapias" },
@@ -86,13 +96,20 @@ function Segmented({ tab }: { tab: string }) {
   const path = usePathname();
   // Activity filters only apply on a city page.
   const items = (SEGMENTS[tab] ?? []).filter(
-    (s) => !(tab === "activities" && s.key === "filters" && path === "/activities"),
+    (s) =>
+      !(tab === "activities" && s.key === "filters" && path === "/activities"),
   );
   // Remount when the item count changes so the pill is measured afresh.
   return <SegmentedRow key={items.length} tab={tab} items={items} />;
 }
 
-function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: string; en: string; es: string }[] }) {
+function SegmentedRow({
+  tab,
+  items,
+}: {
+  tab: string;
+  items: readonly { key: string; en: string; es: string }[];
+}) {
   const { locale, colors, dark, setSegment } = useApp();
   const path = usePathname();
   const raw = useSegment(tab);
@@ -113,7 +130,10 @@ function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: stri
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityRole="tablist"
-        style={[styles.segRow, dark && { backgroundColor: "#2e4372", borderRadius: 12 }]}
+        style={[
+          styles.segRow,
+          dark && { backgroundColor: "#2e4372", borderRadius: 12 },
+        ]}
         contentContainerStyle={{ gap: 4, paddingHorizontal: 2 }}
       >
         {items.map((s) => {
@@ -125,14 +145,31 @@ function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: stri
               accessibilityState={{ selected: on }}
               onPress={() => {
                 setSegment(tab, s.key);
-                if (tab === "learn" && path !== "/learn") router.navigate("/learn");
+                if (tab === "learn" && path !== "/learn")
+                  router.navigate("/learn");
               }}
               style={[
                 styles.segScrollItem,
-                on && { backgroundColor: dark ? "rgba(255,255,255,0.3)" : "rgba(26,77,165,0.15)" },
+                on && {
+                  backgroundColor: dark
+                    ? "rgba(255,255,255,0.3)"
+                    : "rgba(26,77,165,0.15)",
+                },
               ]}
             >
-              <Text style={{ color: dark ? (on ? "#ffffff" : "#d3dcef") : on ? colors.ink : colors.muted, fontWeight: on ? "700" : "500", fontSize: 15 }}>
+              <Text
+                style={{
+                  color: dark
+                    ? on
+                      ? "#ffffff"
+                      : "#d3dcef"
+                    : on
+                      ? colors.ink
+                      : colors.muted,
+                  fontWeight: on ? "700" : "500",
+                  fontSize: 15,
+                }}
+              >
                 {locale === "es" ? s.es : s.en}
               </Text>
             </Pressable>
@@ -144,7 +181,10 @@ function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: stri
   return (
     <View
       accessibilityRole="tablist"
-      style={[styles.segRow, dark && { backgroundColor: "#2e4372", borderRadius: 12 }]}
+      style={[
+        styles.segRow,
+        dark && { backgroundColor: "#2e4372", borderRadius: 12 },
+      ]}
       onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
     >
       {pill.width > 0 && found >= 0 && (
@@ -153,7 +193,9 @@ function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: stri
             styles.segPill,
             {
               width: pill.width,
-              backgroundColor: dark ? "rgba(255,255,255,0.3)" : "rgba(26,77,165,0.15)",
+              backgroundColor: dark
+                ? "rgba(255,255,255,0.3)"
+                : "rgba(26,77,165,0.15)",
               transform: [{ translateX: pill.x }],
             },
           ]}
@@ -167,14 +209,21 @@ function SegmentedRow({ tab, items }: { tab: string; items: readonly { key: stri
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => {
-                setSegment(tab, s.key);
-                if (tab === "learn" && path !== "/learn") router.navigate("/learn");
-              }}
+              setSegment(tab, s.key);
+              if (tab === "learn" && path !== "/learn")
+                router.navigate("/learn");
+            }}
             style={styles.segItem}
           >
             <Text
               style={{
-                color: dark ? (on ? "#ffffff" : "#d3dcef") : on ? colors.ink : colors.muted,
+                color: dark
+                  ? on
+                    ? "#ffffff"
+                    : "#d3dcef"
+                  : on
+                    ? colors.ink
+                    : colors.muted,
                 fontWeight: on ? "700" : "500",
                 fontSize: 15,
               }}
@@ -193,96 +242,139 @@ export function TabBar({ state, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
   const routes = state.routes.filter((r) => r.name in TABS);
   const current = state.routes[state.index]?.name ?? "index";
-  const index = Math.max(0, routes.findIndex((r) => r.name === current));
+  const index = Math.max(
+    0,
+    routes.findIndex((r) => r.name === current),
+  );
   const pill = usePill(index);
   const ink = dark ? "#ffffff" : "#000000";
 
   return (
     <>
-    <BlurView
-      pointerEvents="none"
-      intensity={30}
-      tint={dark ? "dark" : "light"}
-      style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.max(insets.bottom - 16, 8) + 16 }}
-    />
-    <View
-      pointerEvents="box-none"
-      style={[styles.wrap, { bottom: Math.max(insets.bottom - 16, 8) }]}
-      onLayout={(e) => {
-        barInset = Math.round(e.nativeEvent.layout.height + Math.max(insets.bottom - 16, 8));
-        barListeners.forEach((f) => f(barInset));
-      }}
-    >
       <BlurView
-        intensity={40}
+        pointerEvents="none"
+        intensity={30}
         tint={dark ? "dark" : "light"}
-        style={[
-          styles.glass,
-          SEGMENTS[current] && { paddingTop: 12, paddingBottom: 10, gap: 10 },
-          {
-            backgroundColor: dark ? "#1c2a4a" : "#ffffff",
-            borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(13,47,107,0.12)",
-          },
-        ]}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: Math.max(insets.bottom - 16, 8) + 16,
+        }}
+      />
+      <View
+        pointerEvents="box-none"
+        style={[styles.wrap, { bottom: Math.max(insets.bottom - 16, 8) }]}
+        onLayout={(e) => {
+          barInset = Math.round(
+            e.nativeEvent.layout.height + Math.max(insets.bottom - 16, 8),
+          );
+          barListeners.forEach((f) => f(barInset));
+        }}
       >
-        {SEGMENTS[current] && <Segmented key={current} tab={current} />}
-        <View
+        <BlurView
+          intensity={40}
+          tint={dark ? "dark" : "light"}
           style={[
-            styles.inner,
+            styles.glass,
+            SEGMENTS[current] && { paddingTop: 12, paddingBottom: 10, gap: 10 },
             {
-              backgroundColor: dark ? "#0e1730" : "#e8eefb",
-              borderColor: dark ? "rgba(0,0,0,0.5)" : "rgba(13,47,107,0.12)",
-              borderTopColor: dark ? "rgba(0,0,0,0.7)" : "rgba(13,47,107,0.12)",
-              borderBottomColor: dark ? "rgba(255,255,255,0.12)" : "rgba(13,47,107,0.12)",
+              backgroundColor: dark ? "#1c2a4a" : "#ffffff",
+              borderColor: dark
+                ? "rgba(255,255,255,0.14)"
+                : "rgba(13,47,107,0.12)",
             },
           ]}
-          onLayout={(e) => pill.setWidth((e.nativeEvent.layout.width - 8) / routes.length)}
         >
-          {pill.width > 0 && (
-            <Animated.View
-              style={[
-                styles.navPill,
-                {
-                  width: pill.width,
-                  backgroundColor: dark ? "rgba(255,255,255,0.16)" : "rgba(26,77,165,0.15)",
-                  transform: [{ translateX: pill.x }],
-                },
-              ]}
-            />
-          )}
-          {routes.map((route) => {
-            const tab = TABS[route.name as keyof typeof TABS];
-            const on = route.name === current;
-            const label = locale === "es" ? tab.es : tab.en;
-            return (
-              <Pressable
-                key={route.key}
-                accessibilityRole="tab"
-                accessibilityLabel={label}
-                accessibilityState={{ selected: on }}
-                onPress={() => (on ? router.navigate(`/${route.name === "index" ? "" : route.name}`) : navigateToTab(route.key))}
-                style={({ pressed }) => [styles.navItem, pressed && { opacity: 0.6 }]}
-              >
-                <Ionicons
-                  name={(on ? tab.icon : `${tab.icon}-outline`) as IconName}
-                  size={22}
-                  color={on ? (dark ? "#ffffff" : colors.navy) : ink}
-                />
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.navLabel, { color: ink, opacity: on ? 1 : 0.75 }]}>
-                  {label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </BlurView>
-    </View>
+          {SEGMENTS[current] && <Segmented key={current} tab={current} />}
+          <View
+            style={[
+              styles.inner,
+              {
+                backgroundColor: dark ? "#0e1730" : "#e8eefb",
+                borderColor: dark ? "rgba(0,0,0,0.5)" : "rgba(13,47,107,0.12)",
+                borderTopColor: dark
+                  ? "rgba(0,0,0,0.7)"
+                  : "rgba(13,47,107,0.12)",
+                borderBottomColor: dark
+                  ? "rgba(255,255,255,0.12)"
+                  : "rgba(13,47,107,0.12)",
+              },
+            ]}
+            onLayout={(e) =>
+              pill.setWidth((e.nativeEvent.layout.width - 8) / routes.length)
+            }
+          >
+            {pill.width > 0 && (
+              <Animated.View
+                style={[
+                  styles.navPill,
+                  {
+                    width: pill.width,
+                    backgroundColor: dark
+                      ? "rgba(255,255,255,0.16)"
+                      : "rgba(26,77,165,0.15)",
+                    transform: [{ translateX: pill.x }],
+                  },
+                ]}
+              />
+            )}
+            {routes.map((route) => {
+              const tab = TABS[route.name as keyof typeof TABS];
+              const on = route.name === current;
+              const label = locale === "es" ? tab.es : tab.en;
+              return (
+                <Pressable
+                  key={route.key}
+                  accessibilityRole="tab"
+                  accessibilityLabel={label}
+                  accessibilityState={{ selected: on }}
+                  onPress={() =>
+                    on
+                      ? router.navigate(
+                          `/${route.name === "index" ? "" : route.name}`,
+                        )
+                      : navigateToTab(route.key)
+                  }
+                  style={({ pressed }) => [
+                    styles.navItem,
+                    pressed && { opacity: 0.6 },
+                  ]}
+                >
+                  <Ionicons
+                    name={(on ? tab.icon : `${tab.icon}-outline`) as IconName}
+                    size={22}
+                    color={on ? (dark ? "#ffffff" : colors.navy) : ink}
+                  />
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                    style={[
+                      styles.navLabel,
+                      { color: ink, opacity: on ? 1 : 0.75 },
+                    ]}
+                  >
+                    {label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </BlurView>
+      </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  segScrollItem: { paddingHorizontal: 16, justifyContent: "center", borderRadius: 999, minHeight: 40 },
+  segScrollItem: {
+    paddingHorizontal: 16,
+    justifyContent: "center",
+    borderRadius: 999,
+    minHeight: 40,
+  },
   wrap: { position: "absolute", left: 12, right: 12 },
   glass: {
     borderRadius: 30,
@@ -292,8 +384,19 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   segRow: { flexDirection: "row", height: 40 },
-  segPill: { position: "absolute", top: 0, bottom: 0, left: 0, borderRadius: 20 },
-  segItem: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 40 },
+  segPill: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: 20,
+  },
+  segItem: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 40,
+  },
   inner: {
     flexDirection: "row",
     borderRadius: 24,
@@ -304,7 +407,20 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
   },
-  navPill: { position: "absolute", top: 4, bottom: 4, left: 4, borderRadius: 20 },
-  navItem: { flex: 1, paddingHorizontal: 2, alignItems: "center", justifyContent: "center", gap: 2, minHeight: 56 },
+  navPill: {
+    position: "absolute",
+    top: 4,
+    bottom: 4,
+    left: 4,
+    borderRadius: 20,
+  },
+  navItem: {
+    flex: 1,
+    paddingHorizontal: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+    minHeight: 56,
+  },
   navLabel: { fontSize: 11, fontWeight: "600" },
 });

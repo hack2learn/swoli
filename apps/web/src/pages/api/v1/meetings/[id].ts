@@ -14,7 +14,8 @@ const json = (body: unknown, status = 200) =>
 /** One meeting for the mobile app. */
 export const GET: APIRoute = async ({ params }) => {
   const id = Number(params.id);
-  if (!Number.isInteger(id) || id <= 0) return json({ error: "not-found" }, 404);
+  if (!Number.isInteger(id) || id <= 0)
+    return json({ error: "not-found" }, 404);
   if (!databaseConfigured()) return json({ error: "unavailable" }, 503);
   try {
     const meeting = await getMeeting(id);

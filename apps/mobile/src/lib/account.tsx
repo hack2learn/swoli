@@ -1,4 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import * as SecureStore from "expo-secure-store";
 import type { Challenge } from "altcha-lib";
 import { solveCaptcha } from "./captcha";
@@ -18,7 +25,10 @@ interface AccountState {
   ready: boolean;
   /** Returns an error code, or null on success. Recovery codes come back for sign-up. */
   signIn: (username: string, password: string) => Promise<{ error?: string }>;
-  signUp: (username: string, password: string) => Promise<{ error?: string; recoveryCodes?: string[] }>;
+  signUp: (
+    username: string,
+    password: string,
+  ) => Promise<{ error?: string; recoveryCodes?: string[] }>;
   signOut: () => Promise<void>;
   toggleFavorite: (id: number) => Promise<void>;
 }
@@ -28,7 +38,11 @@ const Ctx = createContext<AccountState | null>(null);
 async function call(path: string, init: RequestInit = {}) {
   const res = await fetch(`${API_ORIGIN}${path}`, {
     ...init,
-    headers: { "content-type": "application/json", "x-client": "mobile", ...authHeaders() },
+    headers: {
+      "content-type": "application/json",
+      "x-client": "mobile",
+      ...authHeaders(),
+    },
   });
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   return { ok: res.ok, data };
@@ -41,7 +55,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async () => {
     const me = await call("/api/v1/auth/me");
-    const name = ((me.data.user as { username?: string } | null)?.username) ?? null;
+    const name =
+      (me.data.user as { username?: string } | null)?.username ?? null;
     if (!me.ok || !name) {
       token = null;
       setUser(null);
@@ -65,10 +80,19 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       .finally(() => setReady(true));
   }, [load]);
 
-  const finish = async (path: string, username: string, password: string, extra: Record<string, unknown> = {}) => {
+  const finish = async (
+    path: string,
+    username: string,
+    password: string,
+    extra: Record<string, unknown> = {},
+  ) => {
     try {
-      const r = await call(path, { method: "POST", body: JSON.stringify({ username, password, ...extra }) });
-      if (!r.ok || typeof r.data.token !== "string") return { error: String(r.data.error ?? "generic") };
+      const r = await call(path, {
+        method: "POST",
+        body: JSON.stringify({ username, password, ...extra }),
+      });
+      if (!r.ok || typeof r.data.token !== "string")
+        return { error: String(r.data.error ?? "generic") };
       token = r.data.token;
       await SecureStore.setItemAsync(KEY, token);
       await load();
@@ -86,7 +110,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     signUp: async (u, p) => {
       try {
         const c = await call("/api/v1/auth/challenge");
-        const altcha = c.ok ? await solveCaptcha(c.data as unknown as Challenge) : null;
+        const altcha = c.ok
+          ? await solveCaptcha(c.data as unknown as Challenge)
+          : null;
         if (!altcha) return { error: "captcha" };
         return finish("/api/v1/auth/signup", u, p, { altcha });
       } catch {
@@ -111,7 +137,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         });
       apply(on);
       try {
-        const r = await call(`/api/v1/meetings/${id}/favorite`, { method: "POST", body: JSON.stringify({ on }) });
+        const r = await call(`/api/v1/meetings/${id}/favorite`, {
+          method: "POST",
+          body: JSON.stringify({ on }),
+        });
         if (!r.ok) apply(!on);
       } catch {
         apply(!on);

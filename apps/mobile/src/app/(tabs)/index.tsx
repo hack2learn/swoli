@@ -20,7 +20,11 @@ import { PrivacySheet, privacyLabel } from "../../lib/privacy-sheet";
 import { Backdrop, Glass, useAccessibility } from "../../lib/glass";
 
 type Key = "meetings" | "resources" | "activities";
-const HREF: Record<Key, Href> = { meetings: "/meetings", resources: "/learn", activities: "/activities" };
+const HREF: Record<Key, Href> = {
+  meetings: "/meetings",
+  resources: "/learn",
+  activities: "/activities",
+};
 
 /** Subtle tilt that follows the phone, off when Reduce Motion is on. */
 function useTilt(enabled: boolean) {
@@ -35,16 +39,34 @@ function useTilt(enabled: boolean) {
     Accelerometer.setUpdateInterval(60);
     const sub = Accelerometer.addListener((d) => {
       const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-      Animated.spring(x, { toValue: clamp(d.x), useNativeDriver: true, speed: 4 }).start();
-      Animated.spring(y, { toValue: clamp(d.y + 0.5), useNativeDriver: true, speed: 4 }).start();
+      Animated.spring(x, {
+        toValue: clamp(d.x),
+        useNativeDriver: true,
+        speed: 4,
+      }).start();
+      Animated.spring(y, {
+        toValue: clamp(d.y + 0.5),
+        useNativeDriver: true,
+        speed: 4,
+      }).start();
     });
     return () => sub.remove();
   }, [enabled, x, y]);
   return {
     transform: [
       { perspective: 800 },
-      { rotateY: x.interpolate({ inputRange: [-1, 1], outputRange: ["-6deg", "6deg"] }) },
-      { rotateX: y.interpolate({ inputRange: [-1, 1], outputRange: ["5deg", "-5deg"] }) },
+      {
+        rotateY: x.interpolate({
+          inputRange: [-1, 1],
+          outputRange: ["-6deg", "6deg"],
+        }),
+      },
+      {
+        rotateX: y.interpolate({
+          inputRange: [-1, 1],
+          outputRange: ["5deg", "-5deg"],
+        }),
+      },
     ],
   };
 }
@@ -75,10 +97,18 @@ export default function Home() {
       label={messages.sections[key].card}
       style={big ? undefined : styles.half}
     >
-      <Text style={[big ? styles.bigTitle : styles.cardTitle, { color: ink }, emboss]}>
+      <Text
+        style={[
+          big ? styles.bigTitle : styles.cardTitle,
+          { color: ink },
+          emboss,
+        ]}
+      >
         {messages.sections[key].card} ›
       </Text>
-      <Text style={{ color: sub, fontSize: 15 }}>{messages.sections[key].cardText}</Text>
+      <Text style={{ color: sub, fontSize: 15 }}>
+        {messages.sections[key].cardText}
+      </Text>
     </Glass>
   );
 
@@ -88,17 +118,35 @@ export default function Home() {
         <View style={styles.plateRow}>
           <Image
             accessible={false}
-            // eslint-disable-next-line @typescript-eslint/no-require-imports
-            source={dark ? require("../../../assets/logo-dark.webp") : require("../../../assets/logo.webp")}
+            source={
+              dark
+                ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+                  require("../../../assets/logo-dark.webp")
+                : // eslint-disable-next-line @typescript-eslint/no-require-imports
+                  require("../../../assets/logo.webp")
+            }
             style={styles.logo}
             resizeMode="contain"
           />
           <View style={{ flex: 1 }}>
-            <Text accessibilityRole="header" style={[styles.h1, { color: ink }, emboss]}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.h1, { color: ink }, emboss]}
+            >
               Sober Way{" "}
-              <Text style={[styles.em, { color: dark ? "#7fd99a" : colors["green-text"] }]}>of</Text> Life
+              <Text
+                style={[
+                  styles.em,
+                  { color: dark ? "#7fd99a" : colors["green-text"] },
+                ]}
+              >
+                of
+              </Text>{" "}
+              Life
             </Text>
-            <Text style={[styles.tagline, { color: sub }]}>{messages.home.tagline}</Text>
+            <Text style={[styles.tagline, { color: sub }]}>
+              {messages.home.tagline}
+            </Text>
           </View>
         </View>
       </Glass>
@@ -119,9 +167,19 @@ export default function Home() {
       <Pressable
         accessibilityRole="button"
         onPress={() => setPrivacy(true)}
-        style={[styles.pill, { borderColor: dark ? "rgba(255,255,255,0.3)" : "rgba(13,47,107,0.2)", backgroundColor: dark ? "rgba(13,27,52,0.7)" : "rgba(255,255,255,0.8)" }]}
+        style={[
+          styles.pill,
+          {
+            borderColor: dark ? "rgba(255,255,255,0.3)" : "rgba(13,47,107,0.2)",
+            backgroundColor: dark
+              ? "rgba(13,27,52,0.7)"
+              : "rgba(255,255,255,0.8)",
+          },
+        ]}
       >
-        <Text style={{ color: ink, fontWeight: "700" }}>🔒 {privacyLabel(locale)}</Text>
+        <Text style={{ color: ink, fontWeight: "700" }}>
+          🔒 {privacyLabel(locale)}
+        </Text>
       </Pressable>
     </View>
   );
@@ -136,8 +194,12 @@ export default function Home() {
           tablet && landscape && styles.split,
         ]}
       >
-        <View style={tablet && landscape ? styles.left : undefined}>{plate}</View>
-        <View style={tablet && landscape ? styles.right : undefined}>{cards}</View>
+        <View style={tablet && landscape ? styles.left : undefined}>
+          {plate}
+        </View>
+        <View style={tablet && landscape ? styles.right : undefined}>
+          {cards}
+        </View>
       </ScrollView>
       <PrivacySheet open={privacy} onClose={() => setPrivacy(false)} />
     </View>
@@ -149,7 +211,13 @@ const styles = StyleSheet.create({
   split: { flexDirection: "row", alignItems: "flex-start" },
   left: { flex: 1 },
   right: { flex: 1.2 },
-  plateWrap: { marginBottom: 4, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } },
+  plateWrap: {
+    marginBottom: 4,
+    shadowColor: "#000",
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
+  },
   plate: {
     shadowColor: "#000",
     shadowOpacity: 0.3,
@@ -173,7 +241,14 @@ const styles = StyleSheet.create({
   },
   glassInner: { padding: 16, gap: 4 },
   shine: { position: "absolute", top: 0, left: 16, right: 16, height: 1 },
-  accent: { position: "absolute", left: 0, top: 16, bottom: 16, width: 4, borderRadius: 2 },
+  accent: {
+    position: "absolute",
+    left: 0,
+    top: 16,
+    bottom: 16,
+    width: 4,
+    borderRadius: 2,
+  },
   bigTitle: { fontSize: 22, fontWeight: "800" },
   cardTitle: { fontSize: 18, fontWeight: "700" },
   pill: {

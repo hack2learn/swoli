@@ -12,12 +12,24 @@ export function Heart({ id, size = 26 }: { id: number; size?: number }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={on ? (es ? "Quitar de guardados" : "Remove from saved") : es ? "Guardar reunión" : "Save meeting"}
+      accessibilityLabel={
+        on
+          ? es
+            ? "Quitar de guardados"
+            : "Remove from saved"
+          : es
+            ? "Guardar reunión"
+            : "Save meeting"
+      }
       accessibilityState={{ selected: on }}
       hitSlop={10}
       onPress={() => (user ? toggleFavorite(id) : router.push("/account"))}
     >
-      <Ionicons name={on ? "heart" : "heart-outline"} size={size} color={dark ? "#ff6b81" : "#b3001b"} />
+      <Ionicons
+        name={on ? "heart" : "heart-outline"}
+        size={size}
+        color={dark ? "#ff6b81" : "#b3001b"}
+      />
     </Pressable>
   );
 }

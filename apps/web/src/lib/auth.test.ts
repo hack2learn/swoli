@@ -53,7 +53,9 @@ describe("auth", () => {
     const req = (h: Record<string, string>) =>
       new Request(url, { method: "POST", headers: h });
     expect(sameOrigin(req({ origin: url.origin }), url)).toBe(true);
-    expect(sameOrigin(req({ origin: "https://evil.example" }), url)).toBe(false);
+    expect(sameOrigin(req({ origin: "https://evil.example" }), url)).toBe(
+      false,
+    );
     expect(sameOrigin(req({}), url)).toBe(false);
   });
 });

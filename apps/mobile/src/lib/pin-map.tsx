@@ -78,8 +78,16 @@ export function PinMap({
                   {
                     latitude: g.lat,
                     longitude: g.lng,
-                    latitudeDelta: Math.max(dLat * 1.6, current.latitudeDelta / 3, 0.002),
-                    longitudeDelta: Math.max(dLng * 1.6, current.longitudeDelta / 3, 0.002),
+                    latitudeDelta: Math.max(
+                      dLat * 1.6,
+                      current.latitudeDelta / 3,
+                      0.002,
+                    ),
+                    longitudeDelta: Math.max(
+                      dLng * 1.6,
+                      current.longitudeDelta / 3,
+                      0.002,
+                    ),
                   },
                   350,
                 );

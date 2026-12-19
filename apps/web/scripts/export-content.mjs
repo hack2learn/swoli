@@ -44,7 +44,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const content = buildContent();
   const generatedAt = new Date().toISOString();
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, `${content.version}.json`), JSON.stringify(content));
+  writeFileSync(
+    join(outDir, `${content.version}.json`),
+    JSON.stringify(content),
+  );
   writeFileSync(
     join(outDir, "latest.json"),
     JSON.stringify({

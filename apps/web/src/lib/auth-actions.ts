@@ -41,7 +41,13 @@ export type AuthError =
   | "generic";
 
 export type AuthResult =
-  | { ok: true; user: AccountUser; token: string; expiresAt: Date; recoveryCodes?: string[] }
+  | {
+      ok: true;
+      user: AccountUser;
+      token: string;
+      expiresAt: Date;
+      recoveryCodes?: string[];
+    }
   | { ok: false; error: AuthError };
 
 async function startSession(user: AccountUser) {
@@ -67,7 +73,12 @@ export async function signUp(
     codes.map(hashRecoveryCode),
   );
   if (!user) return { ok: false, error: "taken" };
-  return { ok: true, user, recoveryCodes: codes, ...(await startSession(user)) };
+  return {
+    ok: true,
+    user,
+    recoveryCodes: codes,
+    ...(await startSession(user)),
+  };
 }
 
 export async function signIn(
@@ -120,7 +131,12 @@ export async function recover(
   const codes = generateRecoveryCodes();
   await replaceRecoveryCodes(stored.id, codes.map(hashRecoveryCode));
   const user = { id: stored.id, username: stored.username };
-  return { ok: true, user, recoveryCodes: codes, ...(await startSession(user)) };
+  return {
+    ok: true,
+    user,
+    recoveryCodes: codes,
+    ...(await startSession(user)),
+  };
 }
 
 export async function newRecoveryCodes(userId: number): Promise<string[]> {

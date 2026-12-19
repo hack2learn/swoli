@@ -51,12 +51,17 @@ export async function verifyPassword(
   const [kind, n, r, p, salt, hash] = stored.split("$");
   if (kind !== "scrypt" || !salt || !hash) return false;
   const expected = Buffer.from(hash, "base64");
-  const actual = await scrypt(password, Buffer.from(salt, "base64"), expected.length, {
-    N: Number(n),
-    r: Number(r),
-    p: Number(p),
-    maxmem: MAXMEM,
-  });
+  const actual = await scrypt(
+    password,
+    Buffer.from(salt, "base64"),
+    expected.length,
+    {
+      N: Number(n),
+      r: Number(r),
+      p: Number(p),
+      maxmem: MAXMEM,
+    },
+  );
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
@@ -67,7 +72,8 @@ export function dummyHash(): Promise<string> {
   return dummy;
 }
 
-const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+const sha256 = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
 
 export function newSessionToken(): { token: string; hash: string } {
   const token = randomBytes(32).toString("base64url");

@@ -7,7 +7,8 @@ import { setSessionCookie } from "../../lib/auth-api.ts";
 
 const locale = Astro.locals.locale;
 const a = getMessages(locale).account;
-if (Astro.locals.user) return Astro.redirect(localePath(locale, "/account"), 303);
+if (Astro.locals.user)
+  return Astro.redirect(localePath(locale, "/account"), 303);
 
 let error: keyof typeof a.errors | null = null;
 let username = "";
@@ -18,7 +19,11 @@ if (Astro.request.method === "POST") {
   if (!sameOrigin(Astro.request, Astro.url)) error = "generic";
   else {
     try {
-      const result = await signUp(username, form.get("password"), form.get("altcha"));
+      const result = await signUp(
+        username,
+        form.get("password"),
+        form.get("altcha"),
+      );
       if (result.ok) {
         setSessionCookie(Astro.cookies, result.token, result.expiresAt);
         codes = result.recoveryCodes ?? null;
@@ -36,34 +41,81 @@ if (Astro.request.method === "POST") {
       <>
         <h1>{a.codesTitle}</h1>
         <p>{a.codesLead}</p>
-        <ul class="recovery-codes">{codes.map((c) => <li><code>{c}</code></li>)}</ul>
-        <a class="button" href={localePath(locale, "/account")}>{a.codesDone}</a>
+        <ul class="recovery-codes">
+          {codes.map((c) => (
+            <li>
+              <code>{c}</code>
+            </li>
+          ))}
+        </ul>
+        <a class="button" href={localePath(locale, "/account")}>
+          {a.codesDone}
+        </a>
       </>
     ) : (
       <>
         <h1>{a.signUp}</h1>
-        {error && <p role="alert" class="form-error">{a.errors[error]}</p>}
+        {error && (
+          <p role="alert" class="form-error">
+            {a.errors[error]}
+          </p>
+        )}
         <form method="post" class="stack">
-          <label>{a.username}
-            <input name="username" value={username} autocomplete="username" autocapitalize="none" spellcheck="false" required />
+          <label>
+            {a.username}
+            <input
+              name="username"
+              value={username}
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            />
             <small>{a.usernameHint}</small>
           </label>
-          <label>{a.password}
-            <input name="password" type="password" autocomplete="new-password" minlength="10" required />
+          <label>
+            {a.password}
+            <input
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="10"
+              required
+            />
             <small>{a.passwordHint}</small>
           </label>
           <p class="warning-note">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path d="M12 2.5 1.5 21h21L12 2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
-              <path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              <path
+                d="M12 2.5 1.5 21h21L12 2.5z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              ></path>
+              <path
+                d="M12 9.5v5"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              ></path>
               <circle cx="12" cy="17.6" r="1.2" fill="currentColor"></circle>
             </svg>
             <span>{a.noRecoveryWarning}</span>
           </p>
-          <altcha-widget challenge="/api/v1/auth/challenge" auto="onfocus" name="altcha" language={locale === "es" ? "es-es" : "en"}></altcha-widget>
-          <button type="submit" class="button">{a.createAccount}</button>
+          <altcha-widget
+            challenge="/api/v1/auth/challenge"
+            auto="onfocus"
+            name="altcha"
+            language={locale === "es" ? "es-es" : "en"}
+          ></altcha-widget>
+          <button type="submit" class="button">
+            {a.createAccount}
+          </button>
         </form>
-        <p>{a.haveAccount} <a href={localePath(locale, "/login")}>{a.signIn}</a></p>
+        <p>
+          {a.haveAccount} <a href={localePath(locale, "/login")}>{a.signIn}</a>
+        </p>
         <p class="muted">{a.privacy}</p>
       </>
     )}
