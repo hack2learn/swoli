@@ -356,6 +356,24 @@ export interface Messages {
   footer: {
     text: string;
     aboutLink: string;
+    feedbackLink: string;
+  };
+  feedback: {
+    title: string;
+    lead: string;
+    message: string;
+    email: string;
+    emailHint: string;
+    send: string;
+    privacy: string;
+    sentTitle: string;
+    sentLead: string;
+    errors: {
+      message: string;
+      email: string;
+      captcha: string;
+      generic: string;
+    };
   };
   account: {
     saveMeeting: string;

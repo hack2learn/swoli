@@ -110,3 +110,15 @@ variable "lambda_runtime" {
   type        = string
   default     = "nodejs24.x"
 }
+
+variable "mail_from" {
+  description = "Sender of the website's emails. Its domain must be a verified SES identity (infra/global)."
+  type        = string
+  default     = "no-reply@soberwayoflife.org"
+}
+
+variable "feedback_to" {
+  description = "Inbox that receives the feedback form. Must be a verified SES identity while the account is in the sandbox."
+  type        = string
+  default     = "soberwayoflife.org@gmail.com"
+}

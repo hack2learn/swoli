@@ -1,0 +1,107 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getMessages, localePath } from "../../i18n/index.ts";
+import { sameOrigin } from "../../lib/auth.ts";
+import {
+  MAX_EMAIL,
+  MAX_MESSAGE,
+  submitFeedback,
+  type FeedbackError,
+} from "../../lib/feedback.ts";
+
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
+const f = messages.feedback;
+
+let error: FeedbackError | null = null;
+let sent = false;
+let message = "";
+let email = "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  message = String(form.get("message") ?? "");
+  email = String(form.get("email") ?? "");
+  if (!sameOrigin(Astro.request, Astro.url)) error = "generic";
+  else {
+    try {
+      const result = await submitFeedback({
+        message,
+        email,
+        captcha: form.get("altcha"),
+        username: Astro.locals.user?.username ?? null,
+        site: Astro.url.origin,
+        locale,
+      });
+      if (result.ok) {
+        sent = true;
+        message = "";
+        email = "";
+      } else error = result.error;
+    } catch (e) {
+      console.error("Feedback failed", e instanceof Error ? e.name : "unknown");
+      error = "generic";
+    }
+  }
+}
+---
+
+<Base title={f.title} description={f.lead}>
+  <div class="wrap page-narrow">
+    {sent ? (
+      <>
+        <h1>{f.sentTitle}</h1>
+        <p>{f.sentLead}</p>
+        <p>
+          <a href={localePath(locale, "/")}>{messages.notFound.back}</a>
+        </p>
+      </>
+    ) : (
+      <>
+        <h1>{f.title}</h1>
+        <p>{f.lead}</p>
+        {error && (
+          <p role="alert" class="form-error">
+            {f.errors[error]}
+          </p>
+        )}
+        <form method="post" class="stack">
+          <label>
+            {f.message}
+            <textarea
+              name="message"
+              rows="8"
+              maxlength={MAX_MESSAGE}
+              required
+            >{message}</textarea>
+          </label>
+          <label>
+            {f.email}
+            <input
+              name="email"
+              type="email"
+              value={email}
+              autocomplete="email"
+              maxlength={MAX_EMAIL}
+            />
+            <small>{f.emailHint}</small>
+          </label>
+          <altcha-widget
+            challenge="/api/v1/auth/challenge"
+            auto="onfocus"
+            name="altcha"
+            language={locale === "es" ? "es-es" : "en"}
+          ></altcha-widget>
+          <button type="submit" class="button">
+            {f.send}
+          </button>
+        </form>
+        <p class="muted">{f.privacy}</p>
+      </>
+    )}
+  </div>
+</Base>
+
+<script>
+  import "altcha";
+  import "altcha/i18n/es-es";
+</script>
