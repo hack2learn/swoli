@@ -550,8 +550,10 @@ export const es: Messages = {
     email: "Tu correo (opcional)",
     emailHint: "Solo si quieres una respuesta. No lo usamos para nada más.",
     send: "Enviar comentarios",
+    sending: "Enviando…",
+    close: "Cerrar",
     privacy:
-      "Tu mensaje se envía por correo al equipo de Sober Way of Life. No lo guardamos en este sitio. No incluyas datos que no quieras compartir.",
+      "Tu mensaje se envía por correo al equipo de Sober Way of Life. No se guarda en ningún otro lugar. No incluyas datos que no quieras compartir.",
     sentTitle: "Gracias",
     sentLead: "Tus comentarios se enviaron.",
     errors: {

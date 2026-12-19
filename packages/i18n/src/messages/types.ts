@@ -365,6 +365,8 @@ export interface Messages {
     email: string;
     emailHint: string;
     send: string;
+    sending: string;
+    close: string;
     privacy: string;
     sentTitle: string;
     sentLead: string;

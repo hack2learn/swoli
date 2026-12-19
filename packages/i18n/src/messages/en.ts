@@ -536,8 +536,10 @@ export const en: Messages = {
     email: "Your email (optional)",
     emailHint: "Only if you want a reply. We use it for nothing else.",
     send: "Send feedback",
+    sending: "Sending…",
+    close: "Close",
     privacy:
-      "Your message is emailed to the Sober Way of Life team. We don't store it on this site. Please leave out details you don't want to share.",
+      "Your message is emailed to the Sober Way of Life team. It isn't saved anywhere else. Please leave out details you don't want to share.",
     sentTitle: "Thank you",
     sentLead: "Your feedback was sent.",
     errors: {
