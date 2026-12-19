@@ -272,9 +272,6 @@ export const en: Messages = {
     overdoseSteps: "What to do",
     overdoseSource: (source) => `Based on guidance from ${source} and SAMHSA.`,
     overdoseMore: "Read the full guidance",
-    quickExit: "Quick exit",
-    quickExitHelp:
-      "Leaves this site at once and replaces this page in your history, so Back does not return here. You can also press Esc three times.",
     moreHeading: "More help",
     moreText:
       "Find meetings, recovery reading, daily readings, self-help tools and guides.",

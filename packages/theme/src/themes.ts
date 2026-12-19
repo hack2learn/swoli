@@ -31,8 +31,6 @@ export const LIGHT: Tokens = {
   "navy-fill-dark": "#08204a",
   "blue-fill": "#1a6bbf",
   "on-fill": "#ffffff",
-  "exit-bg": "#1f2a44",
-  "exit-focus": "#000000",
   "footer-text": "#cfe0f7",
   // Header and hero
   "header-top": "#ffffff",
@@ -106,8 +104,6 @@ export const DARK: Tokens = {
   "navy-fill-dark": "#133468",
   "blue-fill": "#1a6bbf",
   "on-fill": "#ffffff",
-  "exit-bg": "#1f2a44",
-  "exit-focus": "#000000",
   "footer-text": "#c3d3ee",
   "header-top": "#162340",
   "header-bottom": "#0f1a30",
