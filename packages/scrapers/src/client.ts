@@ -7,6 +7,12 @@ export const SERVER_LIST_URL =
 const USER_AGENT = "SoberWayOfLife-importer/0.1 (+https://soberwayoflife.org)";
 
 /**
+ * Servers left out of the import, by id in the server list. Canadian Assembly (canaacna.org) drops
+ * connections from prod's addresses, so it failed every run; it stays out until its admin allowlists us.
+ */
+const SKIPPED_SERVERS: Record<string, string> = { "145": "Canadian Assembly" };
+
+/**
  * Server addresses come from a public list. Only plain https hostnames are fetched, so a bad entry
  * cannot point the importer at something inside the network.
  */
@@ -46,7 +52,8 @@ export async function fetchServerList(): Promise<BmltServer[]> {
         typeof s?.id === "string" &&
         typeof s?.name === "string" &&
         typeof s?.url === "string" &&
-        isSafeServerUrl(s.url),
+        isSafeServerUrl(s.url) &&
+        !Object.hasOwn(SKIPPED_SERVERS, s.id),
     )
     .map((s) => ({
       id: s.id,
