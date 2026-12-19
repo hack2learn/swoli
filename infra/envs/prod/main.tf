@@ -51,7 +51,8 @@ module "maps_key" {
 module "network" {
   source = "../../modules/network"
 
-  name = "swoli-prod"
+  name           = "swoli-prod"
+  nat_elastic_ip = true
 }
 
 module "database" {

@@ -137,6 +137,15 @@ resource "aws_instance" "nat" {
   }
 }
 
+# Outbound traffic otherwise leaves from the instance's auto-assigned address, which changes if the
+# instance is replaced and may already be on a site's blocklist.
+resource "aws_eip" "nat" {
+  count    = var.nat_elastic_ip ? 1 : 0
+  domain   = "vpc"
+  instance = aws_instance.nat.id
+  tags     = { Name = "${var.name}-nat" }
+}
+
 resource "aws_route" "private_nat" {
   route_table_id         = aws_route_table.private.id
   destination_cidr_block = "0.0.0.0/0"
