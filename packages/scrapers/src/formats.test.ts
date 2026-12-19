@@ -9,6 +9,7 @@ import { normalizeBmltMeeting, type BmltServer } from "./normalize.ts";
 
 const server: BmltServer = {
   id: "1",
+  aggregatorId: "1",
   name: "Test",
   url: "https://example.org/",
 };
@@ -29,7 +30,7 @@ const serverB = buildFormatIndex([
 ]);
 
 const base = {
-  id_bigint: "1",
+  source_id: "1",
   meeting_name: "Test",
   weekday_tinyint: "2",
   start_time: "19:00:00",

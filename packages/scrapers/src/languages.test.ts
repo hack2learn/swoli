@@ -10,6 +10,7 @@ import { normalizeReachoutMeeting } from "./reachout/normalize.ts";
 
 const server: BmltServer = {
   id: "112",
+  aggregatorId: "1",
   name: "German-Speaking Region",
   url: "https://example.org/",
 };
@@ -60,7 +61,7 @@ describe("meeting languages", () => {
     { id: "2", key_string: "O", world_id: "OPEN", name_string: "Offen" },
   ]);
   const base = {
-    id_bigint: "1",
+    source_id: "1",
     meeting_name: "Test",
     weekday_tinyint: "2",
     start_time: "19:00:00",

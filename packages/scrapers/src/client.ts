@@ -1,36 +1,16 @@
 import type { BmltFormat } from "./formats.ts";
 import type { BmltMeeting, BmltServer } from "./normalize.ts";
 
-export const SERVER_LIST_URL =
-  "https://raw.githubusercontent.com/bmlt-enabled/aggregator/refs/heads/main/serverList.json";
+/** The BMLT Aggregator: a read-only root server holding a copy of every listed server's meetings, refreshed every 4 hours. */
+const AGGREGATOR_URL = "https://aggregator.bmltenabled.org/main_server/";
 
 const USER_AGENT = "SoberWayOfLife-importer/0.1 (+https://soberwayoflife.org)";
 
-/**
- * Servers left out of the import, by id in the server list. Canadian Assembly (canaacna.org) drops
- * connections from prod's addresses, so it failed every run; it stays out until its admin allowlists us.
- */
-const SKIPPED_SERVERS: Record<string, string> = { "145": "Canadian Assembly" };
-
-/**
- * Server addresses come from a public list. Only plain https hostnames are fetched, so a bad entry
- * cannot point the importer at something inside the network.
- */
-export function isSafeServerUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    const host = url.hostname;
-    return (
-      url.protocol === "https:" &&
-      host.includes(".") &&
-      !/^[\d.]+$/.test(host) &&
-      !host.includes(":") &&
-      !host.endsWith(".local") &&
-      !host.endsWith(".internal")
-    );
-  } catch {
-    return false;
-  }
+interface AggregatorRootServer {
+  id: number;
+  sourceId: number;
+  name: string;
+  url: string;
 }
 
 async function getJson(url: string, timeoutMs: number): Promise<unknown> {
@@ -43,20 +23,20 @@ async function getJson(url: string, timeoutMs: number): Promise<unknown> {
 }
 
 export async function fetchServerList(): Promise<BmltServer[]> {
-  const data = await getJson(SERVER_LIST_URL, 20_000);
+  const data = await getJson(`${AGGREGATOR_URL}api/v1/rootservers`, 20_000);
   if (!Array.isArray(data)) throw new Error("Server list is not an array");
 
   return data
     .filter(
-      (s): s is BmltServer =>
-        typeof s?.id === "string" &&
+      (s): s is AggregatorRootServer =>
+        Number.isInteger(s?.id) &&
+        Number.isInteger(s?.sourceId) &&
         typeof s?.name === "string" &&
-        typeof s?.url === "string" &&
-        isSafeServerUrl(s.url) &&
-        !Object.hasOwn(SKIPPED_SERVERS, s.id),
+        typeof s?.url === "string",
     )
     .map((s) => ({
-      id: s.id,
+      id: String(s.sourceId),
+      aggregatorId: String(s.id),
       name: s.name,
       url: s.url.endsWith("/") ? s.url : `${s.url}/`,
     }));
@@ -65,8 +45,9 @@ export async function fetchServerList(): Promise<BmltServer[]> {
 export async function fetchServerMeetings(
   server: BmltServer,
 ): Promise<BmltMeeting[]> {
+  // The aggregator answers one server per request; several at once can fail with HTTP 500.
   const data = await getJson(
-    `${server.url}client_interface/json/?switcher=GetSearchResults`,
+    `${AGGREGATOR_URL}client_interface/json/?switcher=GetSearchResults&root_server_ids[]=${server.aggregatorId}`,
     90_000,
   );
   if (!Array.isArray(data)) throw new Error("Unexpected response");
@@ -78,7 +59,7 @@ export async function fetchServerFormats(
   server: BmltServer,
 ): Promise<BmltFormat[]> {
   const data = await getJson(
-    `${server.url}client_interface/json/?switcher=GetFormats`,
+    `${AGGREGATOR_URL}client_interface/json/?switcher=GetFormats&root_server_ids[]=${server.aggregatorId}`,
     30_000,
   );
   if (!Array.isArray(data)) throw new Error("Unexpected formats response");
