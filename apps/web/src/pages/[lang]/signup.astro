@@ -18,7 +18,7 @@ if (Astro.request.method === "POST") {
   if (!sameOrigin(Astro.request, Astro.url)) error = "generic";
   else {
     try {
-      const result = await signUp(username, form.get("password"));
+      const result = await signUp(username, form.get("password"), form.get("altcha"));
       if (result.ok) {
         setSessionCookie(Astro.cookies, result.token, result.expiresAt);
         codes = result.recoveryCodes ?? null;
@@ -53,6 +53,7 @@ if (Astro.request.method === "POST") {
             <small>{a.passwordHint}</small>
           </label>
           <p class="muted">{a.noRecoveryWarning}</p>
+          <altcha-widget challenge="/api/v1/auth/challenge" auto="onfocus" name="altcha" language={locale === "es" ? "es-es" : "en"}></altcha-widget>
           <button type="submit" class="button">{a.createAccount}</button>
         </form>
         <p>{a.haveAccount} <a href={localePath(locale, "/login")}>{a.signIn}</a></p>
@@ -61,3 +62,8 @@ if (Astro.request.method === "POST") {
     )}
   </div>
 </Base>
+
+<script>
+  import "altcha";
+  import "altcha/i18n/es-es";
+</script>

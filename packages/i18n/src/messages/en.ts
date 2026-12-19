@@ -568,6 +568,7 @@ export const en: Messages = {
       credentials: "Incorrect username or password.",
       recovery: "That username or recovery code did not work.",
       tooMany: "Too many tries. Wait a few minutes and try again.",
+      captcha: "We couldn't confirm you're not a bot. Make sure JavaScript is on and try again.",
       generic: "Something went wrong. Try again.",
     },
   },

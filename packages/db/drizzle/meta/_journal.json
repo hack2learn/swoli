@@ -64,6 +64,13 @@
       "when": 1797558598230,
       "tag": "0008_auth_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797646376193,
+      "tag": "0009_used_challenges",
+      "breakpoints": true
     }
   ]
 }

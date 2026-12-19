@@ -28,6 +28,7 @@ import {
   validPassword,
   verifyPassword,
 } from "./auth.ts";
+import { checkCaptcha } from "./captcha.ts";
 
 export type AuthError =
   | "username"
@@ -36,6 +37,7 @@ export type AuthError =
   | "credentials"
   | "recovery"
   | "tooMany"
+  | "captcha"
   | "generic";
 
 export type AuthResult =
@@ -52,10 +54,12 @@ async function startSession(user: AccountUser) {
 export async function signUp(
   usernameInput: unknown,
   password: unknown,
+  captcha: unknown,
 ): Promise<AuthResult> {
   const username = normalizeUsername(usernameInput);
   if (!username) return { ok: false, error: "username" };
   if (!validPassword(password)) return { ok: false, error: "password" };
+  if (!(await checkCaptcha(captcha))) return { ok: false, error: "captcha" };
   const codes = generateRecoveryCodes();
   const user = await createUser(
     username,

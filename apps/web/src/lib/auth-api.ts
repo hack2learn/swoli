@@ -12,7 +12,7 @@ export const json = (body: unknown, status = 200) =>
     },
   });
 
-const STATUS = { username: 400, password: 400, taken: 409, credentials: 401, recovery: 401, tooMany: 429, generic: 500 } as const;
+const STATUS = { username: 400, password: 400, taken: 409, credentials: 401, recovery: 401, tooMany: 429, captcha: 400, generic: 500 } as const;
 
 export function setSessionCookie(
   cookies: AstroCookies,

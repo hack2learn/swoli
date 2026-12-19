@@ -8,6 +8,12 @@ resource "random_password" "origin_secret" {
   special = false
 }
 
+# Signs the sign-up form's proof-of-work challenges (ALTCHA).
+resource "random_password" "captcha_secret" {
+  length  = 40
+  special = false
+}
+
 resource "aws_security_group" "app" {
   name        = "${var.name}-app"
   description = "Lambda functions that talk to the database and the internet"
@@ -143,6 +149,7 @@ resource "aws_lambda_function" "web" {
       DB_NAME                      = var.db_name
       DB_USER                      = var.app_db_user
       ORIGIN_SECRET                = random_password.origin_secret.result
+      CAPTCHA_SECRET               = random_password.captcha_secret.result
       NODE_EXTRA_CA_CERTS          = "/var/task/rds-global-bundle.pem"
       MAP_REGION                   = data.aws_region.current.region
       MAP_API_KEY                  = var.map_api_key == null ? "" : var.map_api_key

@@ -124,3 +124,17 @@ export async function replaceRecoveryCodes(
 export async function deleteUser(userId: number): Promise<void> {
   await getDb().execute(sql`DELETE FROM users WHERE id = ${userId}`);
 }
+
+/** Records a solved sign-up challenge. Returns false when it was already used. Expired ones are forgotten. */
+export async function claimChallenge(
+  id: string,
+  expiresAt: Date,
+): Promise<boolean> {
+  await getDb().execute(
+    sql`DELETE FROM used_challenges WHERE expires_at < now()`,
+  );
+  const r = await rows(
+    sql`INSERT INTO used_challenges (id, expires_at) VALUES (${id}, ${expiresAt.toISOString()}) ON CONFLICT (id) DO NOTHING RETURNING id`,
+  );
+  return r.length > 0;
+}

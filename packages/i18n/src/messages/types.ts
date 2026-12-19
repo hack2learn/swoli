@@ -396,6 +396,7 @@ export interface Messages {
       credentials: string;
       recovery: string;
       tooMany: string;
+      captcha: string;
       generic: string;
     };
   };
