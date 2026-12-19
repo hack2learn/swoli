@@ -553,7 +553,8 @@ export const es: Messages = {
     signOut: "Cerrar sesión",
     account: "Cuenta",
     username: "Nombre de usuario",
-    usernameHint: "De 3 a 30 letras, números, puntos, guiones o guiones bajos. No es tu nombre real.",
+    usernameHint:
+      "De 3 a 30 letras, números, puntos, guiones o guiones bajos. No es tu nombre real.",
     password: "Contraseña",
     passwordHint: "Al menos 10 caracteres.",
     newPassword: "Contraseña nueva",
@@ -562,27 +563,34 @@ export const es: Messages = {
     noAccount: "¿Eres nuevo?",
     forgot: "¿Olvidaste tu contraseña?",
     recoverTitle: "Restablecer tu contraseña",
-    recoverLead: "Escribe tu usuario, uno de tus códigos de recuperación y una contraseña nueva.",
+    recoverLead:
+      "Escribe tu usuario, uno de tus códigos de recuperación y una contraseña nueva.",
     recoveryCode: "Código de recuperación",
     resetPassword: "Restablecer contraseña",
     signedInAs: (name) => `Sesión iniciada como ${name}`,
-    privacy: "No hace falta correo ni nombre real. Solo guardamos tu usuario, un hash de tu contraseña y las reuniones que marcas con un corazón.",
-    noRecoveryWarning: "Si pierdes tu contraseña y tus códigos de recuperación, no podemos recuperar tu cuenta.",
+    privacy:
+      "No hace falta correo ni nombre real. Solo guardamos tu usuario, un hash de tu contraseña y las reuniones que marcas con un corazón.",
+    noRecoveryWarning:
+      "Si pierdes tu contraseña y tus códigos de recuperación, no podemos recuperar tu cuenta.",
     codesTitle: "Guarda tus códigos de recuperación",
-    codesLead: "Cada código sirve una sola vez. Guárdalos en un lugar seguro. Solo los mostramos ahora.",
+    codesLead:
+      "Cada código sirve una sola vez. Guárdalos en un lugar seguro. Solo los mostramos ahora.",
     codesDone: "Ya los guardé",
     newCodes: "Crear códigos de recuperación nuevos",
     deleteTitle: "Eliminar cuenta",
-    deleteLead: "Esto elimina para siempre tu cuenta, tus sesiones y tus reuniones favoritas.",
+    deleteLead:
+      "Esto elimina para siempre tu cuenta, tus sesiones y tus reuniones favoritas.",
     deleteButton: "Eliminar mi cuenta",
     errors: {
-      username: "Usa de 3 a 30 letras, números, puntos, guiones o guiones bajos.",
+      username:
+        "Usa de 3 a 30 letras, números, puntos, guiones o guiones bajos.",
       password: "Usa al menos 10 caracteres.",
       taken: "Ese nombre de usuario ya está en uso.",
       credentials: "Usuario o contraseña incorrectos.",
       recovery: "Ese usuario o código de recuperación no funcionó.",
       tooMany: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
-      captcha: "No pudimos confirmar que no eres un robot. Asegúrate de tener JavaScript activado e inténtalo de nuevo.",
+      captcha:
+        "No pudimos confirmar que no eres un robot. Asegúrate de tener JavaScript activado e inténtalo de nuevo.",
       generic: "Algo salió mal. Inténtalo de nuevo.",
     },
   },

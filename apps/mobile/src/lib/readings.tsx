@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { AppState, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  AppState,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import {
   PASSAGE_SOURCE,
   findResources,
@@ -30,16 +37,30 @@ export function TodayReadings() {
   const passage = passageForDay();
   const others = findResources({
     type: "daily",
-    topic: (topic ?? undefined) as Parameters<typeof findResources>[0] extends infer F ? F extends { topic?: infer T } ? T : never : never,
+    topic: (topic ?? undefined) as Parameters<
+      typeof findResources
+    >[0] extends infer F
+      ? F extends { topic?: infer T }
+        ? T
+        : never
+      : never,
   }).sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
   const open = (url: string) => Linking.openURL(url);
 
   return (
     <View style={styles.section}>
-      <Text accessibilityRole="header" style={[styles.h2, { color: colors.navy }]}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.h2, { color: colors.navy }]}
+      >
         {m.library.readingsHeading}
       </Text>
-      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.line }]}>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: colors.card, borderColor: colors.line },
+        ]}
+      >
         <Text style={[styles.quote, { color: colors.ink }]}>
           {localized(passage.text, locale)}
         </Text>
@@ -50,25 +71,38 @@ export function TodayReadings() {
           {localized(PASSAGE_SOURCE.credit, locale)}
         </Text>
         <View style={styles.links}>
-          <Pressable accessibilityRole="link" onPress={() => open(PASSAGE_SOURCE.bookUrl)} hitSlop={8}>
-            <Text style={[styles.link, { color: colors.blue }]}>{m.library.readBook}</Text>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => open(PASSAGE_SOURCE.bookUrl)}
+            hitSlop={8}
+          >
+            <Text style={[styles.link, { color: colors.blue }]}>
+              {m.library.readBook}
+            </Text>
           </Pressable>
           <Pressable
             accessibilityRole="link"
             onPress={() => open(localized(PASSAGE_SOURCE.licenceUrl, locale))}
             hitSlop={8}
           >
-            <Text style={[styles.link, { color: colors.blue }]}>{PASSAGE_SOURCE.licenceName}</Text>
+            <Text style={[styles.link, { color: colors.blue }]}>
+              {PASSAGE_SOURCE.licenceName}
+            </Text>
           </Pressable>
         </View>
       </View>
 
       {others.length > 0 && (
         <>
-          <Text accessibilityRole="header" style={[styles.h3, { color: colors.navy }]}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.h3, { color: colors.navy }]}
+          >
             {m.library.moreReadings}
           </Text>
-          <Text style={{ color: colors.muted }}>{m.library.moreReadingsText}</Text>
+          <Text style={{ color: colors.muted }}>
+            {m.library.moreReadingsText}
+          </Text>
           {others.map((r) => (
             <Pressable
               key={r.id}
@@ -76,13 +110,21 @@ export function TodayReadings() {
               onPress={() => open(r.url)}
               style={({ pressed }) => [
                 styles.card,
-                { backgroundColor: colors.card, borderColor: colors.line, opacity: pressed ? 0.7 : 1 },
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.line,
+                  opacity: pressed ? 0.7 : 1,
+                },
               ]}
             >
               <Text style={[styles.name, { color: colors.ink }]}>{r.name}</Text>
               <Text style={{ color: colors.muted }}>{r.organization}</Text>
-              <Text style={{ color: colors.ink }}>{localized(r.summary, locale)}</Text>
-              <Text style={[styles.link, { color: colors.blue }]}>{m.library.readNow} →</Text>
+              <Text style={{ color: colors.ink }}>
+                {localized(r.summary, locale)}
+              </Text>
+              <Text style={[styles.link, { color: colors.blue }]}>
+                {m.library.readNow} →
+              </Text>
             </Pressable>
           ))}
         </>

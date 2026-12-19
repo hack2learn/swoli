@@ -539,7 +539,8 @@ export const en: Messages = {
     signOut: "Sign out",
     account: "Account",
     username: "Username",
-    usernameHint: "3 to 30 letters, numbers, dots, dashes or underscores. Not your real name.",
+    usernameHint:
+      "3 to 30 letters, numbers, dots, dashes or underscores. Not your real name.",
     password: "Password",
     passwordHint: "At least 10 characters.",
     newPassword: "New password",
@@ -548,18 +549,23 @@ export const en: Messages = {
     noAccount: "New here?",
     forgot: "Forgot your password?",
     recoverTitle: "Reset your password",
-    recoverLead: "Enter your username, one of your recovery codes and a new password.",
+    recoverLead:
+      "Enter your username, one of your recovery codes and a new password.",
     recoveryCode: "Recovery code",
     resetPassword: "Reset password",
     signedInAs: (name) => `Signed in as ${name}`,
-    privacy: "No email or real name is needed. We keep only your username, a hash of your password and the meetings you heart.",
-    noRecoveryWarning: "If you lose your password and your recovery codes, we cannot recover your account.",
+    privacy:
+      "No email or real name is needed. We keep only your username, a hash of your password and the meetings you heart.",
+    noRecoveryWarning:
+      "If you lose your password and your recovery codes, we cannot recover your account.",
     codesTitle: "Save your recovery codes",
-    codesLead: "Each code works once. Store them somewhere safe. We show them only now.",
+    codesLead:
+      "Each code works once. Store them somewhere safe. We show them only now.",
     codesDone: "I saved them",
     newCodes: "Make new recovery codes",
     deleteTitle: "Delete account",
-    deleteLead: "This removes your account, your sessions and your hearted meetings for good.",
+    deleteLead:
+      "This removes your account, your sessions and your hearted meetings for good.",
     deleteButton: "Delete my account",
     errors: {
       username: "Use 3 to 30 letters, numbers, dots, dashes or underscores.",
@@ -568,7 +574,8 @@ export const en: Messages = {
       credentials: "Incorrect username or password.",
       recovery: "That username or recovery code did not work.",
       tooMany: "Too many tries. Wait a few minutes and try again.",
-      captcha: "We couldn't confirm you're not a bot. Make sure JavaScript is on and try again.",
+      captcha:
+        "We couldn't confirm you're not a bot. Make sure JavaScript is on and try again.",
       generic: "Something went wrong. Try again.",
     },
   },

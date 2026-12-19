@@ -13,18 +13,30 @@ export default function CopingGuide() {
   const title = localized(guide.title, locale);
   return (
     <Screen title={title}>
-      <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: "800", color: colors.navy }}>
+      <Text
+        accessibilityRole="header"
+        style={{ fontSize: 26, fontWeight: "800", color: colors.navy }}
+      >
         {title}
       </Text>
       <Glass dark={dark} solid={false}>
-        <Text style={{ color: colors.ink, fontSize: 16, paddingBottom: 8 }}>{localized(guide.intro, locale)}</Text>
+        <Text style={{ color: colors.ink, fontSize: 16, paddingBottom: 8 }}>
+          {localized(guide.intro, locale)}
+        </Text>
         {guide.steps.map((step, i) => (
-          <Text key={i} style={{ color: colors.ink, fontSize: 16, paddingVertical: 6 }}>
-            <Text style={{ fontWeight: "800", color: colors["green-text"] }}>{i + 1}. </Text>
+          <Text
+            key={i}
+            style={{ color: colors.ink, fontSize: 16, paddingVertical: 6 }}
+          >
+            <Text style={{ fontWeight: "800", color: colors["green-text"] }}>
+              {i + 1}.{" "}
+            </Text>
             {localized(step, locale)}
           </Text>
         ))}
-        <Text style={{ color: colors.ink, fontSize: 16, paddingTop: 8 }}>{localized(guide.closing, locale)}</Text>
+        <Text style={{ color: colors.ink, fontSize: 16, paddingTop: 8 }}>
+          {localized(guide.closing, locale)}
+        </Text>
       </Glass>
     </Screen>
   );

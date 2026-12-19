@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useApp } from "./app";
 
 /** Banner showing the chosen topic; tapping it opens a picker. The choice stays on this device. */
@@ -24,7 +31,10 @@ export function TopicBanner() {
         onPress={() => setOpen(true)}
         style={[
           styles.banner,
-          { backgroundColor: colors["tint-green"], borderColor: colors["tint-green-line"] },
+          {
+            backgroundColor: colors["tint-green"],
+            borderColor: colors["tint-green-line"],
+          },
         ]}
       >
         <Text style={{ color: colors.ink }}>
@@ -32,11 +42,22 @@ export function TopicBanner() {
             {label ? m.home.showingFor.strong(label) : m.home.showingAll.strong}
           </Text>
         </Text>
-        <Text style={[styles.change, { color: colors.blue }]}>{label ?? all} ▾</Text>
+        <Text style={[styles.change, { color: colors.blue }]}>
+          {label ?? all} ▾
+        </Text>
       </Pressable>
 
-      <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)} accessibilityLabel="Close" />
+      <Modal
+        visible={open}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setOpen(false)}
+      >
+        <Pressable
+          style={styles.backdrop}
+          onPress={() => setOpen(false)}
+          accessibilityLabel="Close"
+        />
         <View style={[styles.sheet, { backgroundColor: colors.card }]}>
           <ScrollView>
             {[null, ...topics].map((slug) => {
@@ -49,7 +70,13 @@ export function TopicBanner() {
                   onPress={() => choose(slug)}
                   style={[styles.option, { borderColor: colors.line }]}
                 >
-                  <Text style={{ color: colors.ink, fontWeight: selected ? "800" : "400", fontSize: 17 }}>
+                  <Text
+                    style={{
+                      color: colors.ink,
+                      fontWeight: selected ? "800" : "400",
+                      fontSize: 17,
+                    }}
+                  >
                     {selected ? "✓ " : ""}
                     {slug ? names[slug] : all}
                   </Text>
@@ -64,9 +91,25 @@ export function TopicBanner() {
 }
 
 const styles = StyleSheet.create({
-  banner: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 4, minHeight: 44 },
+  banner: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    gap: 4,
+    minHeight: 44,
+  },
   change: { fontWeight: "700" },
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
-  sheet: { maxHeight: "70%", borderTopLeftRadius: 16, borderTopRightRadius: 16, paddingBottom: 32 },
-  option: { minHeight: 48, justifyContent: "center", paddingHorizontal: 20, borderBottomWidth: 1 },
+  sheet: {
+    maxHeight: "70%",
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    paddingBottom: 32,
+  },
+  option: {
+    minHeight: 48,
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+  },
 });

@@ -58,14 +58,32 @@ export async function searchMeetings(body: SearchBody): Promise<SearchResult> {
 }
 
 export async function fetchMeeting(id: string): Promise<Meeting> {
-  const res = await fetch(`${API_ORIGIN}/api/v1/meetings/${encodeURIComponent(id)}`);
+  const res = await fetch(
+    `${API_ORIGIN}/api/v1/meetings/${encodeURIComponent(id)}`,
+  );
   if (!res.ok) throw new Error(String(res.status));
   return ((await res.json()) as { meeting: Meeting }).meeting;
 }
 
 const DAYS = {
-  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  es: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
+  en: [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ],
+  es: [
+    "Domingo",
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes",
+    "Sábado",
+  ],
 };
 
 export function dayNames(locale: string): string[] {
@@ -84,7 +102,9 @@ export function whereLabel(m: Meeting): string {
 export async function fetchLanguages(): Promise<string[]> {
   const res = await fetch(`${API_ORIGIN}/api/v1/meetings/languages`);
   if (!res.ok) throw new Error(String(res.status));
-  return ((await res.json()) as { languages: { code: string }[] }).languages.map((l) => l.code);
+  return (
+    (await res.json()) as { languages: { code: string }[] }
+  ).languages.map((l) => l.code);
 }
 
 export function nowForSearch(): { weekday: number; time: string } {

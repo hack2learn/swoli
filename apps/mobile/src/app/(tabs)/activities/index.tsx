@@ -19,7 +19,8 @@ export default function Activities() {
   const cities = content.activityCities.filter((city) =>
     localized(city.name, locale).toLocaleLowerCase(locale).includes(needle),
   );
-  const count = (slug: string) => content.activities.filter((a) => a.city === slug).length;
+  const count = (slug: string) =>
+    content.activities.filter((a) => a.city === slug).length;
 
   const busy = useRef(false);
   async function locate() {
@@ -74,27 +75,42 @@ export default function Activities() {
     <Screen title={l.title}>
       <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
         <Text style={{ color: colors.ink }}>{l.lead}</Text>
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder={l.searchPlaceholder}
-        placeholderTextColor={colors.muted}
-        accessibilityLabel={l.searchLabel}
-        style={[styles.input, { borderColor: colors.line, backgroundColor: glassFill(dark), color: colors.ink }]}
-        clearButtonMode="while-editing"
-      />
-      <Pressable
-        accessibilityRole="button"
-        onPress={locate}
-        style={[styles.button, { backgroundColor: colors.green, borderColor: colors.green }]}
-      >
-        <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>📍 {l.useLocation}</Text>
-      </Pressable>
-      {status ? (
-        <Text accessibilityLiveRegion="polite" style={{ color: colors.muted }}>
-          {status}
-        </Text>
-      ) : null}
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={l.searchPlaceholder}
+          placeholderTextColor={colors.muted}
+          accessibilityLabel={l.searchLabel}
+          style={[
+            styles.input,
+            {
+              borderColor: colors.line,
+              backgroundColor: glassFill(dark),
+              color: colors.ink,
+            },
+          ]}
+          clearButtonMode="while-editing"
+        />
+        <Pressable
+          accessibilityRole="button"
+          onPress={locate}
+          style={[
+            styles.button,
+            { backgroundColor: colors.green, borderColor: colors.green },
+          ]}
+        >
+          <Text style={{ color: colors["on-fill"], fontWeight: "700" }}>
+            📍 {l.useLocation}
+          </Text>
+        </Pressable>
+        {status ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={{ color: colors.muted }}
+          >
+            {status}
+          </Text>
+        ) : null}
       </Glass>
       {cities.map((city) => (
         <Card
@@ -105,12 +121,26 @@ export default function Activities() {
           onPress={() => router.push(`/activities/${city.slug}`)}
         />
       ))}
-      {cities.length === 0 ? <Card title={l.noResults} body={l.noResultsText} /> : null}
+      {cities.length === 0 ? (
+        <Card title={l.noResults} body={l.noResultsText} />
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, minHeight: 44, fontSize: 16 },
-  button: { borderWidth: 1.5, borderRadius: 8, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  input: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    minHeight: 44,
+    fontSize: 16,
+  },
+  button: {
+    borderWidth: 1.5,
+    borderRadius: 8,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

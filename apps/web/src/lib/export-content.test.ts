@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-// @ts-expect-error plain ES module script
 import { buildContent, SCHEMA_VERSION } from "../../scripts/export-content.mjs";
 
 describe("mobile content export", () => {

@@ -23,7 +23,9 @@ export function cachedSearchMeetings(search: MeetingSearch) {
   if (search.userId) return searchMeetings(search);
   const { now, ...cacheKey } = search;
   void now;
-  return pages.getOrLoad(JSON.stringify(cacheKey), () => searchMeetings(search));
+  return pages.getOrLoad(JSON.stringify(cacheKey), () =>
+    searchMeetings(search),
+  );
 }
 
 export function cachedSearchPoints(search: MeetingSearch) {

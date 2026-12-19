@@ -233,14 +233,13 @@ export default function ActivityMap({
           const feature = e.features?.[0];
           if (!feature?.properties?.cluster_id) return;
           const clusterId = feature.properties.cluster_id;
-          const source = map.getSource("activities") as unknown as maplibregl.GeoJSONSource;
+          const source = map.getSource("activities") as GeoJSONSource;
+          const { geometry } = feature;
+          if (geometry.type !== "Point") return;
+          const [lng = 0, lat = 0] = geometry.coordinates;
           Promise.resolve(source.getClusterExpansionZoom(clusterId))
             .then((zoom: number) => {
-              map.easeTo({
-                center: (feature.geometry as unknown as maplibregl.Point).coordinates,
-                zoom,
-                duration: 500,
-              });
+              map.easeTo({ center: [lng, lat], zoom, duration: 500 });
             })
             .catch(() => {});
         });
@@ -256,11 +255,6 @@ export default function ActivityMap({
               detail: string;
               href: string;
             };
-
-            if (mode === "world") {
-              window.location.assign(props.href);
-              return;
-            }
 
             // Built from text nodes, so names can never inject markup.
             const box = document.createElement("div");

@@ -13,8 +13,6 @@ import { useSegment } from "../../../lib/tab-bar";
 
 type Topic = Parameters<typeof therapiesFor>[0];
 
-
-
 export default function Learn() {
   const { locale, topic } = useApp();
   const es = locale === "es";
@@ -45,22 +43,32 @@ export default function Learn() {
             onPress={open(x.url)}
           />
         ))}
-      {seg !== "coping" && seg !== "therapies" && (() => {
-        const list = resources
-          .filter((r) => r.type === seg)
-          .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-        if (list.length === 0)
-          return <Card title={es ? "Nada aquí todavía para este tema." : "Nothing here yet for this topic."} />;
-        return list.map((r) => (
-          <Card
-            key={r.id}
-            title={r.name}
-            body={localized(r.summary, locale)}
-            meta={r.organization}
-            onPress={open(r.url)}
-          />
-        ));
-      })()}
+      {seg !== "coping" &&
+        seg !== "therapies" &&
+        (() => {
+          const list = resources
+            .filter((r) => r.type === seg)
+            .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+          if (list.length === 0)
+            return (
+              <Card
+                title={
+                  es
+                    ? "Nada aquí todavía para este tema."
+                    : "Nothing here yet for this topic."
+                }
+              />
+            );
+          return list.map((r) => (
+            <Card
+              key={r.id}
+              title={r.name}
+              body={localized(r.summary, locale)}
+              meta={r.organization}
+              onPress={open(r.url)}
+            />
+          ));
+        })()}
     </Screen>
   );
 }

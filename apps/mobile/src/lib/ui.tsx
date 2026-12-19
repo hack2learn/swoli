@@ -18,7 +18,13 @@ export function Overlay({ children }: { children?: ReactNode }) {
   return null;
 }
 
-export function Screen({ title, children }: { title: string; children?: ReactNode }) {
+export function Screen({
+  title,
+  children,
+}: {
+  title: string;
+  children?: ReactNode;
+}) {
   const { colors } = useApp();
   const [overlay, setOverlay] = useState<ReactNode>(null);
   const insets = useSafeAreaInsets();
@@ -27,7 +33,10 @@ export function Screen({ title, children }: { title: string; children?: ReactNod
       <Backdrop />
       <ScrollView
         accessibilityLabel={title}
-        contentContainerStyle={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE }]}
+        contentContainerStyle={[
+          styles.screen,
+          { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE },
+        ]}
       >
         <OverlayCtx.Provider value={setOverlay}>{children}</OverlayCtx.Provider>
       </ScrollView>
@@ -59,7 +68,9 @@ export function Card({
         <Text style={[styles.cardTitle, { color: colors.ink }]}>{title}</Text>
         <View style={styles.cardEnd}>
           {trailing}
-          {onPress ? <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text> : null}
+          {onPress ? (
+            <Text style={{ color: colors.muted, fontSize: 20 }}>›</Text>
+          ) : null}
         </View>
       </View>
       {meta ? <Text style={{ color: colors.muted }}>{meta}</Text> : null}

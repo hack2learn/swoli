@@ -1,4 +1,8 @@
-import { solveChallenge, type Challenge, type DeriveKeyFunction } from "altcha-lib";
+import {
+  solveChallenge,
+  type Challenge,
+  type DeriveKeyFunction,
+} from "altcha-lib";
 import { sha256 } from "@noble/hashes/sha2.js";
 
 // altcha-lib's SHA-256 key derivation in plain JS: Hermes has no crypto.subtle.
@@ -11,8 +15,18 @@ const deriveKey: DeriveKeyFunction = async (parameters, salt, password) => {
 };
 
 /** Solves a sign-up challenge from /api/v1/auth/challenge. Returns the payload the server expects, or null. */
-export async function solveCaptcha(challenge: Challenge): Promise<string | null> {
+export async function solveCaptcha(
+  challenge: Challenge,
+): Promise<string | null> {
   const solution = await solveChallenge({ challenge, deriveKey });
   if (!solution) return null;
-  return btoa(JSON.stringify({ challenge: { parameters: challenge.parameters, signature: challenge.signature }, solution }));
+  return btoa(
+    JSON.stringify({
+      challenge: {
+        parameters: challenge.parameters,
+        signature: challenge.signature,
+      },
+      solution,
+    }),
+  );
 }

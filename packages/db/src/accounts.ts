@@ -25,7 +25,10 @@ export async function createUser(
     sql`INSERT INTO users (username, password_hash) VALUES (${username}, ${passwordHash}) ON CONFLICT (username) DO NOTHING RETURNING id, username`,
   );
   if (!created.length) return null;
-  const user = { id: Number(created[0].id), username: String(created[0].username) };
+  const user = {
+    id: Number(created[0].id),
+    username: String(created[0].username),
+  };
   for (const hash of recoveryHashes) {
     await getDb().execute(
       sql`INSERT INTO recovery_codes (user_id, code_hash) VALUES (${user.id}, ${hash})`,

@@ -13,12 +13,21 @@ export function useDragToClose(onClose: () => void) {
   close.current = onClose;
   const api = useMemo(() => {
     const dismiss = (then?: () => void) =>
-      Animated.timing(y, { toValue: OFF, duration: 220, useNativeDriver: true }).start(() => {
+      Animated.timing(y, {
+        toValue: OFF,
+        duration: 220,
+        useNativeDriver: true,
+      }).start(() => {
         (then ?? close.current)();
       });
     const show = () => {
       y.setValue(OFF);
-      Animated.spring(y, { toValue: 0, damping: 22, stiffness: 220, useNativeDriver: true }).start();
+      Animated.spring(y, {
+        toValue: 0,
+        damping: 22,
+        stiffness: 220,
+        useNativeDriver: true,
+      }).start();
     };
     const handlers = PanResponder.create({
       onStartShouldSetPanResponder: () => true,
@@ -27,7 +36,8 @@ export function useDragToClose(onClose: () => void) {
       onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 4,
       onPanResponderTerminationRequest: () => false,
       onPanResponderMove: (_, g) => y.setValue(Math.max(0, g.dy)),
-      onPanResponderTerminate: () => Animated.spring(y, { toValue: 0, useNativeDriver: true }).start(),
+      onPanResponderTerminate: () =>
+        Animated.spring(y, { toValue: 0, useNativeDriver: true }).start(),
       onPanResponderRelease: (_, g) => {
         if (g.dy > 80 || g.vy > 0.5) dismiss();
         else Animated.spring(y, { toValue: 0, useNativeDriver: true }).start();

@@ -19,13 +19,19 @@ function Loading() {
   useEffect(() => {
     if (!ready) return;
     SplashScreen.hideAsync().catch(() => {});
-    Animated.timing(opacity, { toValue: 0, duration: 500, delay: 1500, useNativeDriver: true }).start(() =>
-      setGone(true),
-    );
+    Animated.timing(opacity, {
+      toValue: 0,
+      duration: 500,
+      delay: 1500,
+      useNativeDriver: true,
+    }).start(() => setGone(true));
   }, [ready, opacity]);
   if (gone) return null;
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.wrap, { opacity }]}>
+    <Animated.View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, styles.wrap, { opacity }]}
+    >
       <Image
         accessibilityLabel="Sober Way of Life"
         source={
@@ -54,5 +60,11 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { backgroundColor: "#0d2f6b", zIndex: 1000, elevation: 1000, alignItems: "center", justifyContent: "center" },
+  wrap: {
+    backgroundColor: "#0d2f6b",
+    zIndex: 1000,
+    elevation: 1000,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

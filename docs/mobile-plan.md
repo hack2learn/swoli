@@ -28,12 +28,12 @@ A native companion to the web site, built with Expo, React Native and TypeScript
 
 ## API (read-only, on the existing web Lambda)
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/v1/meta` | Languages, topics, data version |
-| POST | `/api/v1/meetings/search` | Meeting search |
-| GET | `/api/v1/meetings/:id` | Meeting detail |
-| POST | `/api/v1/meeting-points` | Map points |
+| Method | Path                      | Purpose                         |
+| ------ | ------------------------- | ------------------------------- |
+| GET    | `/api/v1/meta`            | Languages, topics, data version |
+| POST   | `/api/v1/meetings/search` | Meeting search                  |
+| GET    | `/api/v1/meetings/:id`    | Meeting detail                  |
+| POST   | `/api/v1/meeting-points`  | Map points                      |
 
 Searches use POST so queries and coordinates never appear in URLs or access logs.
 

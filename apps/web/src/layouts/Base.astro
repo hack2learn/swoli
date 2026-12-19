@@ -174,8 +174,16 @@ const nav = [
         <a
           class="account-link"
           href={localePath(locale, Astro.locals.user ? "/account" : "/login")}
-          aria-label={Astro.locals.user ? messages.account.account : messages.account.signIn}
-          title={Astro.locals.user ? messages.account.account : messages.account.signIn}
+          aria-label={
+            Astro.locals.user
+              ? messages.account.account
+              : messages.account.signIn
+          }
+          title={
+            Astro.locals.user
+              ? messages.account.account
+              : messages.account.signIn
+          }
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
             <path
