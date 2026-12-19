@@ -2564,7 +2564,8 @@ h3,
   gap: 0.25rem;
   font-weight: 600;
 }
-.page-narrow input {
+.page-narrow input,
+.page-narrow textarea {
   font: inherit;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--line);
