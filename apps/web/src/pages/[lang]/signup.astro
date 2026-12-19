@@ -52,7 +52,14 @@ if (Astro.request.method === "POST") {
             <input name="password" type="password" autocomplete="new-password" minlength="10" required />
             <small>{a.passwordHint}</small>
           </label>
-          <p class="muted">{a.noRecoveryWarning}</p>
+          <p class="warning-note">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M12 2.5 1.5 21h21L12 2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+              <path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="12" cy="17.6" r="1.2" fill="currentColor"></circle>
+            </svg>
+            <span>{a.noRecoveryWarning}</span>
+          </p>
           <altcha-widget challenge="/api/v1/auth/challenge" auto="onfocus" name="altcha" language={locale === "es" ? "es-es" : "en"}></altcha-widget>
           <button type="submit" class="button">{a.createAccount}</button>
         </form>
