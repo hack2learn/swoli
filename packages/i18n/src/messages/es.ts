@@ -283,9 +283,6 @@ export const es: Messages = {
     overdoseSource: (source) =>
       `Basado en la orientación de ${source} y SAMHSA.`,
     overdoseMore: "Leer la orientación completa",
-    quickExit: "Salida rápida",
-    quickExitHelp:
-      'Sale de este sitio al instante y reemplaza esta página en su historial, así que "Atrás" no vuelve aquí. También puede pulsar Esc tres veces.',
     moreHeading: "Más ayuda",
     moreText:
       "Encuentre reuniones, lecturas de recuperación, lecturas diarias, herramientas de autoayuda y guías.",

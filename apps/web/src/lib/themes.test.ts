@@ -43,8 +43,6 @@ const TEXT_PAIRS: [string, string][] = [
   ["on-fill", "navy-fill"],
   ["on-fill", "navy-fill-dark"],
   ["on-fill", "blue-fill"],
-  ["on-fill", "exit-bg"],
-  ["on-fill", "exit-focus"],
   ["on-fill", "map-cluster"],
   ["footer-text", "navy-fill"],
   ["green-text", "tint-green"],

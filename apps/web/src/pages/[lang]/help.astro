@@ -1,6 +1,5 @@
 ---
 import Base from "../../layouts/Base.astro";
-import QuickExit from "../../components/QuickExit.astro";
 import ResourceCard from "../../components/ResourceCard.astro";
 import CountrySelect from "../../components/CountrySelect.astro";
 import {
@@ -34,7 +33,6 @@ const next = Astro.url.pathname;
       <h1>{h.title}</h1>
     </div>
     <p class="lead">{h.lead}</p>
-    <QuickExit />
 
     <section class="emergency" aria-labelledby="emergency-heading">
       <h2 id="emergency-heading">{h.emergencyHeading}</h2>

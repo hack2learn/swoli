@@ -39,7 +39,7 @@ Searches use POST so queries and coordinates never appear in URLs or access logs
 
 ## Layout
 
-Five bottom tabs, with Quick exit and Settings in the header on every screen.
+Five bottom tabs, with Settings in the header on every screen.
 
 1. **Home**: daily reading, shortcuts to Near me, Help now and Activities.
 2. **Meetings**: search, Near me, filter sheet, List/Map toggle. Detail shows Directions, Call, Share and Add to calendar.
@@ -53,7 +53,7 @@ Five bottom tabs, with Quick exit and Settings in the header on every screen.
 
 1. **Foundation**: `apps/mobile` with the Expo Router shell; extract `packages/i18n` and `packages/theme`; Home, Learn, Help and Activities from bundled data; offline support.
 2. **Meetings**: `/api/v1` routes and the meeting screens.
-3. **Polish**: caching, settings, app lock, Quick exit, deep links, accessibility pass, Jest + React Native Testing Library, Maestro flows.
+3. **Polish**: caching, settings, app lock, deep links, accessibility pass, Jest + React Native Testing Library, Maestro flows.
 4. **Release**: EAS builds, TestFlight and Play internal testing, privacy labels. Store accounts: Apple $99/year, Google $25 once.
 
 ## Later

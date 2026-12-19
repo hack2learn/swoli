@@ -182,8 +182,6 @@ export interface Messages {
     overdoseSteps: string;
     overdoseSource: (source: string) => string;
     overdoseMore: string;
-    quickExit: string;
-    quickExitHelp: string;
     moreHeading: string;
     moreText: string;
     browseResources: string;
