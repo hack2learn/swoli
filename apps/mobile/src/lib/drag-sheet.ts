@@ -43,7 +43,13 @@ export function useDragToClose(onClose: () => void) {
         else Animated.spring(y, { toValue: 0, useNativeDriver: true }).start();
       },
     }).panHandlers;
-    return { handlers, show, dismiss };
+    // Stable identity, so callers can list it in effect deps without re-running show() on every render.
+    return {
+      handlers,
+      show,
+      dismiss,
+      style: { transform: [{ translateY: y }] },
+    };
   }, [y]);
-  return { ...api, style: { transform: [{ translateY: y }] } };
+  return api;
 }
