@@ -107,19 +107,6 @@ export async function fetchLanguages(): Promise<string[]> {
   ).languages.map((l) => l.code);
 }
 
-/** One in-person place: [lng, lat, meetings there, one meeting's id]. */
-export type Place = [number, number, number, number];
-
-export async function fetchPlaces(
-  ui: string,
-  topic: string | null,
-): Promise<Place[]> {
-  const params = new URLSearchParams({ ui, ...(topic && { topic }) });
-  const res = await fetch(`${API_ORIGIN}/api/meeting-places?${params}`);
-  if (!res.ok) throw new Error(String(res.status));
-  return (await res.json()) as Place[];
-}
-
 export function nowForSearch(): { weekday: number; time: string } {
   const d = new Date();
   return {
