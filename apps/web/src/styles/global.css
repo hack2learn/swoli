@@ -2380,6 +2380,12 @@ h3,
     height: 26rem;
   }
 
+  /* The world's shape between the bounds in MeetingWorldMap.tsx, so it fills the width exactly once. */
+  .meetings-world-map .meeting-map-canvas {
+    height: auto;
+    aspect-ratio: 9 / 5;
+  }
+
   .activity-selects label {
     flex: 0 1 12rem;
   }

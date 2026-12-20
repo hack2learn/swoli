@@ -59,10 +59,10 @@ export default function MeetingWorldMap({
       const map = new maplibre.Map({
         container: container.current,
         style: `https://maps.geo.${region}.amazonaws.com/v2/styles/Standard/descriptor?key=${apiKey}&poi-density=VerySparse&color-scheme=${pageIsDark() ? "Dark" : "Light"}`,
-        // Fit the whole world (including Antarctica) to whatever width the map has.
+        // Fit the whole world to the map's width; ±90° is infinite in Mercator, so stop near the inhabited edges.
         bounds: [
-          [-180, -90],
-          [180, 90],
+          [-180, -58],
+          [180, 78],
         ],
         cooperativeGestures: true,
         attributionControl: { compact: true },

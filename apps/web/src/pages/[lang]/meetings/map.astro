@@ -40,7 +40,7 @@ const region = process.env.MAP_REGION ?? "us-east-1";
 
     {!databaseConfigured() && <p class="notice">{f.searchError}</p>}
     {databaseConfigured() && apiKey && (
-      <div class="activity-map-panel">
+      <div class="activity-map-panel meetings-world-map">
         <MeetingWorldMap
           client:only="react"
           apiKey={apiKey}
