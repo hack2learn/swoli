@@ -59,8 +59,11 @@ export default function MeetingWorldMap({
       const map = new maplibre.Map({
         container: container.current,
         style: `https://maps.geo.${region}.amazonaws.com/v2/styles/Standard/descriptor?key=${apiKey}&poi-density=VerySparse&color-scheme=${pageIsDark() ? "Dark" : "Light"}`,
-        center: [0, 20],
-        zoom: 1.4,
+        // Fit the inhabited world to whatever width the map has.
+        bounds: [
+          [-170, -50],
+          [180, 72],
+        ],
         cooperativeGestures: true,
         attributionControl: { compact: true },
       });
