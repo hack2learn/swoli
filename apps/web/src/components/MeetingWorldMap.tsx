@@ -59,10 +59,10 @@ export default function MeetingWorldMap({
       const map = new maplibre.Map({
         container: container.current,
         style: `https://maps.geo.${region}.amazonaws.com/v2/styles/Standard/descriptor?key=${apiKey}&poi-density=VerySparse&color-scheme=${pageIsDark() ? "Dark" : "Light"}`,
-        // Fit the inhabited world to whatever width the map has.
+        // Fit the whole world (including Antarctica) to whatever width the map has.
         bounds: [
-          [-170, -50],
-          [180, 72],
+          [-180, -90],
+          [180, 90],
         ],
         cooperativeGestures: true,
         attributionControl: { compact: true },
@@ -80,7 +80,6 @@ export default function MeetingWorldMap({
           cluster: true,
           clusterRadius: 60,
           clusterMaxZoom: 14,
-          // Each place may hold several meetings, so clusters add up meetings, not places.
           clusterProperties: { n: ["+", ["get", "n"]] },
           data: {
             type: "FeatureCollection",
