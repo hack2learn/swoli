@@ -19,11 +19,7 @@ import {
 import { normalizeReachoutMeeting } from "./reachout/normalize.ts";
 import { loadKoreaAaMeetings } from "./korea-aa/import.ts";
 import { loadKoreaNaMeetings } from "./korea-na/import.ts";
-import {
-  loadIndiaNA,
-  loadAustraliaNA,
-  loadIranNA,
-} from "./asia/import.ts";
+import { loadIndiaNA, loadAustraliaNA, loadIranNA } from "./asia/import.ts";
 import { importMedlinePlus } from "./medlineplus/import.ts";
 import { SampleSet, type Caps } from "./sample.ts";
 import {
