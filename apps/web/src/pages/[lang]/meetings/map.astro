@@ -23,6 +23,7 @@ const title = topicName
 
 const params = new URLSearchParams(Astro.url.search);
 params.set("ui", locale);
+if (topicSlug) params.set("topic", topicSlug);
 const placesUrl = `/api/meeting-places?${params}`;
 
 const apiKey = process.env.MAP_API_KEY ?? "";

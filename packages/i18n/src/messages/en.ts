@@ -225,8 +225,7 @@ export const en: Messages = {
     worldMapLabel: "World map of all meetings",
     searchHere: "Search this area",
     away: (distance) => `${distance} away`,
-    allTopicsHint:
-      "Showing all meetings. Use the search above to filter by topic or location.",
+    allTopicsHint: "Showing all meetings.",
     meetingsCount: (count) => `${count} meetings found worldwide`,
     meetingDetails: "Meeting details",
     noMeetings: "No meetings found.",
