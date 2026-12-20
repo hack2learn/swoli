@@ -103,6 +103,7 @@ module "monitoring" {
   distribution_id         = module.beta.distribution_id
   db_identifier           = module.database.identifier
   nat_instance_id         = module.network.nat_instance_id
+  migrate_function_name   = module.app.migrate_function_name
 }
 
 output "site_url" {
