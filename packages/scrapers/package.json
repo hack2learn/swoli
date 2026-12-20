@@ -8,6 +8,7 @@
   },
   "scripts": {
     "bundle": "node scripts/bundle.mjs",
+    "refresh:korea-aa": "node scripts/refresh-korea-aa.mjs",
     "test": "vitest run",
     "check": "tsc -p ."
   },

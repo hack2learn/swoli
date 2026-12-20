@@ -3,7 +3,7 @@ import { importAll, type ImportCursor, type SourceName } from "./run.ts";
 import { parseCaps, type Caps } from "./sample.ts";
 
 interface ImportEvent {
-  /** Which sources to refresh. Defaults to meetings (bmlt and reachout); "medlineplus" must be named. */
+  /** Which sources to refresh. Defaults to meetings (bmlt, reachout, Korea AA and NA); "medlineplus" must be named. */
   sources?: SourceName[];
   /** Which Reachout fellowships to read (for example ["AL-ANON"]). Defaults to all. */
   fellowships?: string[];

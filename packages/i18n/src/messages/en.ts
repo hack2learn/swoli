@@ -512,8 +512,9 @@ export const en: Messages = {
     sourcesIntro:
       "Meeting listings come from public lists published by the fellowships and their regional service offices. Each meeting links back to its original list.",
     sources: [
-      "Narcotics Anonymous meetings are read directly from the BMLT meeting servers run by NA regions around the world.",
-      "Meetings of Alcoholics Anonymous and other fellowships, and the Al-Anon, Nar-Anon and Gam-Anon meetings for friends and family, are compiled by Reachout (reachout.kurtrasmussen.com) from the original lists.",
+      "Narcotics Anonymous meetings are read directly from the BMLT meeting servers run by NA regions around the world, and Korean N.A. meetings from nakorea.org.",
+      "Meetings of Alcoholics Anonymous and other fellowships, and the Al-Anon, Nar-Anon and Gam-Anon meetings for friends and family, are compiled by Reachout (reachout.kurtrasmussen.com) from the original lists. A.A. meetings in Korea come from aakorea.org and aainkorea.org.",
+      "Korean N.A. addresses are placed approximately with OpenStreetMap Nominatim data (© OpenStreetMap contributors).",
       "Details change, so please confirm with the group before you go.",
     ],
     independence:
