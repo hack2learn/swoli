@@ -235,8 +235,7 @@ export const es: Messages = {
     worldMapLabel: "Mapa mundial de todas las reuniones",
     searchHere: "Buscar en esta zona",
     away: (distance) => `a ${distance}`,
-    allTopicsHint:
-      "Mostrando todas las reuniones.",
+    allTopicsHint: "Mostrando todas las reuniones.",
     meetingsCount: (count) => `${count} reuniones encontradas en el mundo`,
     meetingDetails: "Detalles de la reunión",
     noMeetings: "No se encontraron reuniones.",
