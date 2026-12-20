@@ -28,12 +28,12 @@ export function cachedSearchMeetings(search: MeetingSearch) {
   );
 }
 
-export function cachedSearchPoints(search: MeetingSearch) {
+export function cachedSearchPoints(search: MeetingSearch, max?: number) {
   // The map ignores paging and ordering by language, so those do not split the cache.
   const { limit, offset, ...filters } = search;
   void limit;
   void offset;
-  return points.getOrLoad(JSON.stringify(filters), () =>
-    searchMeetingPoints(filters),
+  return points.getOrLoad(JSON.stringify([filters, max]), () =>
+    searchMeetingPoints(filters, max),
   );
 }

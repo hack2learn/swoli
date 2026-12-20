@@ -297,7 +297,7 @@ export function buildPointsSql(params: MeetingSearch, limit = 600): SQL {
     ? sql`${whereSql} AND ${hasPosition}`
     : sql`WHERE ${hasPosition}`;
   const order = point ? sql`ORDER BY m.geo <-> ${point}` : sql`ORDER BY m.id`;
-  return sql`SELECT m.id, m.name, m.weekday, m.start_time, m.latitude, m.longitude FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${where} ${order} LIMIT ${Math.min(Math.max(limit, 1), 1000)}`;
+  return sql`SELECT m.id, m.name, m.weekday, m.start_time, m.latitude, m.longitude FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${where} ${order} LIMIT ${Math.min(Math.max(limit, 1), 5000)}`;
 }
 
 /** Finds one page of meetings by place and filters, and how many match in all. */
@@ -315,8 +315,9 @@ export async function searchMeetings(
 /** Light-weight points for the map. */
 export async function searchMeetingPoints(
   params: MeetingSearch,
+  limit?: number,
 ): Promise<MeetingPoint[]> {
-  const result = await getDb().execute(buildPointsSql(params));
+  const result = await getDb().execute(buildPointsSql(params, limit));
   return (result.rows as Row[]).map((r) => ({
     id: Number(r.id),
     name: String(r.name),

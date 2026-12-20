@@ -1,6 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import MeetingWorldMap from "../../../components/MeetingWorldMap.tsx";
+import ActivityMap from "../../../components/ActivityMap.tsx";
 import { addictionName, getMessages, localePath } from "../../../i18n/index.ts";
 import { getAddictions } from "../../../lib/addictions.ts";
 import {
@@ -8,7 +8,7 @@ import {
   describeDbError,
   type MeetingPoint,
 } from "@swoli/db";
-import { cachedSearchMeetings } from "../../../lib/meeting-search.ts";
+import { cachedSearchPoints } from "../../../lib/meeting-search.ts";
 import { parseFinderQuery, toSearch } from "../../../lib/meeting-query.ts";
 import { visitorLanguages } from "../../../lib/format.ts";
 
@@ -24,7 +24,7 @@ const topicName = topic
   ? addictionName(messages, topic.slug, topic.name)
   : null;
 
-let points: any[] = [];
+let points: MeetingPoint[] = [];
 let error = false;
 
 if (databaseConfigured()) {
@@ -33,14 +33,11 @@ if (databaseConfigured()) {
     const query = parseFinderQuery(params);
     const acceptLanguage = Astro.request.headers.get("accept-language");
     const visitor = [...visitorLanguages(acceptLanguage, locale)];
-    const search = toSearch(query, topicSlug, visitor);
-    const page = await cachedSearchMeetings({
-      ...search,
-      userId: Astro.locals.user?.id,
-      limit: 10000,
-      offset: 0,
-    });
-    points = page.meetings;
+    // shortcut: at most 5000 in-person meetings are drawn, raise the cap if the world view looks sparse.
+    points = await cachedSearchPoints(
+      toSearch(query, topicSlug, visitor),
+      5000,
+    );
   } catch (err) {
     console.error("Meeting world map search failed", describeDbError(err));
     error = true;
@@ -53,17 +50,17 @@ const title = topicName
   ? messages.sections.meetings.title + " — " + topicName
   : messages.sections.meetings.title;
 
-const convertedPoints = points.map((p) => ({
-  id: `${p.id}`,
+const mapPoints = points.map((p) => ({
+  id: String(p.id),
   name: p.name,
-  detail: p.sourceFormats?.slice(0, 2).join(", ") || p.fellowshipName || "",
+  detail: p.startTime,
   lng: p.longitude,
   lat: p.latitude,
   href: `${basePath}/${p.id}`,
 }));
 
-const awsRegion = (Astro.locals as any).awsRegion || "us-east-1";
-const mapKey = (Astro.locals as any).mapKey || "";
+const apiKey = process.env.MAP_API_KEY ?? "";
+const region = process.env.MAP_REGION ?? "us-east-1";
 ---
 
 <Base title={title}>
@@ -72,60 +69,38 @@ const mapKey = (Astro.locals as any).mapKey || "";
       {messages.sections.meetings.title}
       {topicName && <> — {topicName}</>}
     </h1>
-    <p>
-      {f.allTopicsHint}
-    </p>
+    <p>{f.allTopicsHint}</p>
 
-    {error && <p class="error">{f.searchError}</p>}
+    {error && <p class="notice">{f.searchError}</p>}
     {!error && (
       <>
         <p>
-          {convertedPoints.length === 0
+          {mapPoints.length === 0
             ? f.noMeetings
-            : f.meetingsCount(convertedPoints.length)}
+            : f.meetingsCount(mapPoints.length)}
         </p>
-        <MeetingWorldMap
-          apiKey={mapKey}
-          region={awsRegion}
-          points={convertedPoints}
-          labels={{
-            map: messages.sections.meetings.title,
-            details: f.meetingDetails,
-          }}
-          client:load
-        />
+        {apiKey && (
+          <div class="activity-map-panel">
+            <ActivityMap
+              client:only="react"
+              apiKey={apiKey}
+              region={region}
+              mode="city"
+              center={[0, 20]}
+              zoom={1.4}
+              points={mapPoints}
+              labels={{
+                map: f.worldMapLabel,
+                details: f.meetingDetails,
+              }}
+            />
+          </div>
+        )}
       </>
     )}
 
-    <div class="links" style="margin-top: 2rem;">
-      <a href={localePath(locale, "/meetings")}>← {f.backToSearch}</a>
-    </div>
+    <p>
+      <a href={basePath}>← {f.backToSearch}</a>
+    </p>
   </div>
 </Base>
-
-<style>
-  .error {
-    color: var(--error-fg);
-    background: var(--error-bg);
-    padding: 1rem;
-    border-radius: 0.25rem;
-    margin: 1rem 0;
-  }
-
-  .links {
-    display: flex;
-    gap: 1rem;
-  }
-
-  .links a {
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 0.25rem;
-    text-decoration: none;
-    color: var(--link);
-  }
-
-  .links a:hover {
-    background: var(--hover-bg);
-  }
-</style>

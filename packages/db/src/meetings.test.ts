@@ -135,7 +135,7 @@ describe("buildPointsSql", () => {
     expect(points({}).sql).toMatch(
       /WHERE m\.geo IS NOT NULL AND m\.venue <> 'online'/,
     );
-    expect(points({}, 99999).params).toContain(1000);
+    expect(points({}, 99999).params).toContain(5000);
   });
 
   it("puts a signed-in user's favorites first, before the time order", () => {
