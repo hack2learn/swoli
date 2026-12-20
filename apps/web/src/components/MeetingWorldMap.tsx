@@ -74,7 +74,10 @@ export default function MeetingWorldMap({
       );
 
       map.on("load", () => {
-        map.setProjection({ type: "mercator" });
+        // A round globe on phone-sized screens, a flat map elsewhere.
+        map.setProjection({
+          type: matchMedia("(max-width: 40rem)").matches ? "globe" : "mercator",
+        });
         map.addSource("places", {
           type: "geojson",
           cluster: true,

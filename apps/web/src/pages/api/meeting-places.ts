@@ -26,9 +26,11 @@ export const GET: APIRoute = async ({ url, request, locals }) => {
     const visitor = [
       ...visitorLanguages(request.headers.get("accept-language"), locale),
     ];
-    return json(
-      await cachedSearchPlaces(toSearch(query, locals.addiction, visitor)),
-    );
+    // The app names its topic; the website's comes from the cookie.
+    const topic = url.searchParams.get("topic");
+    const addiction =
+      topic && /^[a-z-]{1,40}$/.test(topic) ? topic : locals.addiction;
+    return json(await cachedSearchPlaces(toSearch(query, addiction, visitor)));
   } catch (error) {
     console.error("Map places failed", describeDbError(error));
     return json([], 503);

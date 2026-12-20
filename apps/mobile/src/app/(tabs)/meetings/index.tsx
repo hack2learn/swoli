@@ -57,6 +57,7 @@ const T = {
     list: "List",
     map: "Map",
     filters: (n: number) => (n ? `Filters (${n})` : "Filters"),
+    world: "World map of all meetings",
   },
   es: {
     placeholder: "Ciudad, dirección o código postal",
@@ -89,6 +90,7 @@ const T = {
     list: "Lista",
     map: "Mapa",
     filters: (n: number) => (n ? `Filtros (${n})` : "Filtros"),
+    world: "Mapa mundial de reuniones",
   },
 };
 
@@ -273,6 +275,22 @@ export default function Meetings() {
         >
           <Text style={{ color: colors.ink, fontWeight: "700" }}>
             ⚙︎ {t.filters(activeFilterCount(filters))}
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push("/meetings/map")}
+          style={[
+            styles.button,
+            {
+              borderColor: colors.line,
+              borderWidth: 1,
+              backgroundColor: glassFill(dark),
+            },
+          ]}
+          accessibilityRole="button"
+        >
+          <Text style={{ color: colors.ink, fontWeight: "700" }}>
+            🌍 {t.world}
           </Text>
         </Pressable>
         <FilterSheet
