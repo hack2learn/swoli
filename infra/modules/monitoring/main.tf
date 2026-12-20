@@ -154,3 +154,72 @@ resource "aws_cloudwatch_metric_alarm" "this" {
   alarm_actions       = concat([aws_sns_topic.alarms.arn], each.value.actions)
   ok_actions          = [aws_sns_topic.alarms.arn]
 }
+
+# Page views per visitor country, from the web Lambda's embedded metrics (see apps/web/src/lib/viewer-metrics.ts).
+locals {
+  country_search = "SEARCH('{Swoli/Web,Country} MetricName=\"PageViews\"', 'Sum', %d)"
+}
+
+resource "aws_cloudwatch_dashboard" "visitors" {
+  dashboard_name = "${var.name}-visitors"
+  dashboard_body = jsonencode({
+    widgets = [
+      {
+        type   = "metric"
+        x      = 0
+        y      = 0
+        width  = 8
+        height = 6
+        properties = {
+          title  = "Page views, last 24 h"
+          view   = "singleValue"
+          stat   = "Sum"
+          period = 86400
+          start  = "-P1D"
+          region = data.aws_region.current.region
+          metrics = [
+            [{ expression = format("SUM(%s)", format(local.country_search, 86400)), id = "e1", period = 86400 }],
+            [{ expression = format(local.country_search, 86400), id = "s1", visible = false, period = 86400 }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 8
+        y      = 0
+        width  = 16
+        height = 6
+        properties = {
+          title  = "Page views by country, last 24 h"
+          view   = "bar"
+          stat   = "Sum"
+          period = 86400
+          start  = "-P1D"
+          region = data.aws_region.current.region
+          metrics = [
+            [{ expression = format(local.country_search, 86400), id = "e2", period = 86400 }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 0
+        y      = 6
+        width  = 24
+        height = 8
+        properties = {
+          title   = "Page views by country, hourly, last 7 d"
+          view    = "timeSeries"
+          stacked = true
+          stat    = "Sum"
+          period  = 3600
+          start   = "-P7D"
+          region  = data.aws_region.current.region
+          metrics = [
+            [{ expression = format(local.country_search, 3600), id = "e3", period = 3600 }],
+          ]
+        }
+      },
+    ]
+  })
+}

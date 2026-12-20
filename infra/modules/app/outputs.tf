@@ -38,3 +38,7 @@ output "importer_function_arn" {
 output "importer_log_group_name" {
   value = aws_cloudwatch_log_group.importer.name
 }
+
+output "web_log_group_name" {
+  value = aws_cloudwatch_log_group.web.name
+}

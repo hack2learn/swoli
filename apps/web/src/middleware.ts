@@ -8,6 +8,7 @@ import {
 } from "./i18n/locales.ts";
 import { DISPLAY_COOKIE, parseDisplay } from "./lib/display.ts";
 import { COUNTRY_COOKIE, parseCountryChoice } from "./lib/country.ts";
+import { pageViewLog, viewerCountry } from "./lib/viewer-metrics.ts";
 import { SESSION_COOKIE } from "./lib/auth.ts";
 import { sessionUser } from "./lib/auth-actions.ts";
 import { databaseConfigured } from "@swoli/db";
@@ -52,6 +53,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   ) {
     return new Response("Forbidden", { status: 403 });
   }
+
+  // One count per page view that reaches the web Lambda; the country header is the only identifier.
+  if (context.request.method === "GET" && !UNPREFIXED.test(pathname))
+    console.log(pageViewLog(viewerCountry(context.request.headers)));
 
   context.locals.addiction = parseAddictionCookie(
     context.cookies.get(ADDICTION_COOKIE)?.value,
