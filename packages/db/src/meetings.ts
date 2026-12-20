@@ -300,6 +300,16 @@ export function buildPointsSql(params: MeetingSearch, limit = 600): SQL {
   return sql`SELECT m.id, m.name, m.weekday, m.start_time, m.latitude, m.longitude FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${where} ${order} LIMIT ${Math.min(Math.max(limit, 1), 5000)}`;
 }
 
+/** Every matching in-person place for the world map: one row per position (about 10 m) with how many meetings meet there. */
+export function buildPlacesSql(params: MeetingSearch): SQL {
+  const { whereSql } = buildFilters(params);
+  const hasPosition = sql`m.geo IS NOT NULL AND m.venue <> 'online'`;
+  const where = whereSql.queryChunks.length
+    ? sql`${whereSql} AND ${hasPosition}`
+    : sql`WHERE ${hasPosition}`;
+  return sql`SELECT round(m.longitude::numeric, 4) AS lng, round(m.latitude::numeric, 4) AS lat, count(*)::int AS n, min(m.id) AS id FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${where} GROUP BY 1, 2`;
+}
+
 /** Finds one page of meetings by place and filters, and how many match in all. */
 export async function searchMeetings(
   params: MeetingSearch,
@@ -355,6 +365,19 @@ export async function getMeeting(id: number): Promise<MeetingDetail | null> {
     ...toSummary(row),
     lastSeenAt: new Date(row.last_seen_at as string).toISOString(),
   };
+}
+
+/** [lng, lat, meetings there, one meeting's id] for every place, the most compact form for the world map. */
+export async function searchMeetingPlaces(
+  params: MeetingSearch,
+): Promise<[number, number, number, number][]> {
+  const result = await getDb().execute(buildPlacesSql(params));
+  return (result.rows as Row[]).map((r) => [
+    Number(r.lng),
+    Number(r.lat),
+    Number(r.n),
+    Number(r.id),
+  ]);
 }
 
 /**

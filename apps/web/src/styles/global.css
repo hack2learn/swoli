@@ -2683,3 +2683,27 @@ h3,
 .meeting-card h3 {
   padding-right: 2.4rem;
 }
+
+/* World meeting map clusters and single places (HTML markers, so a number never covers another circle). */
+.world-cluster,
+.world-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 3px solid var(--map-ring);
+  cursor: pointer;
+  text-decoration: none;
+}
+.world-cluster {
+  background: var(--green);
+  color: var(--on-fill);
+  font: 700 0.75rem sans-serif;
+}
+.world-pin {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  background: var(--green);
+}

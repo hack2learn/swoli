@@ -1,4 +1,5 @@
 import {
+  searchMeetingPlaces,
   searchMeetingPoints,
   searchMeetings,
   type MeetingPoint,
@@ -35,5 +36,21 @@ export function cachedSearchPoints(search: MeetingSearch, max?: number) {
   void offset;
   return points.getOrLoad(JSON.stringify([filters, max]), () =>
     searchMeetingPoints(filters, max),
+  );
+}
+
+// The world map's places change only when the importer runs, so they can be kept longer.
+const places = new TtlCache<[number, number, number, number][]>(
+  10 * 60 * 1000,
+  50,
+);
+
+export function cachedSearchPlaces(search: MeetingSearch) {
+  const { limit, offset, now, ...filters } = search;
+  void limit;
+  void offset;
+  void now;
+  return places.getOrLoad(JSON.stringify(filters), () =>
+    searchMeetingPlaces(filters),
   );
 }

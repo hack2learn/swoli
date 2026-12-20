@@ -1,6 +1,6 @@
 import { PgDialect } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { buildPointsSql, buildSearchSql } from "./meetings.ts";
+import { buildPlacesSql, buildPointsSql, buildSearchSql } from "./meetings.ts";
 
 const build = (params: Parameters<typeof buildSearchSql>[0]) =>
   new PgDialect().sqlToQuery(buildSearchSql(params));
@@ -152,5 +152,20 @@ describe("buildPointsSql", () => {
   it("has no favorites logic for visitors who are not signed in", () => {
     const { sql } = build({ now: { weekday: 1, time: "10:00" } });
     expect(sql).not.toContain("meeting_favorites");
+  });
+});
+
+describe("buildPlacesSql", () => {
+  it("groups every in-person meeting by place, with filters and no limit", () => {
+    const { sql, params } = new PgDialect().sqlToQuery(
+      buildPlacesSql({ formats: ["secular"] }),
+    );
+    expect(sql).toMatch(/GROUP BY 1, 2$/);
+    expect(sql).toMatch(/m\.geo IS NOT NULL AND m\.venue <> 'online'/);
+    expect(sql).not.toMatch(/LIMIT/);
+    expect(params).toContain("secular");
+    expect(new PgDialect().sqlToQuery(buildPlacesSql({})).sql).toMatch(
+      /WHERE m\.geo IS NOT NULL/,
+    );
   });
 });

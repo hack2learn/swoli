@@ -1,16 +1,9 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import ActivityMap from "../../../components/ActivityMap.tsx";
+import MeetingWorldMap from "../../../components/MeetingWorldMap.tsx";
 import { addictionName, getMessages, localePath } from "../../../i18n/index.ts";
 import { getAddictions } from "../../../lib/addictions.ts";
-import {
-  databaseConfigured,
-  describeDbError,
-  type MeetingPoint,
-} from "@swoli/db";
-import { cachedSearchPoints } from "../../../lib/meeting-search.ts";
-import { parseFinderQuery, toSearch } from "../../../lib/meeting-query.ts";
-import { visitorLanguages } from "../../../lib/format.ts";
+import { databaseConfigured } from "@swoli/db";
 
 const locale = Astro.locals.locale;
 const messages = getMessages(locale);
@@ -24,40 +17,13 @@ const topicName = topic
   ? addictionName(messages, topic.slug, topic.name)
   : null;
 
-let points: MeetingPoint[] = [];
-let error = false;
-
-if (databaseConfigured()) {
-  try {
-    const params = new URLSearchParams(Astro.url.search);
-    const query = parseFinderQuery(params);
-    const acceptLanguage = Astro.request.headers.get("accept-language");
-    const visitor = [...visitorLanguages(acceptLanguage, locale)];
-    // shortcut: at most 5000 in-person meetings are drawn, raise the cap if the world view looks sparse.
-    points = await cachedSearchPoints(
-      toSearch(query, topicSlug, visitor),
-      5000,
-    );
-  } catch (err) {
-    console.error("Meeting world map search failed", describeDbError(err));
-    error = true;
-  }
-} else {
-  error = true;
-}
-
 const title = topicName
   ? messages.sections.meetings.title + " — " + topicName
   : messages.sections.meetings.title;
 
-const mapPoints = points.map((p) => ({
-  id: String(p.id),
-  name: p.name,
-  detail: p.startTime,
-  lng: p.longitude,
-  lat: p.latitude,
-  href: `${basePath}/${p.id}`,
-}));
+const params = new URLSearchParams(Astro.url.search);
+params.set("ui", locale);
+const placesUrl = `/api/meeting-places?${params}`;
 
 const apiKey = process.env.MAP_API_KEY ?? "";
 const region = process.env.MAP_REGION ?? "us-east-1";
@@ -71,32 +37,22 @@ const region = process.env.MAP_REGION ?? "us-east-1";
     </h1>
     <p>{f.allTopicsHint}</p>
 
-    {error && <p class="notice">{f.searchError}</p>}
-    {!error && (
-      <>
-        <p>
-          {mapPoints.length === 0
-            ? f.noMeetings
-            : f.meetingsCount(mapPoints.length)}
-        </p>
-        {apiKey && (
-          <div class="activity-map-panel">
-            <ActivityMap
-              client:only="react"
-              apiKey={apiKey}
-              region={region}
-              mode="city"
-              center={[0, 20]}
-              zoom={1.4}
-              points={mapPoints}
-              labels={{
-                map: f.worldMapLabel,
-                details: f.meetingDetails,
-              }}
-            />
-          </div>
-        )}
-      </>
+    {!databaseConfigured() && <p class="notice">{f.searchError}</p>}
+    {databaseConfigured() && apiKey && (
+      <div class="activity-map-panel">
+        <MeetingWorldMap
+          client:only="react"
+          apiKey={apiKey}
+          region={region}
+          placesUrl={placesUrl}
+          basePath={basePath}
+          labels={{
+            map: f.worldMapLabel,
+            count: f.meetingsCount("{n}" as unknown as number),
+            none: f.noMeetings,
+          }}
+        />
+      </div>
     )}
 
     <p>
