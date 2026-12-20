@@ -16,6 +16,10 @@ variable "importer_function_name" {
   type = string
 }
 
+variable "migrate_function_name" {
+  type = string
+}
+
 variable "importer_log_group_name" {
   type = string
 }

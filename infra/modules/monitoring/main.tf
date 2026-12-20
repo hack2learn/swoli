@@ -223,3 +223,265 @@ resource "aws_cloudwatch_dashboard" "visitors" {
     ]
   })
 }
+
+resource "aws_cloudwatch_dashboard" "performance" {
+  dashboard_name = "${var.name}-performance"
+  dashboard_body = jsonencode({
+    widgets = [
+      {
+        type   = "metric"
+        x      = 0
+        y      = 0
+        width  = 8
+        height = 6
+        properties = {
+          title  = "Web Lambda duration, ms"
+          view   = "timeSeries"
+          period = 60
+          start  = "-PT6H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/Lambda", "Duration", "FunctionName", var.web_function_name, { stat = "p50", label = "p50" }],
+            ["AWS/Lambda", "Duration", "FunctionName", var.web_function_name, { stat = "p95", label = "p95" }],
+            ["AWS/Lambda", "Duration", "FunctionName", var.web_function_name, { stat = "p99", label = "p99" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 8
+        y      = 0
+        width  = 8
+        height = 6
+        properties = {
+          title  = "Importer Lambda duration, ms"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/Lambda", "Duration", "FunctionName", var.importer_function_name, { stat = "p50", label = "p50" }],
+            ["AWS/Lambda", "Duration", "FunctionName", var.importer_function_name, { stat = "p95", label = "p95" }],
+            ["AWS/Lambda", "Duration", "FunctionName", var.importer_function_name, { stat = "p99", label = "p99" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 16
+        y      = 0
+        width  = 8
+        height = 6
+        properties = {
+          title  = "Migrate Lambda duration, ms"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/Lambda", "Duration", "FunctionName", var.migrate_function_name, { stat = "p50", label = "p50" }],
+            ["AWS/Lambda", "Duration", "FunctionName", var.migrate_function_name, { stat = "p95", label = "p95" }],
+            ["AWS/Lambda", "Duration", "FunctionName", var.migrate_function_name, { stat = "p99", label = "p99" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 0
+        y      = 6
+        width  = 6
+        height = 6
+        properties = {
+          title  = "Web Lambda errors and throttles"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/Lambda", "Errors", "FunctionName", var.web_function_name, { stat = "Sum" }],
+            ["AWS/Lambda", "Throttles", "FunctionName", var.web_function_name, { stat = "Sum" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 6
+        y      = 6
+        width  = 6
+        height = 6
+        properties = {
+          title  = "Web Lambda concurrent executions"
+          view   = "timeSeries"
+          period = 60
+          start  = "-PT6H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/Lambda", "ConcurrentExecutions", "FunctionName", var.web_function_name, { stat = "Maximum" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 12
+        y      = 6
+        width  = 6
+        height = 6
+        properties = {
+          title  = "Lambda duration average, ms"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/Lambda", "Duration", "FunctionName", var.web_function_name, { stat = "Average" }],
+            ["AWS/Lambda", "Duration", "FunctionName", var.importer_function_name, { stat = "Average" }],
+            ["AWS/Lambda", "Duration", "FunctionName", var.migrate_function_name, { stat = "Average" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 18
+        y      = 6
+        width  = 6
+        height = 6
+        properties = {
+          title  = "Lambda invocations"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/Lambda", "Invocations", "FunctionName", var.web_function_name, { stat = "Sum" }],
+            ["AWS/Lambda", "Invocations", "FunctionName", var.importer_function_name, { stat = "Sum" }],
+            ["AWS/Lambda", "Invocations", "FunctionName", var.migrate_function_name, { stat = "Sum" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 0
+        y      = 12
+        width  = 12
+        height = 6
+        properties = {
+          title  = "CloudFront beta origin latency and requests"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/CloudFront", "OriginLatency", "DistributionId", var.distribution_id, "Region", "Global", { stat = "Average" }],
+            ["AWS/CloudFront", "Requests", "DistributionId", var.distribution_id, "Region", "Global", { stat = "Sum" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 12
+        y      = 12
+        width  = 12
+        height = 6
+        properties = {
+          title  = "CloudFront beta cache hit and 5xx"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/CloudFront", "CacheHitRate", "DistributionId", var.distribution_id, "Region", "Global", { stat = "Average" }],
+            ["AWS/CloudFront", "5xxErrorRate", "DistributionId", var.distribution_id, "Region", "Global", { stat = "Average" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 0
+        y      = 18
+        width  = 8
+        height = 6
+        properties = {
+          title  = "Database CPU and connections"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", var.db_identifier, { stat = "Average" }],
+            ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", var.db_identifier, { stat = "Maximum" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 8
+        y      = 18
+        width  = 8
+        height = 6
+        properties = {
+          title  = "Database read and write latency, s"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/RDS", "ReadLatency", "DBInstanceIdentifier", var.db_identifier, { stat = "Average" }],
+            ["AWS/RDS", "WriteLatency", "DBInstanceIdentifier", var.db_identifier, { stat = "Average" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 16
+        y      = 18
+        width  = 8
+        height = 6
+        properties = {
+          title  = "Database freeable memory, bytes"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/RDS", "FreeableMemory", "DBInstanceIdentifier", var.db_identifier, { stat = "Minimum" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 0
+        y      = 24
+        width  = 12
+        height = 6
+        properties = {
+          title  = "NAT instance CPU, %"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/EC2", "CPUUtilization", "InstanceId", var.nat_instance_id, { stat = "Average" }],
+          ]
+        }
+      },
+      {
+        type   = "metric"
+        x      = 12
+        y      = 24
+        width  = 12
+        height = 6
+        properties = {
+          title  = "NAT instance network, bytes"
+          view   = "timeSeries"
+          period = 300
+          start  = "-PT24H"
+          region = data.aws_region.current.region
+          metrics = [
+            ["AWS/EC2", "NetworkIn", "InstanceId", var.nat_instance_id, { stat = "Sum" }],
+            ["AWS/EC2", "NetworkOut", "InstanceId", var.nat_instance_id, { stat = "Sum" }],
+          ]
+        }
+      },
+    ]
+  })
+}
