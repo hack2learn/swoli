@@ -197,7 +197,7 @@ resource "aws_cloudwatch_dashboard" "visitors" {
           start  = "-P1D"
           region = data.aws_region.current.region
           metrics = [
-            [{ expression = format(local.country_search, 86400), id = "e2", period = 86400 }],
+            [{ expression = format(local.country_search, 86400), id = "e2", label = "$${PROP('Dim.Country')}", period = 86400 }],
           ]
         }
       },
@@ -216,7 +216,7 @@ resource "aws_cloudwatch_dashboard" "visitors" {
           start   = "-P7D"
           region  = data.aws_region.current.region
           metrics = [
-            [{ expression = format(local.country_search, 3600), id = "e3", period = 3600 }],
+            [{ expression = format(local.country_search, 3600), id = "e3", label = "$${PROP('Dim.Country')}", period = 3600 }],
           ]
         }
       },
