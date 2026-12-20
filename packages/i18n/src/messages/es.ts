@@ -526,8 +526,9 @@ export const es: Messages = {
     sourcesIntro:
       "Los listados de reuniones provienen de listas públicas publicadas por las agrupaciones y sus oficinas regionales de servicio. Cada reunión enlaza a su lista original.",
     sources: [
-      "Las reuniones de Narcóticos Anónimos se leen directamente de los servidores BMLT que operan las regiones de NA en todo el mundo.",
-      "Las reuniones de Alcohólicos Anónimos y de otras agrupaciones, y las de Al-Anon, Nar-Anon y Gam-Anon para amigos y familiares, las recopila Reachout (reachout.kurtrasmussen.com) a partir de las listas originales.",
+      "Las reuniones de Narcóticos Anónimos se leen directamente de los servidores BMLT que operan las regiones de NA en todo el mundo, y las de N.A. en Corea de nakorea.org.",
+      "Las reuniones de Alcohólicos Anónimos y de otras agrupaciones, y las de Al-Anon, Nar-Anon y Gam-Anon para amigos y familiares, las recopila Reachout (reachout.kurtrasmussen.com) a partir de las listas originales. Las reuniones de A.A. en Corea provienen de aakorea.org y aainkorea.org.",
+      "Las direcciones de N.A. en Corea se ubican de forma aproximada con datos de OpenStreetMap Nominatim (© colaboradores de OpenStreetMap).",
       "Los datos cambian, así que confirma con el grupo antes de ir.",
     ],
     independence:

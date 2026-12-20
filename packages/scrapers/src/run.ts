@@ -17,6 +17,8 @@ import {
   type ReachoutOptions,
 } from "./reachout/client.ts";
 import { normalizeReachoutMeeting } from "./reachout/normalize.ts";
+import { loadKoreaAaMeetings } from "./korea-aa/import.ts";
+import { loadKoreaNaMeetings } from "./korea-na/import.ts";
 import { importMedlinePlus } from "./medlineplus/import.ts";
 import { SampleSet, type Caps } from "./sample.ts";
 import {
@@ -35,7 +37,8 @@ export interface ImportResult {
   error?: string;
 }
 
-export type SourceName = "bmlt" | "reachout" | "medlineplus";
+export type SourceName =
+  "bmlt" | "reachout" | "korea-aa" | "korea-na" | "medlineplus";
 
 /** Without an API key Reachout allows 10 requests a minute, so only these small fellowships are read. */
 export const FREE_TIER_FELLOWSHIPS = ["AL-ANON", "NAR-ANON", "GAM-ANON"];
@@ -283,6 +286,8 @@ async function sampleBmltServers(
 export type ImportUnit =
   | { kind: "bmlt"; server: BmltServer }
   | { kind: "reachout"; code: string }
+  | { kind: "korea-aa" }
+  | { kind: "korea-na" }
   | { kind: "medlineplus" };
 
 /** Where a full import stopped, so the next invocation carries on. */
@@ -322,7 +327,12 @@ export async function importAll(options: ImportOptions): Promise<{
   const runStart = options.resume
     ? new Date(options.resume.runStart)
     : new Date();
-  const sources = options.sources ?? ["bmlt", "reachout"];
+  const sources = options.sources ?? [
+    "bmlt",
+    "reachout",
+    "korea-aa",
+    "korea-na",
+  ];
   const results: ImportResult[] = [];
   const reachout: ReachoutOptions = {
     apiKey: options.reachoutApiKey || undefined,
@@ -367,6 +377,34 @@ export async function importAll(options: ImportOptions): Promise<{
         );
       }
     }
+    if (sources.includes("korea-aa")) {
+      await run("A.A. Korea", async () => {
+        const rows = dedupe(loadKoreaAaMeetings());
+        const samples = new SampleSet(caps);
+        for (const row of rows) samples.add(row);
+        return storeSample(
+          "korea-aa",
+          "A.A. Korea",
+          rows.length,
+          samples.selected(),
+          runStart,
+        );
+      });
+    }
+    if (sources.includes("korea-na")) {
+      await run("Narcotics Anonymous Korea", async () => {
+        const { fetched, rows } = await loadKoreaNaMeetings();
+        const samples = new SampleSet(caps);
+        for (const row of rows) samples.add(row);
+        return storeSample(
+          "korea-na",
+          "Narcotics Anonymous Korea",
+          fetched,
+          samples.selected(),
+          runStart,
+        );
+      });
+    }
     // Health topics have their own, much slower schedule, so they are only read when asked for by name.
     if (sources.includes("medlineplus")) {
       await run("MedlinePlus", importMedlinePlus);
@@ -392,6 +430,8 @@ export async function importAll(options: ImportOptions): Promise<{
       for (const code of reachoutCodes())
         units.push({ kind: "reachout", code });
     }
+    if (sources.includes("korea-aa")) units.push({ kind: "korea-aa" });
+    if (sources.includes("korea-na")) units.push({ kind: "korea-na" });
     // Health topics have their own, much slower schedule, so they are only read when asked for by name.
     if (sources.includes("medlineplus")) units.push({ kind: "medlineplus" });
   }
@@ -412,6 +452,22 @@ export async function importAll(options: ImportOptions): Promise<{
       await run(unit.server.name, () =>
         importBmltServer(unit.server, runStart),
       );
+    } else if (unit.kind === "korea-aa") {
+      await run("A.A. Korea", async () => {
+        const rows = dedupe(loadKoreaAaMeetings());
+        return store("korea-aa", "A.A. Korea", rows.length, rows, runStart);
+      });
+    } else if (unit.kind === "korea-na") {
+      await run("Narcotics Anonymous Korea", async () => {
+        const { fetched, rows } = await loadKoreaNaMeetings();
+        return store(
+          "korea-na",
+          "Narcotics Anonymous Korea",
+          fetched,
+          dedupe(rows),
+          runStart,
+        );
+      });
     } else if (unit.kind === "medlineplus") {
       await run("MedlinePlus", importMedlinePlus);
     } else {

@@ -15,6 +15,7 @@ export const TEST_CITIES: readonly {
   { name: "São Paulo", lat: -23.5505, lng: -46.6333 },
   { name: "London", lat: 51.5074, lng: -0.1278 },
   { name: "Sydney", lat: -33.8688, lng: 151.2093 },
+  { name: "Seoul", lat: 37.5665, lng: 126.978 },
 ];
 
 /** Share of a sample that is online meetings. */

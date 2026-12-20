@@ -28,6 +28,23 @@ vi.mock("./medlineplus/import.ts", () => ({
   }),
 }));
 
+let koreaAaRows: NormalizedMeeting[] = [];
+let koreaNa = { fetched: 0, rows: [] as NormalizedMeeting[] };
+
+vi.mock("./korea-aa/import.ts", () => ({
+  loadKoreaAaMeetings: () => koreaAaRows,
+}));
+
+vi.mock("./korea-na/import.ts", () => ({
+  loadKoreaNaMeetings: async () => koreaNa,
+}));
+
+vi.mock("./client.ts", () => ({
+  fetchServerList: async () => [],
+  fetchServerFormats: async () => [],
+  fetchServerMeetings: async () => [],
+}));
+
 vi.mock("./reachout/client.ts", () => ({
   startPosition: async () => ({ countries: ["US"], index: 0, cursor: null }),
   streamFellowshipMeetings: async function* (
@@ -68,11 +85,45 @@ const meeting = (i: number): ReachoutMeeting => ({
   fellowship: "AA",
 });
 
+const listing = (
+  source: "korea-aa" | "korea-na",
+  id: string,
+): NormalizedMeeting => ({
+  source,
+  sourceId: id,
+  fellowship: source === "korea-aa" ? "aa" : "na",
+  name: id,
+  weekday: 1,
+  startTime: "19:00:00",
+  durationMinutes: null,
+  timezone: "Asia/Seoul",
+  venue: "in_person",
+  locationName: null,
+  address: null,
+  city: "Seoul",
+  region: null,
+  postalCode: null,
+  country: "South Korea",
+  latitude: 37.5665,
+  longitude: 126.978,
+  onlineUrl: null,
+  onlinePhone: null,
+  formats: [],
+  sourceFormats: [],
+  languages: ["ko"],
+  notes: null,
+  sourceUrl: "https://example.org",
+  sourceName: "Test",
+  approximate: false,
+});
+
 beforeEach(() => {
   stored.length = 0;
   removed.length = 0;
   removedSince.length = 0;
   pages = [];
+  koreaAaRows = [];
+  koreaNa = { fetched: 0, rows: [] };
 });
 
 describe("importAll with caps", () => {
@@ -116,6 +167,39 @@ describe("importAll with caps", () => {
     expect(stored.flat()).toHaveLength(120);
   });
 
+  it("caps and prunes Korea AA and Korea NA listings", async () => {
+    koreaAaRows = Array.from({ length: 80 }, (_, i) =>
+      listing("korea-aa", `aa-${i}`),
+    );
+    koreaNa = {
+      fetched: 24,
+      rows: Array.from({ length: 22 }, (_, i) =>
+        listing("korea-na", `na-${i}`),
+      ),
+    };
+    const out = await importAll({
+      sources: ["korea-aa", "korea-na"],
+      caps: { main: 50, other: 25 },
+      deadline: Date.now() + 60_000,
+    });
+    expect(out.results).toEqual([
+      { source: "A.A. Korea", fetched: 80, stored: 50, removed: 7 },
+      {
+        source: "Narcotics Anonymous Korea",
+        fetched: 24,
+        stored: 22,
+        removed: 7,
+      },
+    ]);
+    expect(stored.flat().filter((r) => r.source === "korea-aa")).toHaveLength(
+      50,
+    );
+    expect(stored.flat().filter((r) => r.source === "korea-na")).toHaveLength(
+      22,
+    );
+    expect(removed).toEqual(["korea-aa", "korea-na"]);
+  });
+
   it("reads MedlinePlus only when asked for by name", async () => {
     const named = await importAll({
       sources: ["medlineplus"],
@@ -136,6 +220,27 @@ describe("importAll with caps", () => {
 });
 
 describe("importAll without caps", () => {
+  it("imports Korea AA and Korea NA by default", async () => {
+    koreaAaRows = [listing("korea-aa", "aa-1")];
+    koreaNa = { fetched: 2, rows: [listing("korea-na", "na-1")] };
+    const out = await importAll({ deadline: Date.now() + 60_000 });
+    expect(out.results.map((r) => r.source)).toEqual(
+      expect.arrayContaining(["A.A. Korea", "Narcotics Anonymous Korea"]),
+    );
+    expect(out.results).toContainEqual({
+      source: "A.A. Korea",
+      fetched: 1,
+      stored: 1,
+      skippedRemoval: true,
+    });
+    expect(out.results).toContainEqual({
+      source: "Narcotics Anonymous Korea",
+      fetched: 2,
+      stored: 1,
+      skippedRemoval: true,
+    });
+  });
+
   it("pauses after pauseAt and carries on from where it stopped", async () => {
     // 600 of the 1000 listings stored before, so the run is big enough to remove stale ones.
     pages = [0, 1, 2].map((p) =>
