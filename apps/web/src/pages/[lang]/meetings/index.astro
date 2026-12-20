@@ -155,14 +155,14 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
     {!wantsResults && !placeNotFound && (
       <div class="finder-start">
         <p>{f.startPrompt}</p>
-        <p>
+        <div class="finder-buttons">
           <a class="button" href={onlineHref}>
             {f.browseOnline}
           </a>
           <a class="button" href={`${basePath}/map${topicSlug ? `?topic=${topicSlug}` : ""}`}>
             {f.worldMapLabel}
           </a>
-        </p>
+        </div>
       </div>
     )}
 

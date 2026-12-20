@@ -603,6 +603,12 @@ button.secondary:hover {
   margin-block: 2rem;
 }
 
+.finder-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .finder-results {
   display: grid;
   gap: 1.5rem;
