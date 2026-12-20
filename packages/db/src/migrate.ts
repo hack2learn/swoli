@@ -19,7 +19,7 @@ function env(name: string): string {
 }
 
 // Runs inside the VPC (invoked by CI). Connects as the database master user to:
-//   1. enable PostGIS,
+//   1. enable PostGIS and pg_trgm (fast meeting name search),
 //   2. create the limited roles that the website (`app`) and the importer (`importer`) use with
 //      IAM authentication,
 //   3. apply SQL migrations,
@@ -51,6 +51,7 @@ export async function handler() {
 
   try {
     await client.query("CREATE EXTENSION IF NOT EXISTS postgis");
+    await client.query("CREATE EXTENSION IF NOT EXISTS pg_trgm");
 
     for (const role of [appUser, importerUser]) {
       await client.query(`

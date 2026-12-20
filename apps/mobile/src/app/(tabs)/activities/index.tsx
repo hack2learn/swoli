@@ -72,7 +72,7 @@ export default function Activities() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seg]);
   return (
-    <Screen title={l.title}>
+    <Screen title={l.title} toTop>
       <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
         <Text style={{ color: colors.ink }}>{l.lead}</Text>
         <TextInput

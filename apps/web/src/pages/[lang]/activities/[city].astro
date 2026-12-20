@@ -3,6 +3,7 @@ import Base from "../../../layouts/Base.astro";
 import ActivityCard from "../../../components/ActivityCard.astro";
 import ActivityIcon from "../../../components/ActivityIcon.astro";
 import ActivityMap from "../../../components/ActivityMap.tsx";
+import BackToTop from "../../../components/BackToTop.astro";
 import {
   ACTIVITY_CATEGORIES,
   activitiesInCity,
@@ -322,6 +323,7 @@ const mapPoints = pinned.map((activity) => ({
       <p class="muted">{l.externalNote}</p>
     </footer>
   </div>
+  <BackToTop />
 </Base>
 
 <script>

@@ -101,6 +101,8 @@ export const meetings = pgTable(
     index("meetings_weekday_idx").on(t.weekday),
     index("meetings_fellowship_idx").on(t.fellowship),
     index("meetings_source_seen_idx").on(t.source, t.lastSeenAt),
+    // Name search (`ILIKE '%text%'`); pg_trgm is enabled by migrate.ts.
+    index("meetings_name_trgm_idx").using("gin", t.name.op("gin_trgm_ops")),
   ],
 );
 

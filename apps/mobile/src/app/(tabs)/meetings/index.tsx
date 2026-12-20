@@ -23,11 +23,15 @@ import {
   whereLabel,
   type Meeting,
   type SearchBody,
+  type SearchResult,
 } from "../../../lib/meetings";
 
 const T = {
   en: {
-    placeholder: "City, address or ZIP code",
+    placeholder: "City, address, ZIP or meeting name",
+    named: (text: string) => `Meetings with “${text}” in the name`,
+    seeAll: (n: number) => `See all ${n}`,
+    orderNamed: "Starting with today",
     search: "Search",
     near: "Near me",
     locating: "Finding your location…",
@@ -59,7 +63,10 @@ const T = {
     filters: (n: number) => (n ? `Filters (${n})` : "Filters"),
   },
   es: {
-    placeholder: "Ciudad, dirección o código postal",
+    placeholder: "Ciudad, dirección, código postal o nombre de reunión",
+    named: (text: string) => `Reuniones con «${text}» en el nombre`,
+    seeAll: (n: number) => `Ver las ${n}`,
+    orderNamed: "Empezando por hoy",
     search: "Buscar",
     near: "Cerca de mí",
     locating: "Buscando tu ubicación…",
@@ -106,6 +113,9 @@ export default function Meetings() {
   const [view, setView] = useState<"list" | "map">("list");
   const [results, setResults] = useState<Meeting[] | null>(null);
   const [total, setTotal] = useState(0);
+  const [byName, setByName] = useState(false);
+  const [named, setNamed] = useState<SearchResult["named"]>(null);
+  const [searched, setSearched] = useState("");
   const [page, setPage] = useState(0);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -131,6 +141,7 @@ export default function Meetings() {
       ...(f.formats.length && { fmt: f.formats }),
       ...(f.when && { when: f.when }),
       ...(coords ? { lat: coords.lat, lng: coords.lng } : { q }),
+      ...(byName && { by: "name" as const }),
       page: 0,
       ...next,
     };
@@ -142,7 +153,13 @@ export default function Meetings() {
       setResults(append && results ? [...results, ...r.meetings] : r.meetings);
       setTotal(r.total);
       setPage(body.page ?? 0);
+      setByName(r.byName);
+      if (!append) {
+        setNamed(r.named);
+        setSearched(body.q ?? "");
+      }
       if (r.place) setStatus(r.place);
+      else if (r.byName) setStatus(t.named(body.q ?? ""));
     } catch {
       setStatus(t.failed);
     } finally {
@@ -178,7 +195,7 @@ export default function Meetings() {
     setCoords(c);
     setQ("");
     setSegment("meetings", "near");
-    run({ lat: c.lat, lng: c.lng, q: undefined });
+    run({ lat: c.lat, lng: c.lng, q: undefined, by: undefined });
   }
 
   const chip = (label: string, on: boolean, onPress: () => void) => (
@@ -206,8 +223,27 @@ export default function Meetings() {
     </Pressable>
   );
 
+  const meetingCard = (m: Meeting) => (
+    <Card
+      key={m.id}
+      title={m.name}
+      meta={[whenLabel(m, locale), m.fellowshipName]
+        .filter(Boolean)
+        .join(" · ")}
+      body={[
+        whereLabel(m) ||
+          (m.onlineUrl ? (locale === "es" ? "En línea" : "Online") : ""),
+        m.distanceKm != null ? formatDistance(m.distanceKm, locale) : "",
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      trailing={<Heart id={m.id} />}
+      onPress={() => router.push(`/meetings/${m.id}`)}
+    />
+  );
+
   return (
-    <Screen title={locale === "es" ? "Reuniones" : "Meetings"}>
+    <Screen title={locale === "es" ? "Reuniones" : "Meetings"} toTop>
       <TopicBanner />
       <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
         <View style={styles.searchRow}>
@@ -218,7 +254,9 @@ export default function Meetings() {
               setCoords(null);
               if (seg === "near") setSegment("meetings", "search");
             }}
-            onSubmitEditing={() => run({ q, lat: undefined, lng: undefined })}
+            onSubmitEditing={() =>
+              run({ q, lat: undefined, lng: undefined, by: undefined })
+            }
             placeholder={t.placeholder}
             placeholderTextColor={colors.muted}
             returnKeyType="search"
@@ -232,7 +270,9 @@ export default function Meetings() {
             ]}
           />
           <Pressable
-            onPress={() => run({ q, lat: undefined, lng: undefined })}
+            onPress={() =>
+              run({ q, lat: undefined, lng: undefined, by: undefined })
+            }
             style={[styles.button, { backgroundColor: colors.green }]}
             accessibilityRole="button"
           >
@@ -300,7 +340,7 @@ export default function Meetings() {
                 {t.count(total)}
               </Text>
               <Text style={{ color: colors.muted, fontSize: 13 }}>
-                {t.order}
+                {byName ? t.orderNamed : t.order}
               </Text>
             </View>
             {results.length > 0 && (
@@ -313,6 +353,21 @@ export default function Meetings() {
         )}
         {results && results.length === 0 && <Card title={t.none} />}
       </Glass>
+      {named && named.total > 0 && (
+        <>
+          <Text
+            accessibilityRole="header"
+            style={{ color: colors.ink, fontWeight: "700", fontSize: 17 }}
+          >
+            {t.named(searched)}
+          </Text>
+          {named.meetings.map(meetingCard)}
+          {named.total > named.meetings.length &&
+            chip(t.seeAll(named.total), false, () =>
+              run({ q: searched, lat: undefined, lng: undefined, by: "name" }),
+            )}
+        </>
+      )}
       {view === "map" && results && (
         <PinMap
           minSpan={0.2}
@@ -333,25 +388,7 @@ export default function Meetings() {
           onOpen={(id) => router.push(`/meetings/${id}`)}
         />
       )}
-      {view === "list" &&
-        results?.map((m) => (
-          <Card
-            key={m.id}
-            title={m.name}
-            meta={[whenLabel(m, locale), m.fellowshipName]
-              .filter(Boolean)
-              .join(" · ")}
-            body={[
-              whereLabel(m) ||
-                (m.onlineUrl ? (locale === "es" ? "En línea" : "Online") : ""),
-              m.distanceKm != null ? formatDistance(m.distanceKm, locale) : "",
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-            trailing={<Heart id={m.id} />}
-            onPress={() => router.push(`/meetings/${m.id}`)}
-          />
-        ))}
+      {view === "list" && results?.map(meetingCard)}
       {results &&
         results.length < total &&
         !busy &&

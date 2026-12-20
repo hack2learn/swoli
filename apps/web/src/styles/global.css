@@ -743,6 +743,32 @@ button.secondary:hover {
   box-shadow: var(--shadow-float);
 }
 
+/* Back to top: bottom left, clear of the iPhone home bar, under the sticky header. */
+.back-to-top {
+  position: fixed;
+  left: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 19;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--navy);
+  box-shadow: var(--shadow-float);
+}
+
+.back-to-top[hidden] {
+  display: none;
+}
+
+.back-to-top:hover,
+.back-to-top:focus-visible {
+  border-color: var(--blue);
+}
+
 .map-popup {
   font-family: var(--font-body);
   color: var(--ink);
@@ -758,9 +784,26 @@ button.secondary:hover {
   gap: 1.5rem;
 }
 
+/* Phones: the map sits under the address, above the directions. */
+.detail-map {
+  margin-block: 0.6rem;
+}
+
+/* Wide screens: the map leaves the location section and fills the right column. */
 @media (min-width: 52rem) {
   .detail-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    position: relative;
+    /* The map is out of the flow, so keep room for its 22rem height. */
+    min-height: 22rem;
+  }
+
+  .detail-map {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    width: calc(50% - 0.75rem);
+    margin: 0;
   }
 }
 

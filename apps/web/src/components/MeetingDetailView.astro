@@ -64,38 +64,36 @@ const when = `${weekdayName(locale, meeting.weekday)}, ${formatTime(locale, meet
 
   <div class="detail-grid">
     <div>
-      <MeetingAccess meeting={meeting} />
+      <MeetingAccess meeting={meeting} showMap={showMap}>
+        <div slot="map" class="detail-map">
+          <MeetingMap
+            client:only="react"
+            apiKey={mapKey}
+            region={process.env.MAP_REGION ?? "us-east-1"}
+            center={null}
+            points={[
+              {
+                id: meeting.id,
+                name: meeting.name,
+                lng: meeting.longitude as number,
+                lat: meeting.latitude as number,
+                when,
+                href: Astro.url.pathname,
+              },
+            ]}
+            searchPath={localePath(locale, "/meetings")}
+            radii={[...RADII_KM]}
+            labels={{
+              map: f.mapLabel,
+              searchHere: f.searchHere,
+              details: f.viewDetails,
+            }}
+          />
+        </div>
+      </MeetingAccess>
       <p class="muted small">
         {f.updated(formatDate(locale, meeting.lastSeenAt))}
       </p>
     </div>
-
-    {showMap && (
-      <aside class="results-map">
-        <MeetingMap
-          client:only="react"
-          apiKey={mapKey}
-          region={process.env.MAP_REGION ?? "us-east-1"}
-          center={null}
-          points={[
-            {
-              id: meeting.id,
-              name: meeting.name,
-              lng: meeting.longitude as number,
-              lat: meeting.latitude as number,
-              when,
-              href: Astro.url.pathname,
-            },
-          ]}
-          searchPath={localePath(locale, "/meetings")}
-          radii={[...RADII_KM]}
-          labels={{
-            map: f.mapLabel,
-            searchHere: f.searchHere,
-            details: f.viewDetails,
-          }}
-        />
-      </aside>
-    )}
   </div>
 </div>

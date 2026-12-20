@@ -1,0 +1,1 @@
+CREATE INDEX "meetings_name_trgm_idx" ON "meetings" USING gin ("name" gin_trgm_ops);

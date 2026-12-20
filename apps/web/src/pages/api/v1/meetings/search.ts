@@ -7,6 +7,7 @@ import { cachedSearchMeetings } from "../../../../lib/meeting-search.ts";
 import {
   parseFinderQuery,
   roundCoordinate,
+  toNameSearch,
   toSearch,
 } from "../../../../lib/meeting-query.ts";
 
@@ -24,7 +25,9 @@ const PAGE_SIZE = 25;
 
 /**
  * Meeting search for the mobile app. POST, so the place and coordinates stay in the body and never reach
- * access logs. Body: { ui, topic, q, lat, lng, r, day[], when, venue, for, lang, fmt[], now, page }. Nothing is stored or logged.
+ * access logs. Body: { ui, topic, q, by, lat, lng, r, day[], when, venue, for, lang, fmt[], now, page }. Nothing is stored or logged.
+ * Response: { meetings, total, place, pageSize, byName, named }. A `q` that is not a place (or `by: "name"`) searches meeting
+ * names instead (`byName`); otherwise `named` holds up to 5 meetings whose name contains `q`, on the first page.
  */
 export const POST: APIRoute = async ({ request, locals }) => {
   let body: Record<string, unknown>;
@@ -35,7 +38,17 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
   const locale = isLocale(body.ui) ? body.ui : locals.locale;
   const params = new URLSearchParams();
-  for (const key of ["q", "lat", "lng", "r", "when", "venue", "for", "lang"]) {
+  for (const key of [
+    "q",
+    "by",
+    "lat",
+    "lng",
+    "r",
+    "when",
+    "venue",
+    "for",
+    "lang",
+  ]) {
     const v = body[key];
     if (typeof v === "string" || typeof v === "number")
       params.set(key, String(v));
@@ -56,12 +69,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const query = parseFinderQuery(params);
   let place: string | null = null;
 
-  if (query.lat == null && query.place) {
+  let byName = query.byName && query.place !== "";
+  if (!byName && query.lat == null && query.place) {
     const found = await geocodePlace(query.place, locale);
-    if (!found) return json({ meetings: [], total: 0, place: null });
-    query.lat = roundCoordinate(found.lat);
-    query.lng = roundCoordinate(found.lng);
-    place = found.label;
+    if (found) {
+      query.lat = roundCoordinate(found.lat);
+      query.lng = roundCoordinate(found.lng);
+      place = found.label;
+    } else byName = true; // Not a place: try it as a meeting name.
   }
   if (!databaseConfigured()) return json({ error: "unavailable" }, 503);
 
@@ -74,16 +89,29 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const visitor = [
       ...visitorLanguages(request.headers.get("accept-language"), locale),
     ];
+    const common = { preferLanguages: undefined, userId: locals.user?.id, now };
+    const nameSearch = { ...toNameSearch(query, topic, visitor), ...common };
     const search = {
-      ...toSearch(query, topic, visitor),
-      preferLanguages: undefined,
-      userId: locals.user?.id,
-      now,
+      ...(byName
+        ? nameSearch
+        : { ...toSearch(query, topic, visitor), ...common }),
       limit: PAGE_SIZE,
       offset: page * PAGE_SIZE,
     };
-    const result = await cachedSearchMeetings(search);
-    return json({ ...result, place, pageSize: PAGE_SIZE });
+    const [result, named] = await Promise.all([
+      cachedSearchMeetings(search),
+      !byName && query.place && page === 0
+        ? cachedSearchMeetings({ ...nameSearch, limit: 5, offset: 0 })
+        : null,
+    ]);
+    // byName stays false when nothing matched, so the app shows its usual "no meetings" card.
+    return json({
+      ...result,
+      place,
+      pageSize: PAGE_SIZE,
+      byName: byName && result.total > 0,
+      named,
+    });
   } catch (error) {
     console.error("App meeting search failed", describeDbError(error));
     return json({ error: "unavailable" }, 503);

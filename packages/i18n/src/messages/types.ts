@@ -30,6 +30,7 @@ export interface Messages {
     about: string;
     help: string;
     helpTitle: string;
+    backToTop: string;
   };
   selectors: {
     addictionLabel: string;
@@ -123,6 +124,8 @@ export interface Messages {
     noResultsFamily: string;
     resultsNear: (place: string) => string;
     resultsNearYou: string;
+    namedMeetings: (text: string) => string;
+    seeAllNamed: (count: number) => string;
     resultsOnline: string;
     resultsCount: (count: number) => string;
     perPage: string;

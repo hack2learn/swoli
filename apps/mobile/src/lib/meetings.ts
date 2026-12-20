@@ -28,6 +28,7 @@ export interface SearchBody {
   ui: string;
   topic: string | null;
   q?: string;
+  by?: "name";
   lat?: number;
   lng?: number;
   r?: number;
@@ -45,6 +46,10 @@ export interface SearchResult {
   meetings: Meeting[];
   total: number;
   place: string | null;
+  /** The results are meetings whose name contains `q` (it was not found as a place). */
+  byName: boolean;
+  /** Up to 5 meetings whose name contains `q`, shown above the place results. */
+  named: { meetings: Meeting[]; total: number } | null;
 }
 
 export async function searchMeetings(body: SearchBody): Promise<SearchResult> {

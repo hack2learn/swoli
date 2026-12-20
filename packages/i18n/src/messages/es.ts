@@ -15,6 +15,7 @@ export const es: Messages = {
     about: "Acerca de",
     help: "Ayuda ahora",
     helpTitle: "Ayuda ahora: números de emergencia y líneas de ayuda",
+    backToTop: "Volver arriba",
   },
   selectors: {
     addictionLabel: "Tema",
@@ -101,8 +102,8 @@ export const es: Messages = {
     },
   },
   finder: {
-    placeLabel: "Ciudad o dirección",
-    placePlaceholder: "Berlín, 10001, Ciudad de México…",
+    placeLabel: "Ciudad, dirección o nombre de reunión",
+    placePlaceholder: "Berlín, 10001, Grupo Gratitud…",
     search: "Buscar",
     useLocation: "Usar mi ubicación",
     locating: "Buscando tu ubicación…",
@@ -209,6 +210,8 @@ export const es: Messages = {
       "Todavía no hay reuniones para amigos y familiares aquí. Prueba con una distancia mayor o con reuniones en línea.",
     resultsNear: (place) => `Reuniones cerca de ${place}`,
     resultsNearYou: "Reuniones cerca de ti",
+    namedMeetings: (text) => `Reuniones con «${text}» en el nombre`,
+    seeAllNamed: (count) => `Ver las ${count}`,
     resultsOnline: "Reuniones en línea",
     resultsCount: (count) =>
       count === 1 ? "1 reunión encontrada" : `${count} reuniones encontradas`,

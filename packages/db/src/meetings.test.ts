@@ -6,6 +6,14 @@ const build = (params: Parameters<typeof buildSearchSql>[0]) =>
   new PgDialect().sqlToQuery(buildSearchSql(params));
 
 describe("buildSearchSql", () => {
+  it("matches names as literal text, wildcards escaped, in a bound parameter", () => {
+    const { sql, params } = build({ name: "50%_off\\" });
+    expect(sql).toMatch(/m\.name ILIKE \$\d+/);
+    expect(params).toContain("%50\\%\\_off\\\\%");
+    expect(sql).not.toContain("50%");
+    expect(build({}).sql).not.toContain("ILIKE");
+  });
+
   it("sends lists as real arrays with one parameter per value", () => {
     const { sql, params } = build({
       lat: 52.52,
