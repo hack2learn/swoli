@@ -114,12 +114,22 @@ export default function ActivityMap({
           const navy = themeColor("navy", "#0d2f6b");
           const halo = themeColor("bg", "#f6faff");
           const size = Math.round(44 * scale);
-          for (const p of points) {
+          // Busier cities are drawn last and on a higher layer, so they sit in front of overlapping circles.
+          const ordered = [...points].sort(
+            (a, b) => (a.count ?? 0) - (b.count ?? 0),
+          );
+          const ranks = new Map(
+            [...new Set(ordered.map((p) => p.count ?? 0))]
+              .sort((a, b) => a - b)
+              .map((count, index) => [count, index + 1]),
+          );
+          for (const p of ordered) {
             const el = document.createElement("a");
             el.href = p.href;
             el.setAttribute("aria-label", `${p.name}, ${p.detail}`);
             el.style.cssText =
               "display:flex;flex-direction:column;align-items:center;text-decoration:none;cursor:pointer;";
+            el.style.zIndex = String(ranks.get(p.count ?? 0) ?? 1);
             const circle = document.createElement("span");
             circle.textContent = String(p.count ?? "");
             circle.style.cssText = `display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:50%;background:${green};color:#fff;border:3px solid ${ring};font:700 ${13 * scale}px sans-serif;box-sizing:border-box;`;
