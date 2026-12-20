@@ -16,6 +16,18 @@ export const TEST_CITIES: readonly {
   { name: "London", lat: 51.5074, lng: -0.1278 },
   { name: "Sydney", lat: -33.8688, lng: 151.2093 },
   { name: "Seoul", lat: 37.5665, lng: 126.978 },
+  // APAC
+  { name: "Tokyo", lat: 35.6762, lng: 139.6503 },
+  { name: "Bangkok", lat: 13.7563, lng: 100.5018 },
+  { name: "Singapore", lat: 1.3521, lng: 103.8198 },
+  { name: "Mumbai", lat: 19.076, lng: 72.8777 },
+  { name: "Jakarta", lat: -6.2088, lng: 106.8456 },
+  // Middle East & Africa
+  { name: "Tel Aviv", lat: 32.0853, lng: 34.7818 },
+  { name: "Dubai", lat: 25.2048, lng: 55.2708 },
+  { name: "Lagos", lat: 6.5244, lng: 3.3792 },
+  { name: "Cairo", lat: 30.0444, lng: 31.2357 },
+  { name: "Johannesburg", lat: -26.2023, lng: 28.0436 },
 ];
 
 /** Share of a sample that is online meetings. */

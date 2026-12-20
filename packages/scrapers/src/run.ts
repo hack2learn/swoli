@@ -19,6 +19,11 @@ import {
 import { normalizeReachoutMeeting } from "./reachout/normalize.ts";
 import { loadKoreaAaMeetings } from "./korea-aa/import.ts";
 import { loadKoreaNaMeetings } from "./korea-na/import.ts";
+import {
+  loadIndiaNA,
+  loadAustraliaNA,
+  loadIranNA,
+} from "./asia/import.ts";
 import { importMedlinePlus } from "./medlineplus/import.ts";
 import { SampleSet, type Caps } from "./sample.ts";
 import {
@@ -38,7 +43,14 @@ export interface ImportResult {
 }
 
 export type SourceName =
-  "bmlt" | "reachout" | "korea-aa" | "korea-na" | "medlineplus";
+  | "bmlt"
+  | "reachout"
+  | "korea-aa"
+  | "korea-na"
+  | "india-na"
+  | "australia-na"
+  | "iran-na"
+  | "medlineplus";
 
 /** Without an API key Reachout allows 10 requests a minute, so only these small fellowships are read. */
 export const FREE_TIER_FELLOWSHIPS = ["AL-ANON", "NAR-ANON", "GAM-ANON"];
@@ -288,6 +300,9 @@ export type ImportUnit =
   | { kind: "reachout"; code: string }
   | { kind: "korea-aa" }
   | { kind: "korea-na" }
+  | { kind: "india-na" }
+  | { kind: "australia-na" }
+  | { kind: "iran-na" }
   | { kind: "medlineplus" };
 
 /** Where a full import stopped, so the next invocation carries on. */
@@ -332,6 +347,9 @@ export async function importAll(options: ImportOptions): Promise<{
     "reachout",
     "korea-aa",
     "korea-na",
+    "india-na",
+    "australia-na",
+    "iran-na",
   ];
   const results: ImportResult[] = [];
   const reachout: ReachoutOptions = {
@@ -405,6 +423,48 @@ export async function importAll(options: ImportOptions): Promise<{
         );
       });
     }
+    if (sources.includes("india-na")) {
+      await run("Narcotics Anonymous India", async () => {
+        const { fetched, rows } = await loadIndiaNA();
+        const samples = new SampleSet(caps);
+        for (const row of rows) samples.add(row);
+        return storeSample(
+          "india-na",
+          "Narcotics Anonymous India",
+          fetched,
+          samples.selected(),
+          runStart,
+        );
+      });
+    }
+    if (sources.includes("australia-na")) {
+      await run("Narcotics Anonymous Australia", async () => {
+        const { fetched, rows } = await loadAustraliaNA();
+        const samples = new SampleSet(caps);
+        for (const row of rows) samples.add(row);
+        return storeSample(
+          "australia-na",
+          "Narcotics Anonymous Australia",
+          fetched,
+          samples.selected(),
+          runStart,
+        );
+      });
+    }
+    if (sources.includes("iran-na")) {
+      await run("Narcotics Anonymous Iran", async () => {
+        const { fetched, rows } = await loadIranNA();
+        const samples = new SampleSet(caps);
+        for (const row of rows) samples.add(row);
+        return storeSample(
+          "iran-na",
+          "Narcotics Anonymous Iran",
+          fetched,
+          samples.selected(),
+          runStart,
+        );
+      });
+    }
     // Health topics have their own, much slower schedule, so they are only read when asked for by name.
     if (sources.includes("medlineplus")) {
       await run("MedlinePlus", importMedlinePlus);
@@ -432,6 +492,9 @@ export async function importAll(options: ImportOptions): Promise<{
     }
     if (sources.includes("korea-aa")) units.push({ kind: "korea-aa" });
     if (sources.includes("korea-na")) units.push({ kind: "korea-na" });
+    if (sources.includes("india-na")) units.push({ kind: "india-na" });
+    if (sources.includes("australia-na")) units.push({ kind: "australia-na" });
+    if (sources.includes("iran-na")) units.push({ kind: "iran-na" });
     // Health topics have their own, much slower schedule, so they are only read when asked for by name.
     if (sources.includes("medlineplus")) units.push({ kind: "medlineplus" });
   }
@@ -463,6 +526,39 @@ export async function importAll(options: ImportOptions): Promise<{
         return store(
           "korea-na",
           "Narcotics Anonymous Korea",
+          fetched,
+          dedupe(rows),
+          runStart,
+        );
+      });
+    } else if (unit.kind === "india-na") {
+      await run("Narcotics Anonymous India", async () => {
+        const { fetched, rows } = await loadIndiaNA();
+        return store(
+          "india-na",
+          "Narcotics Anonymous India",
+          fetched,
+          dedupe(rows),
+          runStart,
+        );
+      });
+    } else if (unit.kind === "australia-na") {
+      await run("Narcotics Anonymous Australia", async () => {
+        const { fetched, rows } = await loadAustraliaNA();
+        return store(
+          "australia-na",
+          "Narcotics Anonymous Australia",
+          fetched,
+          dedupe(rows),
+          runStart,
+        );
+      });
+    } else if (unit.kind === "iran-na") {
+      await run("Narcotics Anonymous Iran", async () => {
+        const { fetched, rows } = await loadIranNA();
+        return store(
+          "iran-na",
+          "Narcotics Anonymous Iran",
           fetched,
           dedupe(rows),
           runStart,
