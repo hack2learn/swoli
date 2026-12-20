@@ -11,6 +11,7 @@ import {
   finderParams,
   parseFinderQuery,
   roundCoordinate,
+  toNameSearch,
   toSearch,
 } from "./meeting-query.ts";
 
@@ -147,10 +148,37 @@ describe("toSearch", () => {
   });
 });
 
+describe("name search", () => {
+  it("reads the name-only mode from the URL", () => {
+    expect(parse("q=Grateful%20Group&by=name").byName).toBe(true);
+    expect(parse("q=Grateful%20Group").byName).toBe(false);
+  });
+
+  it("keeps the filters but drops the place limit", () => {
+    const s = toNameSearch(
+      parse("q=Grateful%20Group&lat=40.7&lng=-74&r=10&day=2&venue=in_person"),
+      "alcohol",
+    );
+    expect(s).toMatchObject({
+      name: "Grateful Group",
+      days: [2],
+      venues: ["in_person", "hybrid"],
+      addiction: "alcohol",
+    });
+    expect(s.lat).toBeUndefined();
+    expect(s.lng).toBeUndefined();
+    expect(s.radiusKm).toBeUndefined();
+  });
+
+  it("never filters a place search by name", () => {
+    expect(toSearch(parse("q=Berlin"), null).name).toBeUndefined();
+  });
+});
+
 describe("finderParams", () => {
   it("round trips a query", () => {
     const q = parse(
-      "q=Berlin&lat=52.52&lng=13.41&r=50&day=1&when=evening&venue=online&fmt=open",
+      "q=Berlin&by=name&lat=52.52&lng=13.41&r=50&day=1&when=evening&venue=online&fmt=open",
     );
     expect(parseFinderQuery(finderParams(q))).toEqual(q);
   });

@@ -74,6 +74,8 @@ export interface MeetingSearch {
   userId?: number;
   /** Addiction topic slug, or null/undefined for all topics. */
   addiction?: string | null;
+  /** Only meetings whose name contains this text (any case). */
+  name?: string;
   /** How many to return (1-100) and how many to skip, for paging. */
   limit?: number;
   offset?: number;
@@ -247,6 +249,10 @@ function buildFilters(params: MeetingSearch) {
   }
   if (params.addiction)
     where.push(sql`${params.addiction} = ANY(f.addictions)`);
+  if (params.name)
+    where.push(
+      sql`m.name ILIKE ${`%${params.name.replace(/[\\%_]/g, "\\$&")}%`}`,
+    );
 
   const whereSql = where.length
     ? sql`WHERE ${sql.join(where, sql` AND `)}`

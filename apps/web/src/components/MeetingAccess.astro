@@ -7,9 +7,11 @@ import type { MeetingSummary } from "@swoli/db";
 
 interface Props {
   meeting: MeetingSummary;
+  /** The detail page's map goes in the "map" slot, under the address. */
+  showMap?: boolean;
 }
 
-const { meeting } = Astro.props;
+const { meeting, showMap = false } = Astro.props;
 const locale = Astro.locals.locale as Locale;
 const f = getMessages(locale).finder;
 
@@ -63,18 +65,21 @@ const source =
     )}
   </section>
 
-  {hasPlace && (
+  {(hasPlace || showMap) && (
     <section>
       <h4>{f.location}</h4>
-      <p>
-        {meeting.locationName && (
-          <>
-            <strong>{meeting.locationName}</strong>
-            <br />
-          </>
-        )}
-        {place}
-      </p>
+      {hasPlace && (
+        <p>
+          {meeting.locationName && (
+            <>
+              <strong>{meeting.locationName}</strong>
+              <br />
+            </>
+          )}
+          {place}
+        </p>
+      )}
+      {showMap && <slot name="map" />}
       {directions && <DirectionsLinks links={directions} />}
       {meeting.approximate && <p class="muted small">{f.approximateNote}</p>}
     </section>

@@ -14,6 +14,7 @@ export const en: Messages = {
     about: "About",
     help: "Help now",
     helpTitle: "Help now: emergency numbers and helplines",
+    backToTop: "Back to top",
   },
   selectors: {
     addictionLabel: "Topic",
@@ -97,8 +98,8 @@ export const en: Messages = {
     },
   },
   finder: {
-    placeLabel: "City or address",
-    placePlaceholder: "Berlin, 10001, Mexico City…",
+    placeLabel: "City, address or meeting name",
+    placePlaceholder: "Berlin, 10001, Grateful Group…",
     search: "Search",
     useLocation: "Use my location",
     locating: "Finding your location…",
@@ -202,6 +203,8 @@ export const en: Messages = {
       "No friends-and-family meetings found here yet. Try a larger distance, or online meetings.",
     resultsNear: (place) => `Meetings near ${place}`,
     resultsNearYou: "Meetings near you",
+    namedMeetings: (text) => `Meetings with “${text}” in the name`,
+    seeAllNamed: (count) => `See all ${count}`,
     resultsOnline: "Online meetings",
     resultsCount: (count) =>
       count === 1 ? "1 meeting found" : `${count} meetings found`,

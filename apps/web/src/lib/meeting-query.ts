@@ -86,6 +86,8 @@ const TIME_RANGES: Record<TimeOfDay, [string, string]> = {
 export interface FinderQuery {
   /** What the visitor typed. */
   place: string;
+  /** Show only meetings whose name contains `place` ("See all" from the name matches). */
+  byName: boolean;
   lat: number | null;
   lng: number | null;
   radiusKm: number;
@@ -130,6 +132,7 @@ export function parseFinderQuery(params: URLSearchParams): FinderQuery {
 
   return {
     place: (params.get("q") ?? "").trim().slice(0, 100),
+    byName: params.get("by") === "name",
     lat: hasPoint ? roundCoordinate(lat) : null,
     lng: hasPoint ? roundCoordinate(lng) : null,
     radiusKm: (RADII_KM as readonly number[]).includes(radius)
@@ -197,10 +200,27 @@ export function toSearch(
   };
 }
 
+/** The same filters anywhere in the world, for meetings whose name contains the search text. */
+export function toNameSearch(
+  query: FinderQuery,
+  addiction: string | null,
+  visitorLanguages: string[] = [],
+): MeetingSearch {
+  return {
+    ...toSearch(
+      { ...query, lat: null, lng: null },
+      addiction,
+      visitorLanguages,
+    ),
+    name: query.place,
+  };
+}
+
 /** Serialises a query back into URL parameters (for links and redirects). */
 export function finderParams(query: Partial<FinderQuery>): URLSearchParams {
   const p = new URLSearchParams();
   if (query.place) p.set("q", query.place);
+  if (query.byName) p.set("by", "name");
   if (query.lat != null && query.lng != null) {
     p.set("lat", String(roundCoordinate(query.lat)));
     p.set("lng", String(roundCoordinate(query.lng)));

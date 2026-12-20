@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import ActivityMap from "../../components/ActivityMap.tsx";
+import BackToTop from "../../components/BackToTop.astro";
 import { ACTIVITY_CITIES, activityCount, localized } from "@swoli/resources";
 import { getMessages, localePath } from "../../i18n/index.ts";
 import { checkedLabel } from "../../lib/activities.ts";
@@ -148,6 +149,7 @@ const locationData = JSON.stringify(
       <p class="muted">{l.addNote}</p>
     </footer>
   </div>
+  <BackToTop />
 </Base>
 
 <script>

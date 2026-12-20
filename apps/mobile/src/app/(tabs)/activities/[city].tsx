@@ -248,7 +248,7 @@ export default function CityActivities() {
   };
 
   return (
-    <Screen title={localized(city.name, locale)}>
+    <Screen title={localized(city.name, locale)} toTop>
       <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
         <TextInput
           value={filters.q}
