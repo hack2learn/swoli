@@ -236,7 +236,7 @@ export const es: Messages = {
     searchHere: "Buscar en esta zona",
     away: (distance) => `a ${distance}`,
     allTopicsHint:
-      "Mostrando todas las reuniones. Usa la búsqueda de arriba para filtrar por tema o ubicación.",
+      "Mostrando todas las reuniones.",
     meetingsCount: (count) => `${count} reuniones encontradas en el mundo`,
     meetingDetails: "Detalles de la reunión",
     noMeetings: "No se encontraron reuniones.",
