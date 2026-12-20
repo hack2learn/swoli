@@ -139,8 +139,15 @@ export interface Messages {
     startPrompt: string;
     browseOnline: string;
     mapLabel: string;
+    worldMapLabel: string;
     searchHere: string;
     away: (distance: string) => string;
+    allTopicsHint: string;
+    meetingsCount: (count: number) => string;
+    meetingDetails: string;
+    noMeetings: string;
+    searchError: string;
+    backToSearch: string;
     inPerson: string;
     online: string;
     hybrid: string;
