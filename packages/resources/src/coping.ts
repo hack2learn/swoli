@@ -482,7 +482,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "paws-post-acute-withdrawal",
     topics: SUBSTANCES,
     order: 110,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Post-acute withdrawal symptoms (PAWS)",
       es: "Síntomas de abstinencia posagudos (PAWS)",
@@ -526,7 +526,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "pause-skill",
     topics: "all",
     order: 120,
-    reviewed: false,
+    reviewed: true,
     title: { en: "The PAUSE skill", es: "La habilidad PAUSA" },
     summary: {
       en: "PAUSE is a four-step way to stop, steady yourself and choose a response instead of reacting on autopilot.",
@@ -567,7 +567,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "window-of-tolerance",
     topics: "all",
     order: 130,
-    reviewed: false,
+    reviewed: true,
     title: { en: "Your window of tolerance", es: "Tu ventana de tolerancia" },
     summary: {
       en: "Your window of tolerance is the range where you can think and feel without being flooded or shut down. Learn to notice when you leave it.",
@@ -608,7 +608,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "copingskill-toolbox",
     topics: "all",
     order: 140,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Building your coping skill toolbox",
       es: "Armar tu caja de herramientas para sobrellevar",
@@ -652,7 +652,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "brain-overdrive",
     topics: "all",
     order: 150,
-    reviewed: false,
+    reviewed: true,
     title: { en: "Brain overdrive", es: "Mente acelerada" },
     summary: {
       en: "A mind that races, loops or will not switch off makes urges louder. Here are ways to slow it down.",
@@ -693,7 +693,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "calming-skills",
     topics: "all",
     order: 160,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Calming skills for the body",
       es: "Habilidades para calmar el cuerpo",
@@ -737,7 +737,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "mindfulness-meditation",
     topics: "all",
     order: 170,
-    reviewed: false,
+    reviewed: true,
     title: { en: "Meditation for mindfulness", es: "Meditación para la atención plena" },
     summary: {
       en: "Mindfulness trains you to notice thoughts and urges without acting on them. Start with five minutes a day.",
@@ -778,7 +778,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "grief-and-grief-therapy",
     topics: "all",
     order: 180,
-    reviewed: false,
+    reviewed: true,
     title: { en: "Grief and grief therapy", es: "El duelo y la terapia de duelo" },
     summary: {
       en: "Recovery often brings grief for what was lost: time, relationships, health or a version of yourself. It needs room.",
@@ -819,7 +819,7 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     slug: "family-dos-and-donts",
     topics: "all",
     order: 190,
-    reviewed: false,
+    reviewed: true,
     title: {
       en: "Family and friends: do and don't after treatment",
       es: "Familia y amigos: qué hacer y qué no hacer después del tratamiento",
