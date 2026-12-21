@@ -478,6 +478,399 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
       es: "Si los problemas de sueño duran semanas, habla con un médico. Para ayuda urgente, usa «Ayuda ahora».",
     },
   },
+  {
+    slug: "paws-post-acute-withdrawal",
+    topics: SUBSTANCES,
+    order: 110,
+    reviewed: false,
+    title: {
+      en: "Post-acute withdrawal symptoms (PAWS)",
+      es: "Síntomas de abstinencia posagudos (PAWS)",
+    },
+    summary: {
+      en: "Some people feel low, anxious or foggy for weeks or months after the first withdrawal. This is common and it improves.",
+      es: "Algunas personas se sienten bajas, ansiosas o confusas durante semanas o meses tras la abstinencia inicial. Es común y mejora.",
+    },
+    intro: {
+      en: "After the acute phase of withdrawal ends, the brain is still recalibrating. Mood swings, poor sleep, low energy and trouble concentrating can come and go in waves. They are not a sign you are failing.",
+      es: "Cuando termina la fase aguda de la abstinencia, el cerebro sigue reajustándose. Los cambios de humor, el mal sueño, la poca energía y la dificultad para concentrarse pueden ir y venir en oleadas. No son señal de que estés fracasando.",
+    },
+    steps: [
+      {
+        en: "Expect waves. Keep a simple daily note of mood, sleep and energy, so you can see the trend over weeks.",
+        es: "Espera las oleadas. Anota cada día el ánimo, el sueño y la energía, para ver la tendencia durante semanas.",
+      },
+      {
+        en: "Keep a steady routine: meals, sleep and activity at similar times each day.",
+        es: "Mantén una rutina estable: comidas, sueño y actividad a horas parecidas cada día.",
+      },
+      {
+        en: "Exercise a little most days. A daily walk is enough to start.",
+        es: "Haz un poco de ejercicio la mayoría de los días. Para empezar basta una caminata diaria.",
+      },
+      {
+        en: "Lower your expectations for focus and memory for now. Write things down and break tasks into small steps.",
+        es: "Baja por ahora tus expectativas de concentración y memoria. Escribe las cosas y divide las tareas en pasos pequeños.",
+      },
+      {
+        en: "Tell a doctor or counsellor if low mood lasts, gets worse, or includes thoughts of harming yourself.",
+        es: "Avisa a un médico o consejero si el bajo ánimo dura, empeora o incluye pensamientos de hacerte daño.",
+      },
+    ],
+    closing: {
+      en: "If you feel unsafe or think about harming yourself, use Help now.",
+      es: "Si te sientes en peligro o piensas en hacerte daño, usa «Ayuda ahora».",
+    },
+  },
+  {
+    slug: "pause-skill",
+    topics: "all",
+    order: 120,
+    reviewed: false,
+    title: { en: "The PAUSE skill", es: "La habilidad PAUSA" },
+    summary: {
+      en: "PAUSE is a four-step way to stop, steady yourself and choose a response instead of reacting on autopilot.",
+      es: "PAUSA es un método de cuatro pasos para parar, calmarte y elegir una respuesta en lugar de reaccionar en automático.",
+    },
+    intro: {
+      en: "PAUSE is our own short wording for a common idea: a brief pause between a trigger and your action gives you room to choose. Use it when a strong feeling starts to push you.",
+      es: "PAUSA es nuestra forma breve de expresar una idea común: una pausa corta entre el desencadenante y tu acción te da espacio para elegir. Úsala cuando un sentimiento fuerte empiece a empujarte.",
+    },
+    steps: [
+      {
+        en: "Pause. Stop moving for a moment. Do not decide anything yet.",
+        es: "Pausa. Detente un momento. No decidas nada todavía.",
+      },
+      {
+        en: "Relax your body. Unclench your jaw and shoulders, and let your hands soften.",
+        es: "Relaja el cuerpo. Suelta la mandíbula y los hombros, y afloja las manos.",
+      },
+      {
+        en: "Activate a breath. Take one slow breath, longer out than in.",
+        es: "Activa la respiración. Toma una respiración lenta, más larga al soltar que al tomar.",
+      },
+      {
+        en: "Use your senses. Name one thing you see, hear and feel right now.",
+        es: "Usa tus sentidos. Nombra una cosa que ves, oyes y sientes ahora mismo.",
+      },
+      {
+        en: "Select a response. Ask: what would help me in the long run? Then do that.",
+        es: "Elige una respuesta. Pregúntate: ¿qué me ayudaría a largo plazo? Luego hazlo.",
+      },
+    ],
+    closing: {
+      en: "Practise when you are calm, so the steps come easily when you need them.",
+      es: "Practícalo cuando estés tranquilo, para que los pasos salgan solos cuando los necesites.",
+    },
+  },
+  {
+    slug: "window-of-tolerance",
+    topics: "all",
+    order: 130,
+    reviewed: false,
+    title: { en: "Your window of tolerance", es: "Tu ventana de tolerancia" },
+    summary: {
+      en: "Your window of tolerance is the range where you can think and feel without being flooded or shut down. Learn to notice when you leave it.",
+      es: "Tu ventana de tolerancia es el rango en el que puedes pensar y sentir sin verte desbordado ni apagado. Aprende a notar cuándo la dejas.",
+    },
+    intro: {
+      en: "Above the window you may feel anxious, angry or overwhelmed. Below it you may feel numb, flat or exhausted. Both make urges harder to manage. The goal is not to stay calm all the time, but to return to the window sooner.",
+      es: "Por encima de la ventana puedes sentirte ansioso, enojado o abrumado. Por debajo, adormecido, apagado o agotado. Ambos estados dificultan manejar los impulsos. La meta no es estar tranquilo siempre, sino volver a la ventana más pronto.",
+    },
+    steps: [
+      {
+        en: "Learn your signs. Notice what happens in your body when you are too high (racing heart, tight chest) or too low (heavy limbs, blank mind).",
+        es: "Conoce tus señales. Observa qué pasa en tu cuerpo cuando estás demasiado arriba (corazón acelerado, pecho apretado) o demasiado abajo (miembros pesados, mente en blanco).",
+      },
+      {
+        en: "Check in a few times a day. Ask: am I inside my window right now?",
+        es: "Revísate varias veces al día. Pregúntate: ¿estoy dentro de mi ventana ahora mismo?",
+      },
+      {
+        en: "If you are too high, slow down: lengthen your exhale, lower your voice, or put your feet on the floor.",
+        es: "Si estás demasiado arriba, baja el ritmo: alarga la exhalación, baja la voz o apoya los pies en el suelo.",
+      },
+      {
+        en: "If you are too low, activate gently: stand up, open a window, or do one small task.",
+        es: "Si estás demasiado abajo, activa suavemente: ponte de pie, abre una ventana o haz una tarea pequeña.",
+      },
+      {
+        en: "Plan for hard times. Decide now which two or three steps you will use when you leave the window.",
+        es: "Planea los momentos difíciles. Decide ahora qué dos o tres pasos usarás cuando salgas de la ventana.",
+      },
+    ],
+    closing: {
+      en: "If you often feel far outside your window, or feel unsafe, tell a clinician or use Help now.",
+      es: "Si a menudo te sientes muy fuera de tu ventana, o te sientes en peligro, habla con un profesional o usa «Ayuda ahora».",
+    },
+  },
+  {
+    slug: "copingskill-toolbox",
+    topics: "all",
+    order: 140,
+    reviewed: false,
+    title: {
+      en: "Building your coping skill toolbox",
+      es: "Armar tu caja de herramientas para sobrellevar",
+    },
+    summary: {
+      en: "A written list of things that work for you, ready before a crisis. Build it when you are calm.",
+      es: "Una lista escrita de cosas que te funcionan, lista antes de una crisis. Hazla cuando estés tranquilo.",
+    },
+    intro: {
+      en: "When urges hit, memory goes blank. A toolbox written in advance gives you options to pick from, so you do not have to invent something under pressure.",
+      es: "Cuando llegan los impulsos, la memoria se queda en blanco. Una caja de herramientas escrita antes te da opciones para elegir, sin tener que inventar algo bajo presión.",
+    },
+    steps: [
+      {
+        en: "List what has helped before, even a little: a walk, a call, music, a shower, a meeting.",
+        es: "Anota lo que te ha ayudado antes, aunque sea poco: caminar, llamar, música, una ducha, una reunión.",
+      },
+      {
+        en: "Sort the list into groups: body, mind, people, places. Aim for at least two items in each.",
+        es: "Ordena la lista en grupos: cuerpo, mente, personas, lugares. Procura tener al menos dos cosas en cada grupo.",
+      },
+      {
+        en: "Add the contacts you would call, with numbers saved in your phone.",
+        es: "Añade los contactos a quienes llamarías, con sus números guardados en el teléfono.",
+      },
+      {
+        en: "Remove the things that make urges worse, such as certain places, apps or people, and plan around them.",
+        es: "Quita lo que empeora los impulsos, como ciertos lugares, aplicaciones o personas, y planea alrededor de ellos.",
+      },
+      {
+        en: "Keep the list where you can reach it fast, and review it every few weeks.",
+        es: "Guarda la lista donde puedas verla rápido, y revísala cada pocas semanas.",
+      },
+    ],
+    closing: {
+      en: "Your toolbox is a starting point. If you run out of tools during a crisis, use Help now.",
+      es: "Tu caja de herramientas es un punto de partida. Si se te acaban las herramientas en una crisis, usa «Ayuda ahora».",
+    },
+  },
+  {
+    slug: "brain-overdrive",
+    topics: "all",
+    order: 150,
+    reviewed: false,
+    title: { en: "Brain overdrive", es: "Mente acelerada" },
+    summary: {
+      en: "A mind that races, loops or will not switch off makes urges louder. Here are ways to slow it down.",
+      es: "Una mente que corre, da vueltas o no se apaga hace los impulsos más fuertes. Aquí hay formas de frenarla.",
+    },
+    intro: {
+      en: "Early recovery can bring racing thoughts, replaying old events and worrying about the future. You cannot switch these off by willpower, but you can give the brain simpler things to do.",
+      es: "La recuperación temprana puede traer pensamientos acelerados, repetir hechos pasados y preocuparse por el futuro. No puedes apagarlos con voluntad, pero sí darle a la mente cosas más simples que hacer.",
+    },
+    steps: [
+      {
+        en: "Name the loop. Say, “I am replaying,” or “I am worrying about the future.” Naming it loosens its grip.",
+        es: "Nombra el bucle. Di: «Estoy repitiendo» o «Estoy preocupado por el futuro». Nombrarlo afloja su control.",
+      },
+      {
+        en: "Write it down. Put the thoughts on paper, one line each, to get them out of your head.",
+        es: "Escríbelo. Pon los pensamientos en papel, una línea por cada uno, para sacarlos de la cabeza.",
+      },
+      {
+        en: "Give the mind one job: count backwards from 100 by sevens, or name objects in a room by colour.",
+        es: "Dale a la mente un solo trabajo: cuenta hacia atrás desde 100 de siete en siete, o nombra objetos de una habitación por color.",
+      },
+      {
+        en: "Limit input. Take a break from news, feeds and arguments for an hour.",
+        es: "Limita lo que recibes. Descansa de noticias, redes y discusiones durante una hora.",
+      },
+      {
+        en: "Decide one next action, however small, and do only that. Then decide the next.",
+        es: "Decide una siguiente acción, por pequeña que sea, y haz solo eso. Luego decide la siguiente.",
+      },
+    ],
+    closing: {
+      en: "If racing thoughts keep you awake for days, or you have thoughts of self-harm, talk to a doctor or use Help now.",
+      es: "Si los pensamientos acelerados te quitan el sueño durante días, o tienes pensamientos de autolesión, habla con un médico o usa «Ayuda ahora».",
+    },
+  },
+  {
+    slug: "calming-skills",
+    topics: "all",
+    order: 160,
+    reviewed: false,
+    title: {
+      en: "Calming skills for the body",
+      es: "Habilidades para calmar el cuerpo",
+    },
+    summary: {
+      en: "Simple body-based steps that lower arousal fast: cool water, slow breath, muscle release.",
+      es: "Pasos sencillos con el cuerpo que bajan la activación rápido: agua fría, respiración lenta, relajar los músculos.",
+    },
+    intro: {
+      en: "When your body is in alarm, talking yourself down often fails. Changing physical signals first, such as temperature, breath and muscle tension, is usually faster.",
+      es: "Cuando el cuerpo está en alarma, convencerte con palabras suele fallar. Cambiar primero las señales físicas, como la temperatura, la respiración y la tensión muscular, suele ser más rápido.",
+    },
+    steps: [
+      {
+        en: "Cool your face. Splash cold water on your face or hold a cold pack for 30 seconds.",
+        es: "Enfría la cara. Échate agua fría en la cara o sostén una bolsa fría durante 30 segundos.",
+      },
+      {
+        en: "Breathe slowly. Breathe in for 4, out for 6, for about a minute.",
+        es: "Respira despacio. Inhala contando 4 y exhala contando 6, durante un minuto aproximado.",
+      },
+      {
+        en: "Tense and release. Squeeze your hands or shoulders for five seconds, then let go fully. Repeat twice.",
+        es: "Tensa y suelta. Aprieta las manos o los hombros durante cinco segundos y luego suelta por completo. Repite dos veces.",
+      },
+      {
+        en: "Move. Walk briskly, climb stairs or do ten squats. Movement burns off stress hormones.",
+        es: "Muévete. Camina rápido, sube escaleras o haz diez sentadillas. El movimiento ayuda a gastar las hormonas del estrés.",
+      },
+      {
+        en: "Ground yourself. Press your feet into the floor and notice the support under you.",
+        es: "Ancla el cuerpo. Presiona los pies contra el suelo y nota el apoyo que sientes.",
+      },
+    ],
+    closing: {
+      en: "Stop any exercise that makes you dizzy or short of breath. If you feel unsafe, use Help now.",
+      es: "Deja cualquier ejercicio que te maree o te falte el aire. Si te sientes en peligro, usa «Ayuda ahora».",
+    },
+  },
+  {
+    slug: "mindfulness-meditation",
+    topics: "all",
+    order: 170,
+    reviewed: false,
+    title: { en: "Meditation for mindfulness", es: "Meditación para la atención plena" },
+    summary: {
+      en: "Mindfulness trains you to notice thoughts and urges without acting on them. Start with five minutes a day.",
+      es: "La atención plena te enseña a notar pensamientos e impulsos sin actuar en ellos. Empieza con cinco minutos al día.",
+    },
+    intro: {
+      en: "Meditation is not about emptying your mind. It is about noticing where your attention goes and bringing it back, again and again. That return is the practice, and it carries over to cravings.",
+      es: "La meditación no consiste en vaciar la mente. Consiste en notar hacia dónde va tu atención y traerla de vuelta, una y otra vez. Ese regreso es la práctica, y sirve también con los antojos.",
+    },
+    steps: [
+      {
+        en: "Sit comfortably with your back supported. Close your eyes or lower your gaze.",
+        es: "Siéntate cómodo con la espalda apoyada. Cierra los ojos o baja la mirada.",
+      },
+      {
+        en: "Follow the breath. Notice the air at your nostrils or the rise and fall of your belly.",
+        es: "Sigue la respiración. Nota el aire en las fosas nasales o el subir y bajar del abdomen.",
+      },
+      {
+        en: "When your mind wanders, which it will, notice it kindly and return to the breath.",
+        es: "Cuando la mente se vaya, y lo hará, notalo con amabilidad y vuelve a la respiración.",
+      },
+      {
+        en: "Notice thoughts and urges as events in the mind: “there is a craving.” Watch them come and go without following them.",
+        es: "Observa pensamientos e impulsos como sucesos de la mente: «hay un antojo». Míralos ir y venir sin seguirlos.",
+      },
+      {
+        en: "End gently. Open your eyes, look around, and notice how you feel before you get up.",
+        es: "Termina con suavidad. Abre los ojos, mira alrededor y nota cómo te sientes antes de levantarte.",
+      },
+    ],
+    closing: {
+      en: "Meditation can stir up hard feelings. If that happens, open your eyes and use a grounding step, or use Help now.",
+      es: "La meditación puede despertar sentimientos difíciles. Si pasa, abre los ojos y usa un paso de anclaje, o usa «Ayuda ahora».",
+    },
+  },
+  {
+    slug: "grief-and-grief-therapy",
+    topics: "all",
+    order: 180,
+    reviewed: false,
+    title: { en: "Grief and grief therapy", es: "El duelo y la terapia de duelo" },
+    summary: {
+      en: "Recovery often brings grief for what was lost: time, relationships, health or a version of yourself. It needs room.",
+      es: "La recuperación suele traer duelo por lo perdido: tiempo, relaciones, salud o una versión de ti. Necesita espacio.",
+    },
+    intro: {
+      en: "Substance use often filled a need, so stopping can leave a gap and a sense of loss. Grief can come in waves, and it can look like sadness, anger, numbness or guilt. Naming it is the first step.",
+      es: "El consumo a menudo cubría una necesidad, así que al dejarlo puede quedar un vacío y una sensación de pérdida. El duelo puede llegar en oleadas, y puede parecer tristeza, enojo, adormecimiento o culpa. Nombrarlo es el primer paso.",
+    },
+    steps: [
+      {
+        en: "Name what you lost. Write one line for each loss, without judging whether it is big enough to grieve.",
+        es: "Nombra lo que perdiste. Escribe una línea por cada pérdida, sin juzgar si es lo bastante grande para llorarla.",
+      },
+      {
+        en: "Let feelings come without deciding how you should feel. Allow sadness, anger and relief to coexist.",
+        es: "Deja que los sentimientos lleguen sin decidir cómo deberías sentirte. Permite que la tristeza, el enojo y el alivio convivan.",
+      },
+      {
+        en: "Talk about it with someone safe: a friend, a sponsor, a peer group or a counsellor.",
+        es: "Habla de ello con alguien de confianza: un amigo, un padrino, un grupo de pares o un consejero.",
+      },
+      {
+        en: "Mark what matters. Choose a small ritual, such as a letter, a walk or a candle, to honour what you lost.",
+        es: "Marca lo que importa. Elige un pequeño ritual, como una carta, una caminata o una vela, para honrar lo perdido.",
+      },
+      {
+        en: "Ask a professional about grief therapy if the loss feels stuck or interferes with daily life for weeks.",
+        es: "Pregunta a un profesional por la terapia de duelo si la pérdida se siente estancada o afecta tu vida diaria durante semanas.",
+      },
+    ],
+    closing: {
+      en: "Grief can bring thoughts of self-harm or despair. If that happens, use Help now.",
+      es: "El duelo puede traer pensamientos de autolesión o desesperanza. Si pasa, usa «Ayuda ahora».",
+    },
+  },
+  {
+    slug: "family-dos-and-donts",
+    topics: "all",
+    order: 190,
+    reviewed: false,
+    title: {
+      en: "Family and friends: do and don't after treatment",
+      es: "Familia y amigos: qué hacer y qué no hacer después del tratamiento",
+    },
+    summary: {
+      en: "Simple ways loved ones can support recovery, and common mistakes to avoid.",
+      es: "Formas sencillas en que tus seres queridos pueden apoyar la recuperación, y errores comunes que conviene evitar.",
+    },
+    intro: {
+      en: "Families often want to help but do not know how. Steady, calm support helps most. Control, blame and constant checking usually make things harder for everyone.",
+      es: "Las familias suelen querer ayudar pero no saben cómo. El apoyo constante y tranquilo es lo que más ayuda. El control, la culpa y la vigilancia constante suelen hacer las cosas más difíciles para todos.",
+    },
+    steps: [
+      {
+        en: "Do ask how they are doing, and listen without jumping in to fix it.",
+        es: "Sí pregunta cómo están, y escucha sin intentar arreglarlo de inmediato.",
+      },
+      {
+        en: "Don't search their room, bags or phone, or test them without their agreement.",
+        es: "No registres su cuarto, sus bolsas ni su teléfono, ni los pongas a prueba sin su acuerdo.",
+      },
+      {
+        en: "Do help with plans for meals, sleep, activity and meetings or appointments.",
+        es: "Sí ayuda con planes de comidas, sueño, actividad y reuniones o citas.",
+      },
+      {
+        en: "Don't bring up past mistakes in every argument. Name the current problem only.",
+        es: "No saques errores pasados en cada discusión. Nombra solo el problema actual.",
+      },
+      {
+        en: "Do keep your own support going: your own friends, counsellor or family group.",
+        es: "Sí mantén tu propio apoyo: tus amigos, tu consejero o un grupo familiar.",
+      },
+      {
+        en: "Don't make alcohol or drugs the centre of every visit, or keep them in the home if you can avoid it.",
+        es: "No hagas del alcohol o las drogas el centro de cada visita, ni los tengas en casa si puedes evitarlo.",
+      },
+      {
+        en: "Do agree on what you will do if a crisis happens, before it happens.",
+        es: "Sí acuerden antes qué harán si ocurre una crisis.",
+      },
+      {
+        en: "Don't give up on them after a slip. Respond calmly and return to the plan.",
+        es: "No te rindas después de una recaída. Responde con calma y vuelve al plan.",
+      },
+    ],
+    closing: {
+      en: "If someone is in danger, call emergency services or use Help now.",
+      es: "Si alguien está en peligro, llama a emergencias o usa «Ayuda ahora».",
+    },
+  },
 ];
 
 export const THERAPIES: readonly Therapy[] = [
