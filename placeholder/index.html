@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sober Way of Life</title>
   <meta name="description" content="Sober Way of Life - stay tuned.">
-  <meta name="theme-color" content="#1e78d2">
+  <meta name="theme-color" content="#a9c8ec">
   <meta property="og:title" content="Sober Way of Life">
   <meta property="og:description" content="Stay tuned.">
   <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://soberwayoflife.org/banner.png">
   <meta name="twitter:card" content="summary_large_image">
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #1e78d2; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(to bottom, #a9c8ec 0%, #f6e8c8 60%, #b5c9a4 100%); }
     main {
       position: fixed;
       inset: 0;
@@ -28,20 +28,21 @@
       background-size: 100% 100%;
       background-repeat: no-repeat;
     }
-    .top { background: #0670d9; }
+    .top { background: #a9c8ec; }
     .top::before {
       background-image: url("banner-top.webp");
       -webkit-mask-image: linear-gradient(to top, #000, transparent);
       mask-image: linear-gradient(to top, #000, transparent);
     }
-    .bottom { background: #1a5410; }
+    .bottom { background: #b5c9a4; }
     .bottom::before {
       background-image: url("banner-bottom.webp");
       -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
       mask-image: linear-gradient(to bottom, #000, transparent);
     }
     picture { display: block; flex: 1 1 auto; min-height: 0; }
-    img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
+    @media (min-aspect-ratio: 19/10) { img { object-position: 50% 20%; } }
 
     /* Upright screens (phones, tablets): show the whole banner at full width and
        extend its own sky and grass colors above and below it. */
