@@ -738,7 +738,10 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     topics: "all",
     order: 170,
     reviewed: true,
-    title: { en: "Meditation for mindfulness", es: "Meditación para la atención plena" },
+    title: {
+      en: "Meditation for mindfulness",
+      es: "Meditación para la atención plena",
+    },
     summary: {
       en: "Mindfulness trains you to notice thoughts and urges without acting on them. Start with five minutes a day.",
       es: "La atención plena te enseña a notar pensamientos e impulsos sin actuar en ellos. Empieza con cinco minutos al día.",
@@ -779,7 +782,10 @@ export const COPING_GUIDES: readonly CopingGuide[] = [
     topics: "all",
     order: 180,
     reviewed: true,
-    title: { en: "Grief and grief therapy", es: "El duelo y la terapia de duelo" },
+    title: {
+      en: "Grief and grief therapy",
+      es: "El duelo y la terapia de duelo",
+    },
     summary: {
       en: "Recovery often brings grief for what was lost: time, relationships, health or a version of yourself. It needs room.",
       es: "La recuperación suele traer duelo por lo perdido: tiempo, relaciones, salud o una versión de ti. Necesita espacio.",
