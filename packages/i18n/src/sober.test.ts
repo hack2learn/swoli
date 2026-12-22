@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { maxSoberDate, parseSoberDate, soberDays, soberText } from "./sober.ts";
+import {
+  maxSoberDate,
+  parseSoberDate,
+  soberCheer,
+  soberDays,
+  soberText,
+} from "./sober.ts";
 
 const now = new Date(2026, 2, 1, 12);
 
@@ -38,5 +44,16 @@ describe("soberText", () => {
     expect(soberText(2, "en")).toBe("2 days sober");
     expect(soberText(1, "es")).toBe("1 día de sobriedad");
     expect(soberText(2, "es")).toBe("2 días de sobriedad");
+  });
+});
+
+describe("soberCheer", () => {
+  it("changes message exactly at each milestone, in both languages", () => {
+    for (const locale of ["en", "es"]) {
+      for (const day of [2, 7, 30, 90, 365])
+        expect(soberCheer(day, locale)).not.toBe(soberCheer(day - 1, locale));
+      expect(soberCheer(5000, locale)).toBe(soberCheer(365, locale));
+    }
+    expect(soberCheer(1, "es")).not.toBe(soberCheer(1, "en"));
   });
 });

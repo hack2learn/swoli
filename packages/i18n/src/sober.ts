@@ -21,6 +21,46 @@ export function soberText(days: number, locale: string): string {
   return days === 1 ? "1 day sober" : `${days} days sober`;
 }
 
+// [first day of the tier, English, Spanish], highest first.
+const CHEERS = [
+  [
+    365,
+    "Over a year of showing up for yourself. Amazing! 🏆",
+    "Más de un año cuidando de ti. ¡Increíble! 🏆",
+  ],
+  [
+    90,
+    "Look how far you've come. Keep shining! 🌟",
+    "Mira lo lejos que has llegado. ¡Sigue brillando! 🌟",
+  ],
+  [
+    30,
+    "More than a month strong. You're on a roll! 🚀",
+    "Más de un mes con fuerza. ¡Vas con todo! 🚀",
+  ],
+  [
+    7,
+    "A week and counting. You've got this! 💪",
+    "Ya pasaste la primera semana. ¡Tú puedes! 💪",
+  ],
+  [
+    2,
+    "Every day is a win. Keep going! 🌱",
+    "Cada día es un triunfo. ¡Sigue así! 🌱",
+  ],
+  [
+    1,
+    "Day one takes courage. We're cheering for you! 🎉",
+    "El primer día requiere valor. ¡Te apoyamos! 🎉",
+  ],
+] as const;
+
+/** An encouraging line for the account page. `days` is 1 or more, as soberDays returns it. */
+export function soberCheer(days: number, locale: string): string {
+  const [, en, es] = CHEERS.find(([from]) => days >= from)!;
+  return locale === "es" ? es : en;
+}
+
 /** Today in UTC+14, so nobody's local "today" is rejected by a UTC server. */
 export const maxSoberDate = (now = new Date()): string =>
   new Date(now.getTime() + 14 * 3_600_000).toISOString().slice(0, 10);

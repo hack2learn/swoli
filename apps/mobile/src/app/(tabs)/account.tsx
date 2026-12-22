@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Screen } from "../../lib/ui";
 import { Glass, useAccessibility } from "../../lib/glass";
 import { useApp } from "../../lib/app";
-import { soberText } from "@swoli/i18n/sober";
+import { soberCheer, soberText } from "@swoli/i18n/sober";
 import { useAccount, useSoberDays } from "../../lib/account";
 import { SoberDateField } from "../../lib/sober-date";
 
@@ -192,6 +192,11 @@ export default function Account() {
                     {days}
                   </Text>
                   {soberText(days, locale).slice(String(days).length)}
+                </Text>
+              )}
+              {days !== null && (
+                <Text style={{ color: colors.ink, fontSize: 16 }}>
+                  {soberCheer(days, locale)}
                 </Text>
               )}
               <SoberDateField

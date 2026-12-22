@@ -71,6 +71,14 @@ if (Astro.request.method === "POST") {
         hidden
       />
     )}
+    {user.soberDate && (
+      <p
+        data-sober-date={user.soberDate}
+        data-sober="cheer"
+        data-locale={locale}
+        hidden
+      />
+    )}
     {error && (
       <p role="alert" class="form-error">
         {a.errors[error]}
