@@ -15,6 +15,31 @@ export const en: Messages = {
     help: "Help now",
     helpTitle: "Help now: emergency numbers and helplines",
     backToTop: "Back to top",
+    donate: "Donate",
+    donateTitle: "Donate by Zelle or Venmo",
+  },
+  donate: {
+    title: "Donate",
+    description: "Support Sober Way of Life by Zelle or Venmo.",
+    intro:
+      "Donations keep this site free and online. Pick an amount for Venmo, or copy our Zelle contact.",
+    venmoHeading: "Pay with Venmo",
+    zelleHeading: "Pay with Zelle",
+    zelleSteps:
+      "Open your bank app, choose Zelle, send to the contact above, and enter the amount.",
+    presetsLabel: "Choose an amount",
+    customLabel: "Or enter another amount",
+    invalidAmount: "Enter a whole dollar amount from 1 to 1000.",
+    copy: "Copy",
+    copied: "Copied",
+    unavailable: "Donations are not set up yet. Please check back soon.",
+    venmoNote: "Donation to Sober Way of Life",
+    thanks: "Thank you for helping keep this recovery resource running.",
+    disclaimerLead: "Notice to donors.",
+    disclaimerRequest:
+      "A copy of our latest annual financial report and a description of our programs may be obtained from Sober Way of Life at:",
+    disclaimerAg:
+      "or from the New York State Attorney General's Charities Bureau at charitiesnys.com or by calling (212) 416-8686.",
   },
   selectors: {
     addictionLabel: "Topic",

@@ -31,6 +31,27 @@ export interface Messages {
     help: string;
     helpTitle: string;
     backToTop: string;
+    donate: string;
+    donateTitle: string;
+  };
+  donate: {
+    title: string;
+    description: string;
+    intro: string;
+    venmoHeading: string;
+    zelleHeading: string;
+    zelleSteps: string;
+    presetsLabel: string;
+    customLabel: string;
+    invalidAmount: string;
+    copy: string;
+    copied: string;
+    unavailable: string;
+    venmoNote: string;
+    thanks: string;
+    disclaimerLead: string;
+    disclaimerRequest: string;
+    disclaimerAg: string;
   };
   selectors: {
     addictionLabel: string;

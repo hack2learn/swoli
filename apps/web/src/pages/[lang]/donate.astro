@@ -1,0 +1,125 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getMessages } from "../../i18n/index.ts";
+import { donationsVisible, venmoUrl } from "../../lib/donation.ts";
+
+const locale = Astro.locals.locale;
+const m = getMessages(locale);
+const d = m.donate;
+
+const venmo = process.env.VENMO_HANDLE ?? "";
+const zelle = process.env.ZELLE_CONTACT ?? "";
+const address = process.env.ORG_ADDRESS ?? "";
+const enabled = donationsVisible(Astro.url.hostname, { venmo, zelle, address });
+const presets = [1, 3, 5, 10];
+---
+
+<Base title={d.title} description={d.description}>
+  <div class="wrap page-wide donate-page">
+    <h1>{d.title}</h1>
+    {!enabled ? (
+      <p class="lead">{d.unavailable}</p>
+    ) : (
+      <>
+        <p class="lead">{d.intro}</p>
+        {venmo && (
+          <section aria-labelledby="venmo-heading">
+            <h2 id="venmo-heading">{d.venmoHeading}</h2>
+            <p id="donate-presets-label">{d.presetsLabel}</p>
+            <ul class="donate-presets">
+              {presets.map((n) => (
+                <li>
+                  <a
+                    class="donate-preset"
+                    href={venmoUrl(venmo, n, d.venmoNote)}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    ${n}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <label for="donate-custom">{d.customLabel}</label>
+            <input
+              id="donate-custom"
+              type="number"
+              min="1"
+              max="1000"
+              step="1"
+              inputmode="numeric"
+              data-venmo={venmo}
+              data-note={d.venmoNote}
+            />
+            <p id="donate-invalid" hidden>
+              {d.invalidAmount}
+            </p>
+            <a
+              id="donate-custom-link"
+              class="donate-preset"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              hidden
+            >
+              {d.venmoHeading}
+            </a>
+          </section>
+        )}
+        {zelle && (
+          <section aria-labelledby="zelle-heading">
+            <h2 id="zelle-heading">{d.zelleHeading}</h2>
+            <p>
+              <code id="zelle-contact">{zelle}</code>
+            </p>
+            <button type="button" id="zelle-copy" data-copied={d.copied}>
+              {d.copy}
+            </button>
+            <p>{d.zelleSteps}</p>
+          </section>
+        )}
+        <p class="muted">{d.thanks}</p>
+        <p class="donate-disclaimer">
+          <strong>{d.disclaimerLead}</strong> {d.disclaimerRequest}
+          <strong>{address}</strong>. {d.disclaimerAg}
+        </p>
+        <script>
+          const custom = document.getElementById(
+            "donate-custom",
+          ) as HTMLInputElement | null;
+          const link = document.getElementById(
+            "donate-custom-link",
+          ) as HTMLAnchorElement | null;
+          const invalid = document.getElementById("donate-invalid");
+          if (custom && link && invalid) {
+            const venmo = custom.dataset.venmo ?? "";
+            const note = custom.dataset.note ?? "";
+            custom.addEventListener("input", () => {
+              const n = Number(custom.value);
+              const ok =
+                custom.value !== "" &&
+                Number.isInteger(n) &&
+                n >= 1 &&
+                n <= 1000;
+              link.hidden = !ok;
+              invalid.hidden = custom.value === "" || ok;
+              if (ok) {
+                link.href = `https://venmo.com/${venmo.replace(/^@/, "")}?txn=pay&amount=${n}&note=${encodeURIComponent(note)}`;
+              }
+            });
+          }
+          const copy = document.getElementById("zelle-copy");
+          const contact = document.getElementById("zelle-contact");
+          if (copy && contact && navigator.clipboard) {
+            const label = copy.textContent ?? "";
+            copy.addEventListener("click", async () => {
+              await navigator.clipboard.writeText(contact.textContent ?? "");
+              copy.textContent = copy.dataset.copied ?? label;
+              setTimeout(() => (copy.textContent = label), 2000);
+            });
+          }
+        </script>
+      </>
+    )}
+  </div>
+</Base>

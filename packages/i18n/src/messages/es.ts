@@ -16,6 +16,31 @@ export const es: Messages = {
     help: "Ayuda ahora",
     helpTitle: "Ayuda ahora: números de emergencia y líneas de ayuda",
     backToTop: "Volver arriba",
+    donate: "Donar",
+    donateTitle: "Donar por Zelle o Venmo",
+  },
+  donate: {
+    title: "Donar",
+    description: "Apoya a Sober Way of Life con Zelle o Venmo.",
+    intro:
+      "Las donaciones mantienen este sitio gratuito y en línea. Elige un monto para Venmo o copia nuestro contacto de Zelle.",
+    venmoHeading: "Pagar con Venmo",
+    zelleHeading: "Pagar con Zelle",
+    zelleSteps:
+      "Abre la app de tu banco, elige Zelle, envía al contacto de arriba e ingresa el monto.",
+    presetsLabel: "Elige un monto",
+    customLabel: "O ingresa otro monto",
+    invalidAmount: "Ingresa un monto entero en dólares de 1 a 1000.",
+    copy: "Copiar",
+    copied: "Copiado",
+    unavailable: "Las donaciones aún no están configuradas. Vuelve pronto.",
+    venmoNote: "Donación a Sober Way of Life",
+    thanks: "Gracias por ayudar a mantener este recurso de recuperación.",
+    disclaimerLead: "Aviso para donantes.",
+    disclaimerRequest:
+      "Puedes obtener una copia de nuestro informe financiero anual más reciente y una descripción de nuestros programas en Sober Way of Life en:",
+    disclaimerAg:
+      "o en la Oficina del Fiscal General de Nueva York, Oficina de Organizaciones Benéficas, en charitiesnys.com o llamando al (212) 416-8686.",
   },
   selectors: {
     addictionLabel: "Tema",
