@@ -1937,6 +1937,58 @@ h3,
   box-shadow: var(--shadow-float);
 }
 
+/* The heat map's toggle and legend take the theme's colors, not MapLibre's white. */
+.maplibregl-ctrl-group.world-heat-control {
+  background: var(--card);
+}
+.maplibregl-ctrl-group button.world-heat-toggle {
+  width: auto;
+  padding: 0 0.7rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+/* The doubled class keeps the pressed color under MapLibre's hover rule. */
+.maplibregl-ctrl-group
+  button.world-heat-toggle.world-heat-toggle[aria-pressed="true"] {
+  background: var(--help);
+  color: var(--on-fill);
+}
+/* Room for the close button beside a one-line count. */
+.meeting-map-canvas .world-heat-popup .maplibregl-popup-content {
+  padding-right: 2rem;
+}
+/* MapLibre draws its zoom buttons and credits white; flip them on a dark map. */
+.meeting-map-canvas.is-dark .maplibregl-ctrl-group:not(.world-heat-control),
+.meeting-map-canvas.is-dark .maplibregl-ctrl-attrib {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+.world-heat-legend {
+  display: none;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  list-style: none;
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: max(0.875rem, var(--min-text));
+  box-shadow: var(--shadow-float);
+}
+.world-heat-legend span {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  opacity: 0.7;
+}
+.is-heat .world-heat-legend {
+  display: block;
+}
+.is-heat .world-cluster,
+.is-heat .world-pin {
+  display: none;
+}
+
 .city-section {
   margin-top: 2.5rem;
 }

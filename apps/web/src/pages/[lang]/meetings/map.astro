@@ -47,10 +47,15 @@ const region = process.env.MAP_REGION ?? "us-east-1";
           region={region}
           placesUrl={placesUrl}
           basePath={basePath}
+          locale={locale}
           labels={{
             map: f.worldMapLabel,
             count: f.meetingsCount("{n}" as unknown as number),
             none: f.noMeetings,
+            heatMap: f.heatMap,
+            heatMapError: f.heatMapError,
+            pinMap: f.pinMap,
+            areaCount: f.areaMeetings,
           }}
         />
       </div>

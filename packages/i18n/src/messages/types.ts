@@ -143,6 +143,10 @@ export interface Messages {
     browseOnline: string;
     mapLabel: string;
     worldMapLabel: string;
+    heatMap: string;
+    heatMapError: string;
+    pinMap: string;
+    areaMeetings: string;
     searchHere: string;
     away: (distance: string) => string;
     allTopicsHint: string;

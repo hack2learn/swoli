@@ -1,7 +1,13 @@
 import { useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import type { GeoJSONSource, Marker } from "maplibre-gl";
+import type {
+  ExpressionSpecification,
+  FilterSpecification,
+  GeoJSONSource,
+  Marker,
+} from "maplibre-gl";
+import { countAreas, polygonBounds, type Area } from "../lib/map-areas.ts";
 
 /** [lng, lat, meetings at that place, one meeting's id], as sent by /api/meeting-places. */
 export type MeetingPlace = [number, number, number, number];
@@ -13,8 +19,18 @@ interface Props {
   placesUrl: string;
   /** The finder's path, for links to a meeting or to the meetings near a place. */
   basePath: string;
-  // "count" has {n} where the number goes (functions cannot be passed to the browser).
-  labels: { map: string; count: string; none: string };
+  /** Which of an area's names the heat map shows. */
+  locale: "en" | "es";
+  // "{n}" and "{name}" mark where values go (functions cannot be passed to the browser).
+  labels: {
+    map: string;
+    count: string;
+    none: string;
+    heatMap: string;
+    heatMapError: string;
+    pinMap: string;
+    areaCount: string;
+  };
 }
 
 function pageIsDark(): boolean {
@@ -27,12 +43,23 @@ export function shortCount(n: number): string {
   return n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n);
 }
 
+/** Heat map shades: each starts at its count and runs up to the next. More
+ * meetings are deeper on a light map and brighter on a dark one. */
+const HEAT: [number, light: string, dark: string][] = [
+  [1, "#ffeda0", "#4a2a7a"],
+  [10, "#feb24c", "#7b2f8e"],
+  [100, "#fd8d3c", "#b83c7a"],
+  [1000, "#e31a1c", "#ee6c4d"],
+  [10000, "#800026", "#ffc857"],
+];
+
 /** Clusters are HTML markers, so each number sits inside its own circle and never over a neighbour. */
 export default function MeetingWorldMap({
   apiKey,
   region,
   placesUrl,
   basePath,
+  locale,
   labels,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
@@ -51,14 +78,18 @@ export default function MeetingWorldMap({
       maplibre.setWorkerUrl(workerUrl);
       if (cancelled || !container.current) return;
       const total = places.reduce((sum, p) => sum + p[2], 0);
-      if (status.current)
-        status.current.textContent = total
-          ? labels.count.replace("{n}", total.toLocaleString())
-          : labels.none;
+      const totalText = total
+        ? labels.count.replace("{n}", total.toLocaleString())
+        : labels.none;
+      if (status.current) status.current.textContent = totalText;
 
+      const dark = pageIsDark();
+      const shades = HEAT.map(
+        ([from, light, night]) => [from, dark ? night : light] as const,
+      );
       const map = new maplibre.Map({
         container: container.current,
-        style: `https://maps.geo.${region}.amazonaws.com/v2/styles/Standard/descriptor?key=${apiKey}&poi-density=VerySparse&color-scheme=${pageIsDark() ? "Dark" : "Light"}`,
+        style: `https://maps.geo.${region}.amazonaws.com/v2/styles/Standard/descriptor?key=${apiKey}&poi-density=VerySparse&color-scheme=${dark ? "Dark" : "Light"}`,
         // Fit the whole world to the map's width; ±90° is infinite in Mercator, so stop near the inhabited edges.
         bounds: [
           [-180, -58],
@@ -68,6 +99,7 @@ export default function MeetingWorldMap({
         attributionControl: { compact: true },
       });
       remove = () => map.remove();
+      map.getContainer().classList.toggle("is-dark", dark);
       map.addControl(
         new maplibre.NavigationControl({ showCompass: false }),
         "top-right",
@@ -163,13 +195,217 @@ export default function MeetingWorldMap({
         map.on("sourcedata", (e) => {
           if (e.sourceId === "places" && e.isSourceLoaded) draw();
         });
+
+        // The heat map is what a visit opens on; the button switches to the pins.
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "world-heat-toggle";
+        button.textContent = labels.pinMap;
+        button.setAttribute("aria-pressed", "false");
+        const control = document.createElement("div");
+        control.className =
+          "maplibregl-ctrl maplibregl-ctrl-group world-heat-control";
+        control.append(button);
+        map.addControl(
+          { onAdd: () => control, onRemove: () => control.remove() },
+          "top-left",
+        );
+
+        // closeOnClick would remove the popup that the same click has just moved.
+        const popup = new maplibre.Popup({
+          closeOnClick: false,
+          className: "world-heat-popup",
+        });
+        const layers = ["areas-fill", "areas-line", "areas-count"];
+
+        // The legend shows only while the heat map is on (CSS).
+        const legend = document.createElement("ul");
+        legend.className = "maplibregl-ctrl world-heat-legend";
+        legend.setAttribute("aria-label", labels.heatMap);
+        shades.forEach(([from, color], i) => {
+          const next = shades[i + 1]?.[0];
+          const item = document.createElement("li");
+          const swatch = document.createElement("span");
+          swatch.style.background = color;
+          item.append(
+            swatch,
+            next
+              ? `${from.toLocaleString()}–${(next - 1).toLocaleString()}`
+              : `${from.toLocaleString()}+`,
+          );
+          legend.append(item);
+        });
+        map.addControl(
+          { onAdd: () => legend, onRemove: () => legend.remove() },
+          "bottom-left",
+        );
+        const water: string[] = [];
+        let areas: Area[] | undefined;
+        let on = false;
+
+        // Countries, or with one country opened, its states and the other countries.
+        const showStates = (open: string | null) => {
+          const isState = ["==", ["get", "state"], true];
+          const isOpen = ["==", ["get", "country"], open];
+          const filter = (
+            open === null
+              ? ["!", isState]
+              : [
+                  "any",
+                  ["all", isState, isOpen],
+                  ["all", ["!", isState], ["!", isOpen]],
+                ]
+          ) as FilterSpecification;
+          for (const id of layers) map.setFilter(id, filter);
+        };
+
+        const load = async () => {
+          const res = await fetch("/images/map-areas.json");
+          if (!res.ok) throw new Error(`map areas: ${res.status}`);
+          const data = (await res.json()) as {
+            type: "FeatureCollection";
+            features: Area[];
+          };
+          if (cancelled) return;
+          countAreas(data.features, places);
+          areas = data.features;
+          map.addSource("areas", { type: "geojson", data, generateId: true });
+          map.addLayer({
+            id: "areas-fill",
+            type: "fill",
+            source: "areas",
+            paint: {
+              "fill-color": [
+                "step",
+                ["get", "n"],
+                "rgba(0,0,0,0)",
+                ...shades.flat(),
+              ] as unknown as ExpressionSpecification,
+              "fill-opacity": 0.7,
+            },
+          });
+          map.addLayer({
+            id: "areas-line",
+            type: "line",
+            source: "areas",
+            paint: {
+              "line-color": dark ? "#8b93a7" : "#555",
+              "line-width": 0.5,
+            },
+          });
+          // The map's own water again, above the shading, so lakes and rivers stay
+          // the same blue as on the pin map.
+          for (const layer of map.getStyle().layers) {
+            if (!("source-layer" in layer) || layer["source-layer"] !== "water")
+              continue;
+            if (layer.type !== "fill" && layer.type !== "line") continue;
+            const id = `areas-${layer.id}`;
+            map.addLayer({ ...layer, id });
+            water.push(id);
+          }
+          // Points of their own: a label on the polygons would repeat in every tile.
+          map.addSource("area-counts", {
+            type: "geojson",
+            data: {
+              type: "FeatureCollection",
+              features: areas
+                .filter((a) => a.properties.n)
+                .map(({ properties: { country, state, n, at } }) => ({
+                  type: "Feature",
+                  geometry: { type: "Point", coordinates: at },
+                  properties: { country, state, n, text: shortCount(n!) },
+                })),
+            },
+          });
+          map.addLayer({
+            id: "areas-count",
+            type: "symbol",
+            source: "area-counts",
+            layout: {
+              "text-field": ["get", "text"],
+              // A font the Amazon Location style serves.
+              "text-font": ["Amazon Ember Bold,Noto Sans Bold"],
+              "text-size": 12,
+              // Where labels would collide, the larger count wins until zoomed in.
+              "symbol-sort-key": ["-", ["get", "n"]],
+            },
+            paint: {
+              "text-color": dark ? "#fff" : "#1a1a1a",
+              "text-halo-color": dark ? "#000" : "#fff",
+              "text-halo-width": 1.5,
+            },
+          });
+
+          map.on("click", "areas-fill", (e) => {
+            const feature = e.features?.[0];
+            // The clicked feature is clipped to its tile; measure the fetched one.
+            const area = areas![feature?.id as number];
+            if (!area) return;
+            const { country, state, n } = area.properties;
+            const { lng, lat } = e.lngLat;
+            map.fitBounds(polygonBounds(area, lng, lat), {
+              padding: 24,
+              maxZoom: 6,
+            });
+            popup
+              .setLngLat(e.lngLat)
+              .setText(
+                labels.areaCount
+                  .replace("{name}", area.properties[locale])
+                  .replace("{n}", n!.toLocaleString()),
+              )
+              .addTo(map);
+            const hasStates = areas!.some(
+              (a) => a.properties.state && a.properties.country === country,
+            );
+            if (!state) showStates(hasStates ? country : null);
+          });
+          map.on("mouseenter", "areas-fill", () => {
+            map.getCanvas().style.cursor = "pointer";
+          });
+          map.on("mouseleave", "areas-fill", () => {
+            map.getCanvas().style.cursor = "";
+          });
+        };
+
+        // Falls back to the pins when the shapes cannot load; pressing again retries.
+        const setHeat = async (wanted: boolean) => {
+          const show = (heat: boolean) => {
+            button.setAttribute("aria-pressed", String(!heat));
+            map.getContainer().classList.toggle("is-heat", heat);
+          };
+          show(wanted);
+          if (!areas) {
+            if (!wanted) return;
+            button.disabled = true;
+            try {
+              await load();
+            } catch {
+              show(false);
+              if (status.current)
+                status.current.textContent = labels.heatMapError;
+              return;
+            } finally {
+              button.disabled = false;
+            }
+            if (!areas) return;
+          }
+          on = wanted;
+          for (const id of [...layers, ...water])
+            map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+          showStates(null);
+          if (!on) popup.remove();
+          if (status.current) status.current.textContent = totalText;
+        };
+        button.addEventListener("click", () => void setHeat(!on));
+        void setHeat(true);
       });
     })();
     return () => {
       cancelled = true;
       remove();
     };
-  }, [apiKey, region, placesUrl, basePath, labels]);
+  }, [apiKey, region, placesUrl, basePath, locale, labels]);
 
   return (
     <div className="activity-map is-city">
