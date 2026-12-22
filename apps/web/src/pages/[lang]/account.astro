@@ -86,26 +86,30 @@ if (Astro.request.method === "POST") {
     )}
     <form method="post" class="stack">
       <input type="hidden" name="action" value="sober" />
-      <label>
-        {a.soberDate}
-        <input
-          type="date"
-          name="soberDate"
-          min="1900-01-01"
-          max={maxSoberDate()}
-          value={user.soberDate ?? ""}
-        />
+      <div class="sober-field">
+        <label for="sober-date">{a.soberDate}</label>
+        <div class="button-row">
+          {/* Disabled once saved: changing a date means removing it first. */}
+          <input
+            id="sober-date"
+            type="date"
+            name="soberDate"
+            min="1900-01-01"
+            max={maxSoberDate()}
+            value={user.soberDate ?? ""}
+            disabled={!!user.soberDate}
+          />
+          {user.soberDate ? (
+            <button class="button" type="submit" name="remove" value="1">
+              {a.removeSoberDate}
+            </button>
+          ) : (
+            <button class="button" type="submit">
+              {a.saveSoberDate}
+            </button>
+          )}
+        </div>
         <small>{a.soberDateHint}</small>
-      </label>
-      <div class="button-row">
-        <button class="button" type="submit">
-          {a.saveSoberDate}
-        </button>
-        {user.soberDate && (
-          <button class="button" type="submit" name="remove" value="1">
-            {a.removeSoberDate}
-          </button>
-        )}
       </div>
     </form>
     {codes && (
