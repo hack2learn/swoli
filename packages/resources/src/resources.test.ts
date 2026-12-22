@@ -176,8 +176,10 @@ describe("finding resources", () => {
     );
     expect(narcotics).toContain("daily-na-jft");
     expect(narcotics).not.toContain("daily-aa-reflections");
-    // A topic with no daily reading shows none, rather than readings for something else.
-    expect(findResources({ type: "daily", topic: "gambling" })).toEqual([]);
+    // A topic with no reading of its own gets only the general one.
+    expect(
+      findResources({ type: "daily", topic: "gambling" }).map((r) => r.id),
+    ).toEqual(["daily-emmet-fox"]);
   });
 
   it("filters by language and by audience", () => {

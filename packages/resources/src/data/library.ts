@@ -336,6 +336,21 @@ const books: Book[] = [
     languages: ["en"],
     order: 4,
   },
+  // Link only: the book the pages reprint is all rights reserved.
+  {
+    id: "daily-emmet-fox",
+    type: "daily",
+    name: "Emmet Fox",
+    org: "Emmet Fox Society",
+    origin: "independent",
+    url: "https://www.emmetfox.org/daily-readings",
+    en: "A short Christian reading for each day of the year, by Emmet Fox.",
+    es: "Una breve lectura cristiana para cada día del año, de Emmet Fox.",
+    topics: "all",
+    access: ["free"],
+    languages: ["en"],
+    order: 5,
+  },
 ];
 
 export const LIBRARY: Resource[] = books.map((b) => ({
