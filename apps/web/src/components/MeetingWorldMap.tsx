@@ -46,11 +46,15 @@ export function shortCount(n: number): string {
 /** Heat map shades: each starts at its count and runs up to the next. More
  * meetings are deeper on a light map and brighter on a dark one. */
 const HEAT: [number, light: string, dark: string][] = [
-  [1, "#ffeda0", "#4a2a7a"],
-  [10, "#feb24c", "#7b2f8e"],
-  [100, "#fd8d3c", "#b83c7a"],
-  [1000, "#e31a1c", "#ee6c4d"],
-  [10000, "#800026", "#ffc857"],
+  [1, "#ffffcc", "#3b2667"],
+  [100, "#ffeda0", "#55287e"],
+  [300, "#fed976", "#702b8c"],
+  [500, "#feb24c", "#8f2f8a"],
+  [1000, "#fd8d3c", "#b0377f"],
+  [2000, "#fc4e2a", "#cf4a68"],
+  [5000, "#e31a1c", "#e5654f"],
+  [10000, "#bd0026", "#f58f45"],
+  [50000, "#800026", "#ffc857"],
 ];
 
 /** Clusters are HTML markers, so each number sits inside its own circle and never over a neighbour. */
