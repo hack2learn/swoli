@@ -293,6 +293,20 @@ const books: Book[] = [
     order: 3,
   },
 
+  {
+    id: "lit-emmet-fox",
+    name: "Emmet Fox",
+    org: "Emmet Fox Society",
+    origin: "independent",
+    url: "https://www.emmetfox.org/daily-readings",
+    en: "Short Christian readings by Emmet Fox, one for each day of the year, free on the Society's site.",
+    es: "Lecturas cristianas breves de Emmet Fox, una para cada día del año, gratis en el sitio de la Society.",
+    topics: "all",
+    access: ["free"],
+    languages: ["en"],
+    order: 90,
+  },
+
   // ---- Daily readings (the "Today's readings" strip) ----
   {
     id: "daily-aa-reflections",
