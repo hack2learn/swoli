@@ -5,3 +5,4 @@ infra
 placeholder
 pnpm-lock.yaml
 packages/db/drizzle/meta
+apps/web/public/images/map-areas.json
