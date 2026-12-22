@@ -7,15 +7,15 @@ const view = (qs: string, saved: string | null = null) =>
   parseResourceView(new URLSearchParams(qs), saved);
 
 describe("categories", () => {
-  it("cover every kind of entry exactly once", () => {
+  it("cover every kind of entry once, with daily readings under Reading too", () => {
     const covered = RESOURCE_CATEGORIES.flatMap((c) => c.types);
     const used = new Set<ResourceType>(RESOURCES.map((r) => r.type));
     for (const type of used)
       expect(
         covered.filter((t) => t === type),
         type,
-      ).toHaveLength(1);
-    expect(new Set(covered).size).toBe(covered.length);
+      ).toHaveLength(type === "daily" ? 2 : 1);
+    expect(findCategory("reading")!.types).toContain("daily");
   });
 
   it("have unique, address-safe slugs", () => {

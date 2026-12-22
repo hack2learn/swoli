@@ -35,7 +35,7 @@ export const RESOURCE_CATEGORIES: readonly ResourceCategory[] = [
   },
   {
     slug: "reading",
-    types: ["literature"],
+    types: ["literature", "daily"],
     title: "sectionLiterature",
     text: "sectionLiteratureText",
   },
