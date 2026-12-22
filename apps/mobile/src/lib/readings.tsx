@@ -44,7 +44,10 @@ export function TodayReadings() {
         ? T
         : never
       : never,
-  }).sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
+  })
+    // Listed with the other resources only, not on the front screen.
+    .filter((r) => r.id !== "daily-emmet-fox")
+    .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
   const open = (url: string) => Linking.openURL(url);
 
   return (

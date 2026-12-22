@@ -21,9 +21,10 @@ const passage = passageForDay();
 const textLang = passage.text[locale] ? locale : "en";
 
 const others = links
-  ? findResources({ type: "daily", topic: Astro.locals.addiction }).sort(
-      (a, b) => (a.order ?? 100) - (b.order ?? 100),
-    )
+  ? findResources({ type: "daily", topic: Astro.locals.addiction })
+      // Listed on the resources pages only, not on the front page.
+      .filter((r) => r.id !== "daily-emmet-fox")
+      .sort((a, b) => (a.order ?? 100) - (b.order ?? 100))
   : [];
 ---
 
