@@ -1982,7 +1982,10 @@ h3,
   opacity: 0.7;
 }
 .is-heat .world-heat-legend {
-  display: block;
+  display: grid;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  column-gap: 0.75rem;
 }
 .is-heat .world-cluster,
 .is-heat .world-pin {
