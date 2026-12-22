@@ -1,4 +1,5 @@
 ---
+import { maxSoberDate, parseSoberDate } from "@swoli/i18n/sober";
 import Base from "../../layouts/Base.astro";
 import { getMessages, localePath } from "../../i18n/index.ts";
 import { SESSION_COOKIE, sameOrigin } from "../../lib/auth.ts";
@@ -6,6 +7,7 @@ import {
   endSession,
   newRecoveryCodes,
   removeAccount,
+  saveSoberDate,
 } from "../../lib/auth-actions.ts";
 
 const locale = Astro.locals.locale;
@@ -33,6 +35,17 @@ if (Astro.request.method === "POST") {
         Astro.cookies.delete(SESSION_COOKIE, { path: "/" });
         return Astro.redirect(localePath(locale, "/"), 303);
       }
+      if (action === "sober") {
+        const value = form.get("remove")
+          ? null
+          : parseSoberDate(form.get("soberDate"));
+        if (value === undefined) error = "soberDate";
+        else {
+          await saveSoberDate(user.id, value);
+          // Reload, so the header reads the new date.
+          return Astro.redirect(localePath(locale, "/account"), 303);
+        }
+      }
       if (action === "codes") codes = await newRecoveryCodes(user.id);
       if (action === "delete") {
         await removeAccount(user.id);
@@ -50,11 +63,43 @@ if (Astro.request.method === "POST") {
   <div class="wrap page-narrow">
     <h1>{a.account}</h1>
     <p>{a.signedInAs(user.username)}</p>
+    {user.soberDate && (
+      <p
+        data-sober-date={user.soberDate}
+        data-sober="text"
+        data-locale={locale}
+        hidden
+      />
+    )}
     {error && (
       <p role="alert" class="form-error">
         {a.errors[error]}
       </p>
     )}
+    <form method="post" class="stack">
+      <input type="hidden" name="action" value="sober" />
+      <label>
+        {a.soberDate}
+        <input
+          type="date"
+          name="soberDate"
+          min="1900-01-01"
+          max={maxSoberDate()}
+          value={user.soberDate ?? ""}
+        />
+        <small>{a.soberDateHint}</small>
+      </label>
+      <div class="button-row">
+        <button class="button" type="submit">
+          {a.saveSoberDate}
+        </button>
+        {user.soberDate && (
+          <button class="button" type="submit" name="remove" value="1">
+            {a.removeSoberDate}
+          </button>
+        )}
+      </div>
+    </form>
     {codes && (
       <section>
         <h2>{a.codesTitle}</h2>

@@ -600,7 +600,11 @@ export const es: Messages = {
     resetPassword: "Restablecer contraseña",
     signedInAs: (name) => `Sesión iniciada como ${name}`,
     privacy:
-      "No hace falta correo ni nombre real. Solo guardamos tu usuario, un hash de tu contraseña y las reuniones que marcas con un corazón.",
+      "No hace falta correo ni nombre real. Solo guardamos tu usuario, un hash de tu contraseña, las reuniones que marcas con un corazón y tu fecha de sobriedad si la agregas.",
+    soberDate: "Fecha de sobriedad (opcional)",
+    soberDateHint: "Solo tú la ves, como un conteo de días.",
+    saveSoberDate: "Guardar fecha",
+    removeSoberDate: "Quitar fecha",
     noRecoveryWarning:
       "Si pierdes tu contraseña y tus códigos de recuperación, no podemos recuperar tu cuenta.",
     codesTitle: "Guarda tus códigos de recuperación",
@@ -613,6 +617,7 @@ export const es: Messages = {
       "Esto elimina para siempre tu cuenta, tus sesiones y tus reuniones favoritas.",
     deleteButton: "Eliminar mi cuenta",
     errors: {
+      soberDate: "Elige una fecha real que no sea futura.",
       username:
         "Usa de 3 a 30 letras, números, puntos, guiones o guiones bajos.",
       password: "Usa al menos 10 caracteres.",

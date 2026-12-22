@@ -6,11 +6,15 @@ type Row = Record<string, unknown>;
 export interface AccountUser {
   id: number;
   username: string;
+  soberDate: string | null;
 }
 
 export interface StoredUser extends AccountUser {
   passwordHash: string;
 }
+
+const soberDateOf = (row: Row) =>
+  row.sober_date === null ? null : String(row.sober_date);
 
 const rows = async (query: ReturnType<typeof sql>) =>
   (await getDb().execute(query)).rows as Row[];
@@ -20,14 +24,16 @@ export async function createUser(
   username: string,
   passwordHash: string,
   recoveryHashes: string[],
+  soberDate: string | null,
 ): Promise<AccountUser | null> {
   const created = await rows(
-    sql`INSERT INTO users (username, password_hash) VALUES (${username}, ${passwordHash}) ON CONFLICT (username) DO NOTHING RETURNING id, username`,
+    sql`INSERT INTO users (username, password_hash, sober_date) VALUES (${username}, ${passwordHash}, ${soberDate}::date) ON CONFLICT (username) DO NOTHING RETURNING id, username`,
   );
   if (!created.length) return null;
   const user = {
     id: Number(created[0].id),
     username: String(created[0].username),
+    soberDate,
   };
   for (const hash of recoveryHashes) {
     await getDb().execute(
@@ -39,13 +45,14 @@ export async function createUser(
 
 export async function findUser(username: string): Promise<StoredUser | null> {
   const r = await rows(
-    sql`SELECT id, username, password_hash FROM users WHERE username = ${username}`,
+    sql`SELECT id, username, password_hash, sober_date::text AS sober_date FROM users WHERE username = ${username}`,
   );
   if (!r.length) return null;
   return {
     id: Number(r[0].id),
     username: String(r[0].username),
     passwordHash: String(r[0].password_hash),
+    soberDate: soberDateOf(r[0]),
   };
 }
 
@@ -65,10 +72,14 @@ export async function userForSession(
   tokenHash: string,
 ): Promise<AccountUser | null> {
   const r = await rows(
-    sql`SELECT u.id, u.username FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ${tokenHash} AND s.expires_at > now()`,
+    sql`SELECT u.id, u.username, u.sober_date::text AS sober_date FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ${tokenHash} AND s.expires_at > now()`,
   );
   return r.length
-    ? { id: Number(r[0].id), username: String(r[0].username) }
+    ? {
+        id: Number(r[0].id),
+        username: String(r[0].username),
+        soberDate: soberDateOf(r[0]),
+      }
     : null;
 }
 
@@ -88,6 +99,15 @@ export async function setPassword(
 ): Promise<void> {
   await getDb().execute(
     sql`UPDATE users SET password_hash = ${passwordHash} WHERE id = ${userId}`,
+  );
+}
+
+export async function setSoberDate(
+  userId: number,
+  soberDate: string | null,
+): Promise<void> {
+  await getDb().execute(
+    sql`UPDATE users SET sober_date = ${soberDate}::date WHERE id = ${userId}`,
   );
 }
 

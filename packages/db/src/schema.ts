@@ -145,6 +145,7 @@ export const users = pgTable(
     username: text("username").notNull(),
     /** scrypt hash with its own salt and parameters; never the password. */
     passwordHash: text("password_hash").notNull(),
+    soberDate: date("sober_date", { mode: "string" }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

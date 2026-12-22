@@ -585,7 +585,11 @@ export const en: Messages = {
     resetPassword: "Reset password",
     signedInAs: (name) => `Signed in as ${name}`,
     privacy:
-      "No email or real name is needed. We keep only your username, a hash of your password and the meetings you heart.",
+      "No email or real name is needed. We keep only your username, a hash of your password, the meetings you heart and your sober date if you add one.",
+    soberDate: "Sober date (optional)",
+    soberDateHint: "Shown only to you, as a count of days.",
+    saveSoberDate: "Save date",
+    removeSoberDate: "Remove date",
     noRecoveryWarning:
       "If you lose your password and your recovery codes, we cannot recover your account.",
     codesTitle: "Save your recovery codes",
@@ -598,6 +602,7 @@ export const en: Messages = {
       "This removes your account, your sessions and your hearted meetings for good.",
     deleteButton: "Delete my account",
     errors: {
+      soberDate: "Choose a real date that is not in the future.",
       username: "Use 3 to 30 letters, numbers, dots, dashes or underscores.",
       password: "Use at least 10 characters.",
       taken: "That username is taken.",

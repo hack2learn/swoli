@@ -14,7 +14,7 @@ export const POST: APIRoute = async ({ request, url, cookies }) => {
   const body = await readBody(request);
   try {
     return authResponse(
-      await signUp(body.username, body.password, body.altcha),
+      await signUp(body.username, body.password, body.altcha, body.soberDate),
       cookies,
       request,
     );

@@ -3,7 +3,9 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Screen } from "../../lib/ui";
 import { Glass, useAccessibility } from "../../lib/glass";
 import { useApp } from "../../lib/app";
-import { useAccount } from "../../lib/account";
+import { soberText } from "@swoli/i18n/sober";
+import { useAccount, useSoberDays } from "../../lib/account";
+import { SoberDateField } from "../../lib/sober-date";
 
 const T = {
   en: {
@@ -26,6 +28,7 @@ const T = {
       username: "Use 3–30 letters, numbers, dots, dashes or underscores.",
       password: "Password must be at least 10 characters.",
       taken: "That username is taken.",
+      soberDate: "Choose a real date that is not in the future.",
       credentials: "Wrong username or password.",
       tooMany: "Too many tries. Wait a few minutes.",
       captcha: "Couldn't confirm you're not a bot. Try again.",
@@ -53,6 +56,7 @@ const T = {
         "Usa de 3 a 30 letras, números, puntos, guiones o guiones bajos.",
       password: "La contraseña debe tener al menos 10 caracteres.",
       taken: "Ese usuario ya existe.",
+      soberDate: "Elige una fecha real que no sea futura.",
       credentials: "Usuario o contraseña incorrectos.",
       tooMany: "Demasiados intentos. Espera unos minutos.",
       captcha: "No pudimos confirmar que no eres un robot. Inténtalo de nuevo.",
@@ -64,11 +68,14 @@ const T = {
 export default function Account() {
   const { locale, colors, dark } = useApp();
   const { solid } = useAccessibility();
-  const { user, signIn, signUp, signOut } = useAccount();
+  const { user, soberDate, setSoberDate, signIn, signUp, signOut } =
+    useAccount();
+  const days = useSoberDays();
   const t = T[locale === "es" ? "es" : "en"];
   const [mode, setMode] = useState<"in" | "up">("in");
   const [name, setName] = useState("");
   const [pass, setPass] = useState("");
+  const [newSoberDate, setNewSoberDate] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [codes, setCodes] = useState<string[] | null>(null);
@@ -79,12 +86,30 @@ export default function Account() {
     const r: { error?: string; recoveryCodes?: string[] } =
       mode === "in"
         ? await signIn(name.trim(), pass)
-        : await signUp(name.trim(), pass);
+        : await signUp(name.trim(), pass, newSoberDate);
     setBusy(false);
     if (r.error) return setError(t.errors[r.error] ?? t.errors.generic);
     setPass("");
+    setNewSoberDate(null);
     if (r.recoveryCodes?.length) setCodes(r.recoveryCodes);
   };
+
+  const saveSoberDate = async (date: string | null) => {
+    setBusy(true);
+    setError("");
+    const r = await setSoberDate(date);
+    setBusy(false);
+    if (r.error) setError(t.errors[r.error] ?? t.errors.generic);
+  };
+
+  const alert = error ? (
+    <Text
+      accessibilityRole="alert"
+      style={{ color: dark ? "#ff9aa8" : "#b3001b" }}
+    >
+      {error}
+    </Text>
+  ) : null;
 
   const button = (label: string, onPress: () => void, primary = true) => (
     <Pressable
@@ -155,6 +180,26 @@ export default function Account() {
               <Text style={{ color: colors.ink, fontSize: 16 }}>
                 {t.as} <Text style={{ fontWeight: "800" }}>{user}</Text>
               </Text>
+              {days !== null && (
+                <Text style={{ color: colors.ink, fontSize: 18 }}>
+                  <Text
+                    style={{
+                      color: colors.navy,
+                      fontSize: 40,
+                      fontWeight: "800",
+                    }}
+                  >
+                    {days}
+                  </Text>
+                  {soberText(days, locale).slice(String(days).length)}
+                </Text>
+              )}
+              <SoberDateField
+                value={soberDate}
+                onChange={saveSoberDate}
+                disabled={busy}
+              />
+              {alert}
               {button(t.out, () => signOut(), false)}
             </>
           ) : (
@@ -180,18 +225,22 @@ export default function Account() {
                 onChangeText={setPass}
                 style={[styles.input, input]}
               />
-              {error ? (
-                <Text
-                  accessibilityRole="alert"
-                  style={{ color: dark ? "#ff9aa8" : "#b3001b" }}
-                >
-                  {error}
-                </Text>
-              ) : null}
+              {mode === "up" && (
+                <SoberDateField
+                  value={newSoberDate}
+                  onChange={setNewSoberDate}
+                  disabled={busy}
+                />
+              )}
+              {alert}
               {button(mode === "in" ? t.in : t.up, submit)}
               {button(
                 mode === "in" ? t.toUp : t.toIn,
-                () => setMode(mode === "in" ? "up" : "in"),
+                () => {
+                  setMode(mode === "in" ? "up" : "in");
+                  setNewSoberDate(null);
+                  setError("");
+                },
                 false,
               )}
             </>

@@ -2595,6 +2595,7 @@ h3,
 }
 
 .account-link {
+  position: relative;
   color: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -2604,6 +2605,23 @@ h3,
 }
 .account-link:hover {
   opacity: 0.75;
+}
+.sober-badge {
+  position: absolute;
+  top: -0.1rem;
+  right: -0.35rem;
+  min-width: 1.1rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: max(0.65rem, var(--min-text));
+  line-height: 1.1rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.sober-badge[hidden] {
+  display: none;
 }
 .page-narrow {
   padding-top: 3rem;
