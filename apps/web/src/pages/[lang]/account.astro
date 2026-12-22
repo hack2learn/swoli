@@ -89,7 +89,6 @@ if (Astro.request.method === "POST") {
       <div class="sober-field">
         <label for="sober-date">{a.soberDate}</label>
         <div class="button-row">
-          {/* Disabled once saved: changing a date means removing it first. */}
           <input
             id="sober-date"
             type="date"
@@ -97,12 +96,24 @@ if (Astro.request.method === "POST") {
             min="1900-01-01"
             max={maxSoberDate()}
             value={user.soberDate ?? ""}
-            disabled={!!user.soberDate}
           />
           {user.soberDate ? (
-            <button class="button" type="submit" name="remove" value="1">
-              {a.removeSoberDate}
-            </button>
+            <>
+              <noscript>
+                <button class="button" type="submit">
+                  {a.saveSoberDate}
+                </button>
+              </noscript>
+              <button
+                class="button"
+                type="submit"
+                name="remove"
+                value="1"
+                formnovalidate
+              >
+                {a.removeSoberDate}
+              </button>
+            </>
           ) : (
             <button class="button" type="submit">
               {a.saveSoberDate}
@@ -152,3 +163,40 @@ if (Astro.request.method === "POST") {
     <p class="muted">{a.privacy}</p>
   </div>
 </Base>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("#sober-date");
+  if (input) {
+    let typing = false;
+    let sent = input.defaultValue;
+    const save = () => {
+      // Empty or partial values (a half-typed year is below min) are never sent.
+      if (!input.value || !input.validity.valid || input.value === sent) return;
+      sent = input.value;
+      input.form!.requestSubmit();
+    };
+    input.addEventListener("click", () => {
+      typing = false;
+      try {
+        input.showPicker();
+      } catch {
+        // No picker API: the field still works as a normal date input.
+      }
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        // The form's first button is "Remove date": Enter must save, never remove.
+        e.preventDefault();
+        save();
+      } else if (/^(\d|ArrowUp|ArrowDown|Backspace|Delete)$/.test(e.key))
+        typing = true;
+    });
+    // Typed dates save on leaving the field, so it does not reload mid-typing.
+    // iOS fills in today as the picker opens and fires change, so iOS saves on leaving too.
+    const ios = CSS.supports("-webkit-touch-callout", "none");
+    input.addEventListener("change", () => {
+      if (!typing && !ios) save();
+    });
+    input.addEventListener("blur", save);
+  }
+</script>
