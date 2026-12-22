@@ -2650,6 +2650,10 @@ h3,
   font-weight: 400;
   color: var(--muted);
 }
+.sober-field {
+  display: grid;
+  gap: 0.25rem;
+}
 .form-error {
   color: var(--help);
   font-weight: 600;
