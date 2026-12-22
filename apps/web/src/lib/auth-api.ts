@@ -20,6 +20,7 @@ const STATUS = {
   recovery: 401,
   tooMany: 429,
   captcha: 400,
+  soberDate: 400,
   generic: 500,
 } as const;
 

@@ -78,6 +78,13 @@
       "when": 1797809343223,
       "tag": "0010_meeting_name_trgm",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797965104842,
+      "tag": "0011_sober_date",
+      "breakpoints": true
     }
   ]
 }

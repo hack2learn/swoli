@@ -1,3 +1,4 @@
+import { parseSoberDate } from "@swoli/i18n/sober";
 import {
   createSession,
   createUser,
@@ -6,6 +7,7 @@ import {
   findUser,
   replaceRecoveryCodes,
   setPassword,
+  setSoberDate,
   deleteAllSessions,
   unusedRecoveryHashes,
   useRecoveryCode,
@@ -38,6 +40,7 @@ export type AuthError =
   | "recovery"
   | "tooMany"
   | "captcha"
+  | "soberDate"
   | "generic";
 
 export type AuthResult =
@@ -61,16 +64,20 @@ export async function signUp(
   usernameInput: unknown,
   password: unknown,
   captcha: unknown,
+  soberDateInput?: unknown,
 ): Promise<AuthResult> {
   const username = normalizeUsername(usernameInput);
   if (!username) return { ok: false, error: "username" };
   if (!validPassword(password)) return { ok: false, error: "password" };
+  const soberDate = parseSoberDate(soberDateInput);
+  if (soberDate === undefined) return { ok: false, error: "soberDate" };
   if (!(await checkCaptcha(captcha))) return { ok: false, error: "captcha" };
   const codes = generateRecoveryCodes();
   const user = await createUser(
     username,
     await hashPassword(password),
     codes.map(hashRecoveryCode),
+    soberDate,
   );
   if (!user) return { ok: false, error: "taken" };
   return {
@@ -100,7 +107,11 @@ export async function signIn(
     return { ok: false, error: "credentials" };
   }
   clearFailures(key);
-  const user = { id: stored.id, username: stored.username };
+  const user = {
+    id: stored.id,
+    username: stored.username,
+    soberDate: stored.soberDate,
+  };
   return { ok: true, user, ...(await startSession(user)) };
 }
 
@@ -130,7 +141,11 @@ export async function recover(
   await deleteAllSessions(stored.id);
   const codes = generateRecoveryCodes();
   await replaceRecoveryCodes(stored.id, codes.map(hashRecoveryCode));
-  const user = { id: stored.id, username: stored.username };
+  const user = {
+    id: stored.id,
+    username: stored.username,
+    soberDate: stored.soberDate,
+  };
   return {
     ok: true,
     user,
@@ -150,5 +165,8 @@ export const sessionUser = (token: string | undefined) =>
 
 export const endSession = (token: string) =>
   deleteSession(hashSessionToken(token));
+
+export const saveSoberDate = (userId: number, soberDate: string | null) =>
+  setSoberDate(userId, soberDate);
 
 export const removeAccount = (userId: number) => deleteUser(userId);

@@ -191,6 +191,15 @@ const nav = [
               d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"
             />
           </svg>
+          {Astro.locals.user?.soberDate && (
+            <span
+              class="sober-badge"
+              data-sober-date={Astro.locals.user.soberDate}
+              data-sober="badge"
+              data-locale={locale}
+              hidden
+            />
+          )}
         </a>
       </div>
     </header>
@@ -213,5 +222,25 @@ const nav = [
         </p>
       </div>
     </footer>
+
+    <script>
+      import { soberDays, soberText } from "@swoli/i18n/sober";
+
+      // Counted here because only the browser knows the visitor's time zone.
+      for (const el of document.querySelectorAll<HTMLElement>(
+        "[data-sober-date]",
+      )) {
+        const days = soberDays(el.dataset.soberDate!);
+        if (days === null) continue;
+        const text = soberText(days, el.dataset.locale!);
+        el.hidden = false;
+        if (el.dataset.sober === "badge") {
+          el.textContent = String(days);
+          const link = el.parentElement!;
+          for (const name of ["aria-label", "title"])
+            link.setAttribute(name, `${link.getAttribute(name)}, ${text}`);
+        } else el.textContent = text;
+      }
+    </script>
   </body>
 </html>

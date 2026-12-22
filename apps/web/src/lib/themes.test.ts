@@ -59,6 +59,7 @@ const TEXT_PAIRS: [string, string][] = [
   ["ink", "tint-blue"],
   ["ink", "tint-green"],
   ["warning-text", "warning-bg"],
+  ["badge-text", "badge-bg"],
 ];
 
 const COMBINATIONS = [

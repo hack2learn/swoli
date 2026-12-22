@@ -84,6 +84,9 @@ export const LIGHT: Tokens = {
   "shadow-tiny": "0 1px 2px rgba(13, 47, 107, 0.08)",
   "shadow-focus": "0 3px 8px rgba(30, 120, 210, 0.25)",
   "shadow-help": "0 2px 6px rgba(159, 46, 21, 0.35)",
+  // Sober day count: green, orange for color blindness
+  "badge-bg": "#23802a",
+  "badge-text": "#ffffff",
 };
 
 export const DARK: Tokens = {
@@ -151,6 +154,8 @@ export const DARK: Tokens = {
   "shadow-tiny": "0 1px 2px rgba(0, 0, 0, 0.4)",
   "shadow-focus": "0 3px 8px rgba(116, 182, 255, 0.35)",
   "shadow-help": "0 2px 6px rgba(0, 0, 0, 0.5)",
+  "badge-bg": "#27802c",
+  "badge-text": "#ffffff",
 };
 
 /** Color-blind friendly (red-green), over the light theme. Only what differs is listed. */
@@ -169,6 +174,8 @@ export const CB_LIGHT: Tokens = {
   "map-ring": "#17233b",
   "map-origin-size": "11",
   "shadow-help": "0 2px 6px rgba(138, 68, 0, 0.35)",
+  "badge-bg": "#ff9966",
+  "badge-text": "#1f1300",
 };
 
 /** Color-blind friendly (red-green), over the dark theme. */
@@ -187,6 +194,8 @@ export const CB_DARK: Tokens = {
   "map-ring": "#ffffff",
   "map-origin-size": "11",
   "shadow-help": "0 2px 6px rgba(0, 0, 0, 0.5)",
+  "badge-bg": "#ff9966",
+  "badge-text": "#1f1300",
 };
 
 /** "Increase contrast" in the system settings: stronger lines and muted text. */

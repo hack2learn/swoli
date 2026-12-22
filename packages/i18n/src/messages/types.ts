@@ -409,6 +409,10 @@ export interface Messages {
     resetPassword: string;
     signedInAs: (name: string) => string;
     privacy: string;
+    soberDate: string;
+    soberDateHint: string;
+    saveSoberDate: string;
+    removeSoberDate: string;
     noRecoveryWarning: string;
     codesTitle: string;
     codesLead: string;
@@ -418,6 +422,7 @@ export interface Messages {
     deleteLead: string;
     deleteButton: string;
     errors: {
+      soberDate: string;
       username: string;
       password: string;
       taken: string;

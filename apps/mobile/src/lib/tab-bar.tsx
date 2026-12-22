@@ -12,7 +12,9 @@ import { BlurView } from "expo-blur";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, usePathname } from "expo-router";
+import { soberText } from "@swoli/i18n/sober";
 import { useApp } from "./app";
+import { useSoberDays } from "./account";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -240,6 +242,7 @@ function SegmentedRow({
 export function TabBar({ state, navigateToTab }: Props) {
   const { locale, colors, dark } = useApp();
   const insets = useSafeAreaInsets();
+  const days = useSoberDays();
   const routes = state.routes.filter((r) => r.name in TABS);
   const current = state.routes[state.index]?.name ?? "index";
   const index = Math.max(
@@ -324,11 +327,16 @@ export function TabBar({ state, navigateToTab }: Props) {
               const tab = TABS[route.name as keyof typeof TABS];
               const on = route.name === current;
               const label = locale === "es" ? tab.es : tab.en;
+              const badge = route.name === "account" ? days : null;
               return (
                 <Pressable
                   key={route.key}
                   accessibilityRole="tab"
-                  accessibilityLabel={label}
+                  accessibilityLabel={
+                    badge === null
+                      ? label
+                      : `${label}, ${soberText(badge, locale)}`
+                  }
                   accessibilityState={{ selected: on }}
                   onPress={() =>
                     on
@@ -342,11 +350,32 @@ export function TabBar({ state, navigateToTab }: Props) {
                     pressed && { opacity: 0.6 },
                   ]}
                 >
-                  <Ionicons
-                    name={(on ? tab.icon : `${tab.icon}-outline`) as IconName}
-                    size={22}
-                    color={on ? (dark ? "#ffffff" : colors.navy) : ink}
-                  />
+                  <View>
+                    <Ionicons
+                      name={(on ? tab.icon : `${tab.icon}-outline`) as IconName}
+                      size={22}
+                      color={on ? (dark ? "#ffffff" : colors.navy) : ink}
+                    />
+                    {badge !== null && (
+                      <View
+                        style={[
+                          styles.badge,
+                          { backgroundColor: colors["badge-bg"] },
+                        ]}
+                      >
+                        <Text
+                          numberOfLines={1}
+                          allowFontScaling={false}
+                          style={[
+                            styles.badgeText,
+                            { color: colors["badge-text"] },
+                          ]}
+                        >
+                          {badge}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
                   <Text
                     numberOfLines={1}
                     adjustsFontSizeToFit
@@ -422,5 +451,17 @@ const styles = StyleSheet.create({
     gap: 2,
     minHeight: 56,
   },
+  badge: {
+    position: "absolute",
+    top: -4,
+    left: 14,
+    minWidth: 18,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeText: { fontSize: 10, fontWeight: "700" },
   navLabel: { fontSize: 11, fontWeight: "600" },
 });

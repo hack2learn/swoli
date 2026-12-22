@@ -1,4 +1,5 @@
 ---
+import { maxSoberDate } from "@swoli/i18n/sober";
 import Base from "../../layouts/Base.astro";
 import { getMessages, localePath } from "../../i18n/index.ts";
 import { signUp } from "../../lib/auth-actions.ts";
@@ -12,10 +13,12 @@ if (Astro.locals.user)
 
 let error: keyof typeof a.errors | null = null;
 let username = "";
+let soberDate = "";
 let codes: string[] | null = null;
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   username = String(form.get("username") ?? "");
+  soberDate = String(form.get("soberDate") ?? "");
   if (!sameOrigin(Astro.request, Astro.url)) error = "generic";
   else {
     try {
@@ -23,6 +26,7 @@ if (Astro.request.method === "POST") {
         username,
         form.get("password"),
         form.get("altcha"),
+        soberDate,
       );
       if (result.ok) {
         setSessionCookie(Astro.cookies, result.token, result.expiresAt);
@@ -83,6 +87,17 @@ if (Astro.request.method === "POST") {
               required
             />
             <small>{a.passwordHint}</small>
+          </label>
+          <label>
+            {a.soberDate}
+            <input
+              type="date"
+              name="soberDate"
+              min="1900-01-01"
+              max={maxSoberDate()}
+              value={soberDate}
+            />
+            <small>{a.soberDateHint}</small>
           </label>
           <p class="warning-note">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
