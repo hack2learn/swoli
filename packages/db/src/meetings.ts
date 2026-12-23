@@ -439,3 +439,23 @@ export async function isFavorite(
   );
   return result.rows.length > 0;
 }
+
+/** The slugs of the events this user hearted, newest first. */
+export async function listEventFavorites(userId: number): Promise<string[]> {
+  const result = await getDb().execute(
+    sql`SELECT slug FROM event_favorites WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT 500`,
+  );
+  return (result.rows as Row[]).map((r) => String(r.slug));
+}
+
+export async function setEventFavorite(
+  userId: number,
+  slug: string,
+  on: boolean,
+): Promise<void> {
+  await getDb().execute(
+    on
+      ? sql`INSERT INTO event_favorites (user_id, slug) VALUES (${userId}, ${slug}) ON CONFLICT DO NOTHING`
+      : sql`DELETE FROM event_favorites WHERE user_id = ${userId} AND slug = ${slug}`,
+  );
+}

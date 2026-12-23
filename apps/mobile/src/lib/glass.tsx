@@ -72,6 +72,7 @@ export function Glass({
   style,
   onPress,
   label,
+  grouped = true,
 }: {
   children: ReactNode;
   dark: boolean;
@@ -79,6 +80,8 @@ export function Glass({
   style?: object;
   onPress?: () => void;
   label?: string;
+  /** False lets screen readers reach the controls inside a pressable card. */
+  grouped?: boolean;
 }) {
   const fill = solid
     ? dark
@@ -118,6 +121,7 @@ export function Glass({
   if (!onPress) return <View style={frame}>{body}</View>;
   return (
     <Pressable
+      accessible={grouped}
       accessibilityRole="link"
       accessibilityLabel={label}
       onPress={onPress}

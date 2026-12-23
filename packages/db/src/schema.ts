@@ -192,6 +192,21 @@ export const meetingFavorites = pgTable(
   ],
 );
 
+/** Hearted events, by slug: curated events live in code, so there is no row to reference. */
+export const eventFavorites = pgTable(
+  "event_favorites",
+  {
+    userId: bigint("user_id", { mode: "number" })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [uniqueIndex("event_favorites_uq").on(t.userId, t.slug)],
+);
+
 /** One-time codes for getting back into an account. Only hashes are kept. */
 export const recoveryCodes = pgTable(
   "recovery_codes",

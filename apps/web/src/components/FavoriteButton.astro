@@ -2,7 +2,8 @@
 import { getMessages, localePath, type Locale } from "../i18n/index.ts";
 
 interface Props {
-  id: number;
+  /** A meeting id, or an event slug. */
+  id: number | string;
   favorite: boolean;
   /** A diagonal corner strap, for meeting cards. */
   strap?: boolean;
@@ -11,18 +12,26 @@ interface Props {
 const { id, favorite, strap = false } = Astro.props;
 const locale = Astro.locals.locale as Locale;
 const m = getMessages(locale).account;
-const label = favorite ? m.unsaveMeeting : m.saveMeeting;
-const next = Astro.url.pathname + Astro.url.search + `#m${id}`;
+const isEvent = typeof id === "string";
+const [save, unsave] = isEvent
+  ? [m.saveEvent, m.unsaveEvent]
+  : [m.saveMeeting, m.unsaveMeeting];
+const label = favorite ? unsave : save;
+const next =
+  Astro.url.pathname +
+  Astro.url.search +
+  (isEvent ? `#event-${id}` : `#m${id}`);
+const action = `/api/v1/${isEvent ? "events" : "meetings"}/${encodeURIComponent(id)}/favorite`;
 ---
 
 {Astro.locals.user ? (
   <form
     method="post"
-    action={`/api/v1/meetings/${id}/favorite`}
+    action={action}
     class={`favorite-form${strap ? " favorite-strap" : ""}`}
     data-favorite-form
-    data-label-on={m.unsaveMeeting}
-    data-label-off={m.saveMeeting}
+    data-label-on={unsave}
+    data-label-off={save}
   >
     <input type="hidden" name="on" value={favorite ? "0" : "1"} />
     <input type="hidden" name="next" value={next} />
@@ -52,8 +61,8 @@ const next = Astro.url.pathname + Astro.url.search + `#m${id}`;
         locale,
         `/login?next=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`,
       )}
-      aria-label={m.saveMeeting}
-      title={m.saveMeeting}
+      aria-label={save}
+      title={save}
     >
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <path

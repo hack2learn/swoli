@@ -43,6 +43,11 @@ export interface SearchBody {
   page?: number;
 }
 
+export type FoundEvent = SoberEvent & {
+  distanceKm?: number | null;
+  before?: number | null;
+};
+
 export interface SearchResult {
   meetings: Meeting[];
   total: number;
@@ -51,8 +56,11 @@ export interface SearchResult {
   byName: boolean;
   /** Up to 5 meetings whose name contains `q`, shown above the place results. */
   named: { meetings: Meeting[]; total: number } | null;
-  /** Meeting marathons that answer the search, on the first page. Older servers omit it. */
-  events?: SoberEvent[];
+  /**
+   * Meeting marathons that answer the search and sort into this page. `before` is the id of the meeting
+   * one precedes. Older servers send them on the first page only, without `before` or `distanceKm`.
+   */
+  events?: FoundEvent[];
 }
 
 export async function searchMeetings(body: SearchBody): Promise<SearchResult> {

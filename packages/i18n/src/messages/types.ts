@@ -413,6 +413,8 @@ export interface Messages {
   account: {
     saveMeeting: string;
     unsaveMeeting: string;
+    saveEvent: string;
+    unsaveEvent: string;
     signIn: string;
     signUp: string;
     signOut: string;

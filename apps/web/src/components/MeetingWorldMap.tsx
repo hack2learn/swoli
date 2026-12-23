@@ -8,7 +8,7 @@ import type {
   Marker,
 } from "maplibre-gl";
 import { countAreas, polygonBounds, type Area } from "../lib/map-areas.ts";
-import { addEventMarkers } from "../lib/event-marker.ts";
+import { eventFeatures, eventLinks } from "../lib/event-marker.ts";
 import type { ActivityMapPoint } from "./ActivityMap.tsx";
 
 /** [lng, lat, meetings at that place, one meeting's id], as sent by /api/meeting-places. */
@@ -114,8 +114,6 @@ export default function MeetingWorldMap({
         "top-right",
       );
 
-      addEventMarkers(maplibre, map, eventPins);
-
       map.on("load", () => {
         // A round globe on phone-sized screens, a flat map elsewhere.
         map.setProjection({
@@ -129,11 +127,21 @@ export default function MeetingWorldMap({
           clusterProperties: { n: ["+", ["get", "n"]] },
           data: {
             type: "FeatureCollection",
-            features: places.map(([lng, lat, n, id]) => ({
-              type: "Feature",
-              geometry: { type: "Point", coordinates: [lng, lat] },
-              properties: { n, id },
-            })),
+            features: [
+              ...places.map(([lng, lat, n, id]) => ({
+                type: "Feature" as const,
+                geometry: {
+                  type: "Point" as const,
+                  coordinates: [lng, lat],
+                },
+                properties: { n, id },
+              })),
+              // Each event spot counts as one in the circle it groups into.
+              ...eventFeatures(eventPins).map((f) => ({
+                ...f,
+                properties: { ...f.properties, n: 1 },
+              })),
+            ],
           },
         });
         // An invisible layer, so the source's features can be queried for the markers.
@@ -153,8 +161,10 @@ export default function MeetingWorldMap({
               cluster_id?: number;
               n: number;
               id: number;
+              ids?: string;
+              items?: string;
             };
-            const key = p.cluster ? `c${p.cluster_id}` : `p${p.id}`;
+            const key = p.cluster ? `c${p.cluster_id}` : (p.ids ?? `p${p.id}`);
             if (next.has(key)) continue;
             const old = shown.get(key);
             if (old) {
@@ -164,6 +174,38 @@ export default function MeetingWorldMap({
             const [lng, lat] = (
               f.geometry as unknown as { coordinates: [number, number] }
             ).coordinates;
+            if (p.items) {
+              const items = JSON.parse(p.items) as Parameters<
+                typeof eventLinks
+              >[0];
+              const pin = document.createElement("button");
+              pin.type = "button";
+              pin.className = "event-pin";
+              pin.setAttribute(
+                "aria-label",
+                items.map((i) => i.name).join(", "),
+              );
+              const star = document.createElement("span");
+              star.textContent = "★";
+              star.setAttribute("aria-hidden", "true");
+              pin.append(star);
+              const box = document.createElement("div");
+              box.className = "map-popup";
+              box.append(...eventLinks(items));
+              next.set(
+                key,
+                new maplibre.Marker({ element: pin })
+                  .setLngLat([lng, lat])
+                  .setPopup(
+                    new maplibre.Popup({
+                      offset: 16,
+                      maxWidth: "260px",
+                    }).setDOMContent(box),
+                  )
+                  .addTo(map),
+              );
+              continue;
+            }
             const el = document.createElement("a");
             el.className = p.n > 1 ? "world-cluster" : "world-pin";
             if (p.n > 1) {

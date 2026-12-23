@@ -1,9 +1,11 @@
 import {
   databaseConfigured,
   describeDbError,
+  listEventFavorites,
   listUpcomingEvents,
   type AddictionSlug,
   type EventRow,
+  type MeetingSummary,
 } from "@swoli/db";
 import {
   EVENTS,
@@ -100,6 +102,19 @@ export async function getEvents(now = new Date()): Promise<SoberEvent[]> {
   return mergeEvents(EVENTS, rows, now);
 }
 
+/** The events this user hearted; none for visitors, or when the lookup fails. */
+export async function getEventFavorites(
+  userId: number | undefined,
+): Promise<Set<string>> {
+  if (!userId || !databaseConfigured()) return new Set();
+  try {
+    return new Set(await listEventFavorites(userId));
+  } catch (error) {
+    console.error("Event favorites lookup failed", describeDbError(error));
+    return new Set();
+  }
+}
+
 /** A diamond map pin for each event that has a place. */
 export function eventPoints(
   events: readonly SoberEvent[],
@@ -191,4 +206,138 @@ export function eventsForMeetingSearch(
     }
     return true;
   });
+}
+
+/** An event placed among meeting results; `before` is the id of the meeting it precedes, null for the end. */
+export type PlacedEvent = SoberEvent & {
+  distanceKm: number | null;
+  before: number | null;
+  isFavorite: boolean;
+};
+
+const formats = new Map<string, Intl.DateTimeFormat>();
+
+/** The date (days since 1970) and time of day of an instant in a time zone. */
+function localTime(at: number, timeZone: string) {
+  let format = formats.get(timeZone);
+  if (!format) {
+    const options: Intl.DateTimeFormatOptions = {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    };
+    try {
+      format = new Intl.DateTimeFormat("en-US", { ...options, timeZone });
+    } catch {
+      // A zone the database knows and Intl does not.
+      format = new Intl.DateTimeFormat("en-US", {
+        ...options,
+        timeZone: "UTC",
+      });
+    }
+    formats.set(timeZone, format);
+  }
+  const p: Record<string, number> = {};
+  for (const { type, value } of format.formatToParts(at)) {
+    p[type] = Number(value);
+  }
+  return {
+    day: Date.UTC(p.year!, p.month! - 1, p.day) / 86_400_000,
+    time: `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`,
+  };
+}
+
+/** Days until the next occurrence, and its start time. */
+type When = [days: number, time: string];
+
+const compareWhen = (a: When, b: When) =>
+  a[0] - b[0] || a[1].localeCompare(b[1]);
+
+/** The order the database gives meetings: counted in each meeting's own time zone. */
+function meetingWhen(meeting: MeetingSummary, now: number): When {
+  const local = localTime(now, meeting.timezone || "UTC");
+  // 1970-01-01 was a Thursday (4).
+  const days = (meeting.weekday - ((local.day + 4) % 7) + 7) % 7;
+  return [
+    days === 0 && meeting.startTime < local.time ? 7 : days,
+    meeting.startTime,
+  ];
+}
+
+function eventWhen(event: SoberEvent, now: number): When {
+  const today = localTime(now, event.timezone);
+  const start = Date.parse(event.start);
+  if (start <= now) return [0, today.time];
+  const local = localTime(start, event.timezone);
+  return [local.day - today.day, local.time];
+}
+
+/**
+ * Puts events among one page of meeting results, in the meetings' own order (next occurrence; favorites
+ * stay first, hearted events right after hearted meetings on the first page). Each event lands on exactly one page. At the same day and time the meetings go first:
+ * their distance order also depends on language, so it cannot tell which page an event belongs to.
+ */
+export function blendEvents(
+  meetings: readonly MeetingSummary[],
+  events: readonly SoberEvent[],
+  page: {
+    /** The last meeting of the page before this one. */
+    previous: MeetingSummary | null;
+    isLast: boolean;
+    point: { lat: number; lng: number } | null;
+    favorites?: ReadonlySet<string>;
+  },
+  now = new Date(),
+): PlacedEvent[] {
+  const at = now.getTime();
+  const rest = meetings
+    .filter((m) => !m.isFavorite)
+    .map((m) => ({ id: m.id, when: meetingWhen(m, at) }));
+  const from =
+    page.previous && !page.previous.isFavorite
+      ? meetingWhen(page.previous, at)
+      : null;
+  return events
+    .map((event) => ({
+      event,
+      when: eventWhen(event, at),
+      pinned: page.favorites?.has(event.slug) ?? false,
+      km:
+        page.point && event.place
+          ? Math.round(
+              distanceKm(
+                page.point.lat,
+                page.point.lng,
+                event.place.lat,
+                event.place.lng,
+              ) * 10,
+            ) / 10
+          : null,
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.pinned) - Number(a.pinned) ||
+        compareWhen(a.when, b.when) ||
+        (a.km ?? Infinity) - (b.km ?? Infinity),
+    )
+    .flatMap(({ event, when, km, pinned }) => {
+      if (pinned ? page.previous : from && compareWhen(when, from) < 0) {
+        return [];
+      }
+      const next = pinned
+        ? rest[0]
+        : rest.find((m) => compareWhen(m.when, when) > 0);
+      if (!next && !pinned && !page.isLast) return [];
+      return [
+        {
+          ...event,
+          distanceKm: km,
+          before: next?.id ?? null,
+          isFavorite: pinned,
+        },
+      ];
+    });
 }

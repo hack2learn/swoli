@@ -591,6 +591,8 @@ export const en: Messages = {
   account: {
     saveMeeting: "Save this meeting",
     unsaveMeeting: "Remove from saved meetings",
+    saveEvent: "Save event",
+    unsaveEvent: "Remove from saved events",
     signIn: "Sign in",
     signUp: "Create account",
     signOut: "Sign out",
@@ -612,7 +614,7 @@ export const en: Messages = {
     resetPassword: "Reset password",
     signedInAs: (name) => `Signed in as ${name}`,
     privacy:
-      "No email or real name is needed. We keep only your username, a hash of your password, the meetings you heart and your sober date if you add one.",
+      "No email or real name is needed. We keep only your username, a hash of your password, the meetings and events you heart and your sober date if you add one.",
     soberDate: "Sober date (optional)",
     soberDateHint: "Shown only to you, as a count of days.",
     saveSoberDate: "Save date",
@@ -626,7 +628,7 @@ export const en: Messages = {
     newCodes: "Make new recovery codes",
     deleteTitle: "Delete account",
     deleteLead:
-      "This removes your account, your sessions and your hearted meetings for good.",
+      "This removes your account, your sessions and your hearted meetings and events for good.",
     deleteButton: "Delete my account",
     errors: {
       soberDate: "Choose a real date that is not in the future.",

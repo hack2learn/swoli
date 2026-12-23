@@ -606,6 +606,8 @@ export const es: Messages = {
   account: {
     saveMeeting: "Guardar esta reunión",
     unsaveMeeting: "Quitar de reuniones guardadas",
+    saveEvent: "Guardar evento",
+    unsaveEvent: "Quitar de eventos guardados",
     signIn: "Iniciar sesión",
     signUp: "Crear cuenta",
     signOut: "Cerrar sesión",
@@ -627,7 +629,7 @@ export const es: Messages = {
     resetPassword: "Restablecer contraseña",
     signedInAs: (name) => `Sesión iniciada como ${name}`,
     privacy:
-      "No hace falta correo ni nombre real. Solo guardamos tu usuario, un hash de tu contraseña, las reuniones que marcas con un corazón y tu fecha de sobriedad si la agregas.",
+      "No hace falta correo ni nombre real. Solo guardamos tu usuario, un hash de tu contraseña, las reuniones y los eventos que marcas con un corazón y tu fecha de sobriedad si la agregas.",
     soberDate: "Fecha de sobriedad (opcional)",
     soberDateHint: "Solo tú la ves, como un conteo de días.",
     saveSoberDate: "Guardar fecha",
@@ -641,7 +643,7 @@ export const es: Messages = {
     newCodes: "Crear códigos de recuperación nuevos",
     deleteTitle: "Eliminar cuenta",
     deleteLead:
-      "Esto elimina para siempre tu cuenta, tus sesiones y tus reuniones favoritas.",
+      "Esto elimina para siempre tu cuenta, tus sesiones y tus reuniones y eventos favoritos.",
     deleteButton: "Eliminar mi cuenta",
     errors: {
       soberDate: "Elige una fecha real que no sea futura.",

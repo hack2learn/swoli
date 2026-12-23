@@ -1,0 +1,105 @@
+---
+import { localized, type SoberEvent } from "@swoli/resources";
+import DirectionsLinks from "./DirectionsLinks.astro";
+import FavoriteButton from "./FavoriteButton.astro";
+import { addictionName, getMessages, type Locale } from "../i18n/index.ts";
+import { formatDistance } from "../lib/format.ts";
+import { directionsLinks } from "../lib/links.ts";
+import type { PlacedEvent } from "../lib/events.ts";
+
+interface Props {
+  event: SoberEvent | PlacedEvent;
+  unit: "mi" | "km";
+  favorite: boolean;
+}
+
+/** An event in a list of meetings, looking like a meeting card. */
+const { event, unit, favorite } = Astro.props;
+const locale = Astro.locals.locale as Locale;
+const messages = getMessages(locale);
+const f = messages.finder;
+const l = messages.events;
+const { place, online } = event;
+const venue = !place
+  ? "online"
+  : online || event.isOnline
+    ? "hybrid"
+    : "in_person";
+const venueLabel = {
+  in_person: f.inPerson,
+  online: f.online,
+  hybrid: f.hybrid,
+}[venue];
+const distance = "distanceKm" in event ? event.distanceKm : null;
+---
+
+<li
+  class="meeting-card"
+  id={`event-${event.slug}`}
+  data-meeting-id={place ? `event-${event.slug}` : undefined}
+  data-lat={place?.lat}
+  data-lng={place?.lng}
+>
+  <FavoriteButton id={event.slug} favorite={favorite} strap />
+  <p class="labels">
+    {event.topic && (
+      <span class="label label-topic">
+        {addictionName(messages, event.topic, event.topic)}
+      </span>
+    )}
+    <span class="label label-event">
+      {l.label} · {l.kinds[event.kind]}
+    </span>
+    <span class="label label-fellowship">{event.organization}</span>
+  </p>
+  <h3>
+    <a href={event.url} rel="noopener noreferrer">
+      {localized(event.name, locale)}
+    </a>
+  </h3>
+  <p class="meeting-when">{localized(event.when, locale)}</p>
+  <p class="meeting-where">
+    <span class={`venue venue-${venue}`}>{venueLabel}</span>
+    {place && <span> {place.name}</span>}
+    {distance != null && (
+      <span class="muted">
+        {" "}
+        · {f.away(formatDistance(locale, distance, unit))}
+      </span>
+    )}
+  </p>
+
+  <details class="meeting-more">
+    <summary>{f.showDetails}</summary>
+    {event.summary && <p>{localized(event.summary, locale)}</p>}
+    {event.cost && (
+      <p>
+        {l.cost}: {localized(event.cost, locale)}
+      </p>
+    )}
+    {place && (
+      <>
+        <p>{place.address}</p>
+        <DirectionsLinks links={directionsLinks(place.lat, place.lng)} />
+      </>
+    )}
+    {online && (
+      <>
+        <p>
+          {l.meetingId}: {online.meetingId}
+          {online.passcode && ` · ${l.passcode}: ${online.passcode}`}
+        </p>
+        <p>
+          <a class="button" href={online.url} rel="noopener noreferrer">
+            {l.joinOnline} <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      </>
+    )}
+    <p>
+      <a href={event.url} rel="noopener noreferrer">
+        {l.website} <span aria-hidden="true">↗</span>
+      </a>
+    </p>
+  </details>
+</li>
