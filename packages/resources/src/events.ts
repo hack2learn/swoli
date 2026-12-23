@@ -60,6 +60,23 @@ const nassau = {
   url: `${NYI}/11/Nassau-791x1024.png`,
 } as const;
 
+const midnite = {
+  city: "new-york",
+  topic: "alcohol",
+  timezone: "America/New_York",
+  kind: "marathon",
+  organization: "Midnite Virtual Group",
+  summary: {
+    en: "24 hours of online meetings, every 2 hours on the even hours, with fellowship in between.",
+    es: "24 horas de reuniones en línea, cada 2 horas en las horas pares, con convivencia entre ellas.",
+  },
+  online: {
+    url: "https://us06web.zoom.us/j/9119447298",
+    meetingId: "911 944 7298",
+  },
+  url: "https://www.midnitevirtual.com/bulletin-board",
+} as const;
+
 const greenwood = {
   city: "new-york",
   topic: "alcohol",
@@ -204,6 +221,34 @@ export const EVENTS: readonly SoberEvent[] = [
       meetingId: "967 7596 2804",
     },
     url: `${NYI}/12/IMG_20261211_162611-764x1024.jpg`,
+  },
+  {
+    ...midnite,
+    slug: "midnite-christmas-alcathon",
+    name: {
+      en: "Christmas Day Alcathon (online)",
+      es: "Alcathon del día de Navidad (en línea)",
+    },
+    start: "2026-12-25T00:00:00-05:00",
+    end: "2026-12-26T00:00:00-05:00",
+    when: {
+      en: "Fri Dec 25, all 24 hours from midnight ET",
+      es: "Vie 25 dic, las 24 horas desde la medianoche (hora del Este)",
+    },
+  },
+  {
+    ...midnite,
+    slug: "midnite-new-year-alcathon",
+    name: {
+      en: "New Year's Day Alcathon (online)",
+      es: "Alcathon de Año Nuevo (en línea)",
+    },
+    start: "2027-01-01T00:00:00-05:00",
+    end: "2027-01-02T00:00:00-05:00",
+    when: {
+      en: "Fri Jan 1, all 24 hours from midnight ET",
+      es: "Vie 1 ene, las 24 horas desde la medianoche (hora del Este)",
+    },
   },
   {
     ...greenwood,
