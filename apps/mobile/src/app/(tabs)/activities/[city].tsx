@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import {
   ACTIVITY_CATEGORIES,
@@ -222,6 +223,7 @@ export default function CityActivities() {
     selected: boolean,
     onPress: () => void,
     key: string,
+    icon?: React.ComponentProps<typeof Ionicons>["name"],
   ) => (
     <Pressable
       key={key}
@@ -230,12 +232,14 @@ export default function CityActivities() {
       onPress={onPress}
       style={[
         styles.chip,
+        icon && styles.iconChip,
         {
           borderColor: selected ? colors.navy : colors.line,
           backgroundColor: selected ? colors["tint-blue"] : glassFill(dark),
         },
       ]}
     >
+      {icon ? <Ionicons name={icon} size={15} color={colors.ink} /> : null}
       <Text style={{ color: colors.ink, fontWeight: selected ? "700" : "500" }}>
         {label}
       </Text>
@@ -317,6 +321,7 @@ export default function CityActivities() {
               set({ category: null });
             },
             "events",
+            "calendar-outline",
           )}
           {ACTIVITY_CATEGORIES.filter((c) =>
             all.some((a) => a.category === c),
@@ -686,6 +691,7 @@ export default function CityActivities() {
 }
 
 const styles = StyleSheet.create({
+  iconChip: { flexDirection: "row", alignItems: "center", gap: 6 },
   fsection: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 10 },
   fsectionHead: {
     flexDirection: "row",

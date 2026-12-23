@@ -95,6 +95,7 @@ export function Card({
   meta,
   onPress,
   trailing,
+  hasControls,
   children,
 }: {
   title: string;
@@ -102,6 +103,8 @@ export function Card({
   meta?: string;
   onPress?: () => void;
   trailing?: ReactNode;
+  /** The card holds links of its own, so screen readers must reach inside it. */
+  hasControls?: boolean;
   children?: ReactNode;
 }) {
   const { colors, dark } = useApp();
@@ -123,7 +126,13 @@ export function Card({
     </>
   );
   return (
-    <Glass dark={dark} solid={solid} onPress={onPress} label={title}>
+    <Glass
+      dark={dark}
+      solid={solid}
+      onPress={onPress}
+      label={title}
+      grouped={!hasControls}
+    >
       {inner}
     </Glass>
   );

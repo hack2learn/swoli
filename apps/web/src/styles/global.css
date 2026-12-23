@@ -853,6 +853,7 @@ button.secondary:hover {
   color: var(--navy);
 }
 
+.label-event,
 .label-family {
   background: var(--amber-bg);
   color: var(--amber-text);
@@ -2092,14 +2093,14 @@ h3,
 .activity-cats {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.25rem;
   margin-block: 1rem 0.75rem;
 }
 
 .activity-cats .chip {
-  gap: 0.35rem;
-  font-size: max(0.88rem, var(--min-text));
-  padding: 0.35rem 0.75rem;
+  gap: 0.25rem;
+  font-size: max(0.85rem, var(--min-text));
+  padding: 0.35rem;
 }
 
 .activity-cats .chip-active {
@@ -2297,10 +2298,6 @@ h3,
 
 .activity-card.is-event {
   cursor: auto;
-}
-
-.activity-card.is-event .meeting-map-canvas {
-  height: 14rem;
 }
 
 .activity-cat-active {

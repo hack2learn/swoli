@@ -8,13 +8,16 @@ import {
   type EventKind,
 } from "@swoli/resources";
 import { useApp } from "../../../../lib/app";
-import { EventCard, eventPins, openEventPin } from "../../../../lib/event-card";
+import { useAccount } from "../../../../lib/account";
+import { eventPins, openEventPin } from "../../../../lib/event-card";
+import { EventRow } from "../../../../lib/event-row";
 import { PinMap } from "../../../../lib/pin-map";
 import { Card, Screen } from "../../../../lib/ui";
 
 export default function CityEvents() {
   const { city: slug } = useLocalSearchParams<{ city: string }>();
   const { content, events, locale, messages, colors, topic } = useApp();
+  const { favorites } = useAccount();
   const [chosen, setChosen] = useState<EventKind | null>(null);
   const city = content.activityCities.find((c) => c.slug === slug);
   const title = city
@@ -25,7 +28,11 @@ export default function CityEvents() {
   );
   const kinds = [...new Set(all.map((e) => e.kind))];
   const kind = chosen && kinds.includes(chosen) ? chosen : null;
-  const shown = kind ? all.filter((e) => e.kind === kind) : all;
+  const shown = kind ? all.filter((e) => e.kind === kind) : [...all];
+  // Hearted ones first (the sort keeps the date order otherwise).
+  shown.sort(
+    (a, b) => Number(favorites.has(b.slug)) - Number(favorites.has(a.slug)),
+  );
 
   return (
     <Screen title={title} toTop>
@@ -72,7 +79,7 @@ export default function CityEvents() {
         </View>
       ) : null}
       {shown.map((e) => (
-        <EventCard key={e.slug} event={e} />
+        <EventRow key={e.slug} event={e} />
       ))}
       {all.length === 0 ? (
         <Card title={messages.events.empty} />

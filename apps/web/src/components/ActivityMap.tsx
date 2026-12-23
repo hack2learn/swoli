@@ -3,7 +3,11 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // The map draws in a background worker; the bundler needs to be told where its file is.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
-import { addEventMarkers } from "../lib/event-marker.ts";
+import {
+  addEventLayer,
+  eventFeatures,
+  eventLinks,
+} from "../lib/event-marker.ts";
 
 export interface ActivityMapPoint {
   id: string;
@@ -26,8 +30,6 @@ interface Props {
   zoom: number;
   points: ActivityMapPoint[];
   labels: { map: string; details: string };
-  /** A map of one card's place: it ignores the page's focus and fit events. */
-  still?: boolean;
 }
 
 const BOLD_FONT = ["Amazon Ember Bold,Noto Sans Bold"];
@@ -65,7 +67,6 @@ export default function ActivityMap({
   zoom,
   points,
   labels,
-  still = false,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -185,7 +186,11 @@ export default function ActivityMap({
             id: "activity-points",
             type: "circle",
             source: "activities",
-            filter: ["!", ["has", "point_count"]],
+            filter: [
+              "all",
+              ["!", ["has", "point_count"]],
+              ["!", ["has", "event"]],
+            ],
             paint: {
               "circle-color": [
                 "case",
@@ -207,7 +212,11 @@ export default function ActivityMap({
             id: "activity-symbol",
             type: "symbol",
             source: "activities",
-            filter: ["!", ["has", "point_count"]],
+            filter: [
+              "all",
+              ["!", ["has", "point_count"]],
+              ["!", ["has", "event"]],
+            ],
             layout: {
               "text-field": "•",
               "text-font": BOLD_FONT,
@@ -215,32 +224,47 @@ export default function ActivityMap({
             },
             paint: { "text-color": "#ffffff" },
           });
+          addEventLayer(map, "activities", scale, themeColor);
+          map.on("click", "event-points", (e) => {
+            const feature = e.features?.[0];
+            if (!feature) return;
+            const box = document.createElement("div");
+            box.className = "map-popup";
+            box.append(
+              ...eventLinks(JSON.parse(feature.properties.items as string)),
+            );
+            popup?.remove();
+            popup = new maplibre.Popup({ offset: 16, maxWidth: "260px" })
+              .setLngLat(pointOf(feature))
+              .setDOMContent(box)
+              .addTo(map);
+          });
           // Numbers go on top of every circle, so a pin never covers a cluster's count.
           map.moveLayer("cluster-count");
         }
 
         (map.getSource("activities") as GeoJSONSource).setData({
           type: "FeatureCollection",
-          features: points
-            .filter((p) => !p.event)
-            .map((p) => ({
-              type: "Feature",
-              geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-              properties: {
-                id: p.id,
-                name: p.name,
-                detail: p.detail,
-                href: p.href,
-                count: p.count == null ? "" : String(p.count),
-              },
-            })),
+          features: [
+            ...points
+              .filter((p) => !p.event)
+              .map((p) => ({
+                type: "Feature" as const,
+                geometry: {
+                  type: "Point" as const,
+                  coordinates: [p.lng, p.lat],
+                },
+                properties: {
+                  id: p.id,
+                  name: p.name,
+                  detail: p.detail,
+                  href: p.href,
+                  count: p.count == null ? "" : String(p.count),
+                },
+              })),
+            ...eventFeatures(points.filter((p) => p.event)),
+          ],
         });
-
-        addEventMarkers(
-          maplibre,
-          map,
-          points.filter((p) => p.event),
-        );
 
         if (points.length > 1) {
           const bounds = new maplibre.LngLatBounds();
@@ -322,7 +346,6 @@ export default function ActivityMap({
 
   // Listen for card clicks to pan map to that pin
   useEffect(() => {
-    if (still) return;
     // Use a wrapper that always has access to current mapRef and focusedRef
     const handleFocusActivity = (
       event: Event & { detail?: { id: string; lat: number; lng: number } },
@@ -405,7 +428,7 @@ export default function ActivityMap({
         true,
       );
     };
-  }, [still]);
+  }, []);
 
   return (
     <div

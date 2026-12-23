@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import MapView, { Marker, type Region } from "react-native-maps";
 import { useApp } from "./app";
 
@@ -10,7 +10,7 @@ export interface Pin {
   title: string;
   description?: string;
   color?: string;
-  /** Drawn as a diamond, outside the clusters. */
+  /** Drawn as a diamond on its own; counted in a circle when grouped. */
   event?: boolean;
 }
 
@@ -43,21 +43,23 @@ export function PinMap({
     longitudeDelta: Math.max((maxLng - minLng) * 1.8, minSpan),
   };
   const current = view ?? region;
-  const groups = useMemo(
-    () =>
-      cluster(
-        pins.filter((p) => !p.event),
-        current,
-      ),
-    [pins, current],
-  );
-  // Events at the same spot share one pin.
-  const spots = [
-    ...Map.groupBy(
+  const groups = useMemo(() => {
+    // Events at the same spot share one pin.
+    const spots = Map.groupBy(
       pins.filter((p) => p.event),
       (p) => `${p.lat},${p.lng}`,
-    ),
-  ];
+    );
+    const events = [...spots.values()].map((list) =>
+      list.length === 1
+        ? list[0]!
+        : {
+            ...list[0]!,
+            title: messages.events.count(list.length),
+            description: list.map((p) => p.title).join(", "),
+          },
+    );
+    return cluster([...pins.filter((p) => !p.event), ...events], current);
+  }, [pins, current, messages]);
   if (pins.length === 0) return null;
   return (
     <View style={[styles.wrap, { height }]}>
@@ -69,22 +71,62 @@ export function PinMap({
         userInterfaceStyle={dark ? "dark" : "light"}
         accessibilityLabel="Map"
       >
-        {groups.map((g) =>
-          g.pins.length === 1 ? (
+        {groups.map((g) => {
+          const first = g.pins[0]!;
+          if (g.pins.length === 1) {
+            return first.event ? (
+              <Marker
+                key={`e-${first.id}`}
+                coordinate={{ latitude: first.lat, longitude: first.lng }}
+                title={first.title}
+                description={first.description}
+                accessibilityLabel={first.title}
+                onCalloutPress={() => onOpen?.(first.id)}
+              >
+                <View style={styles.diamondBox}>
+                  <View
+                    style={[
+                      styles.diamond,
+                      {
+                        backgroundColor: colors["amber-bg"],
+                        borderColor: colors["amber-text"],
+                      },
+                    ]}
+                  />
+                  <Text style={{ color: colors["amber-text"], fontSize: 16 }}>
+                    ★
+                  </Text>
+                </View>
+              </Marker>
+            ) : (
+              <Marker
+                key={first.id}
+                coordinate={{ latitude: first.lat, longitude: first.lng }}
+                title={first.title}
+                description={first.description}
+                pinColor={first.color}
+                onCalloutPress={() => onOpen?.(first.id)}
+              />
+            );
+          }
+          // Zooming cannot part pins at one address, so there the circle names what is in it.
+          const event = g.pins.every(
+            (p) => p.lat === first.lat && p.lng === first.lng,
+          )
+            ? g.pins.find((p) => p.event)
+            : undefined;
+          return (
             <Marker
-              key={g.pins[0].id}
-              coordinate={{ latitude: g.pins[0].lat, longitude: g.pins[0].lng }}
-              title={g.pins[0].title}
-              description={g.pins[0].description}
-              pinColor={g.pins[0].color}
-              onCalloutPress={() => onOpen?.(g.pins[0].id)}
-            />
-          ) : (
-            <Marker
-              key={`c-${g.key}`}
+              key={`c-${g.key}-${g.pins.length}`}
               coordinate={{ latitude: g.lat, longitude: g.lng }}
-              tracksViewChanges={false}
+              // Android snapshots the marker before the number is drawn unless it keeps tracking.
+              tracksViewChanges={Platform.OS === "android"}
               accessibilityLabel={`${g.pins.length}`}
+              title={event?.title}
+              description={
+                event ? g.pins.map((p) => p.title).join(", ") : undefined
+              }
+              onCalloutPress={event ? () => onOpen?.(event.id) : undefined}
               onPress={() => {
                 const lats = g.pins.map((p) => p.lat);
                 const lngs = g.pins.map((p) => p.lng);
@@ -111,42 +153,6 @@ export function PinMap({
             >
               <View style={[styles.bubble, { backgroundColor: colors.green }]}>
                 <Text style={styles.count}>{g.pins.length}</Text>
-              </View>
-            </Marker>
-          ),
-        )}
-        {spots.map(([key, list]) => {
-          const first = list[0]!;
-          const title =
-            list.length === 1
-              ? first.title
-              : messages.events.count(list.length);
-          return (
-            <Marker
-              key={`e-${key}`}
-              coordinate={{ latitude: first.lat, longitude: first.lng }}
-              title={title}
-              description={
-                list.length === 1
-                  ? first.description
-                  : list.map((p) => p.title).join(", ")
-              }
-              accessibilityLabel={title}
-              onCalloutPress={() => onOpen?.(first.id)}
-            >
-              <View style={styles.diamondBox}>
-                <View
-                  style={[
-                    styles.diamond,
-                    {
-                      backgroundColor: colors["amber-bg"],
-                      borderColor: colors["amber-text"],
-                    },
-                  ]}
-                />
-                <Text style={{ color: colors["amber-text"], fontSize: 16 }}>
-                  ★
-                </Text>
               </View>
             </Marker>
           );

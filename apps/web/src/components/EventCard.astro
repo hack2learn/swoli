@@ -1,6 +1,5 @@
 ---
 import { localized, type SoberEvent } from "@swoli/resources";
-import ActivityMap from "./ActivityMap.tsx";
 import DirectionsLinks from "./DirectionsLinks.astro";
 import { addictionName, getMessages } from "../i18n/index.ts";
 import { directionsLinks } from "../lib/links.ts";
@@ -13,7 +12,6 @@ interface Props {
 const { event, locale } = Astro.props;
 const messages = getMessages(Astro.locals.locale);
 const l = messages.events;
-const apiKey = process.env.MAP_API_KEY;
 const { place, online } = event;
 ---
 
@@ -48,32 +46,6 @@ const { place, online } = event;
       <p class="activity-where">
         {place.name} · {place.address}
       </p>
-      {apiKey && (
-        <ActivityMap
-          client:visible
-          still
-          apiKey={apiKey}
-          region={process.env.MAP_REGION ?? "us-east-1"}
-          mode="city"
-          center={[place.lng, place.lat]}
-          zoom={15}
-          points={[
-            {
-              id: event.slug,
-              name: place.name,
-              detail: place.address,
-              lng: place.lng,
-              lat: place.lat,
-              href: directionsLinks(place.lat, place.lng).google,
-              event: true,
-            },
-          ]}
-          labels={{
-            map: `${messages.finder.mapLabel}: ${place.name}`,
-            details: messages.finder.directions,
-          }}
-        />
-      )}
       <DirectionsLinks links={directionsLinks(place.lat, place.lng)} />
     </>
   )}

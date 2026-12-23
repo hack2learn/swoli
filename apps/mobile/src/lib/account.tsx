@@ -23,7 +23,8 @@ export function authHeaders(): Record<string, string> {
 
 interface AccountState {
   user: string | null;
-  favorites: Set<number>;
+  /** Hearted meeting ids and event slugs. */
+  favorites: Set<number | string>;
   ready: boolean;
   /** Returns an error code, or null on success. Recovery codes come back for sign-up. */
   signIn: (username: string, password: string) => Promise<{ error?: string }>;
@@ -35,7 +36,7 @@ interface AccountState {
     soberDate: string | null,
   ) => Promise<{ error?: string; recoveryCodes?: string[] }>;
   signOut: () => Promise<void>;
-  toggleFavorite: (id: number) => Promise<void>;
+  toggleFavorite: (id: number | string) => Promise<void>;
 }
 
 const Ctx = createContext<AccountState | null>(null);
@@ -56,7 +57,7 @@ export async function call(path: string, init: RequestInit = {}) {
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<string | null>(null);
-  const [favorites, setFavorites] = useState<Set<number>>(new Set());
+  const [favorites, setFavorites] = useState<Set<number | string>>(new Set());
   const [soberDate, setSoberDateState] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -77,7 +78,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     setUser(name);
     setSoberDateState(account?.soberDate ?? null);
     const fav = await call("/api/v1/favorites");
-    setFavorites(new Set((fav.data.ids as number[] | undefined) ?? []));
+    setFavorites(
+      new Set([
+        ...((fav.data.ids as number[] | undefined) ?? []),
+        ...((fav.data.events as string[] | undefined) ?? []),
+      ]),
+    );
   }, []);
 
   useEffect(() => {
@@ -167,7 +173,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         });
       apply(on);
       try {
-        const r = await call(`/api/v1/meetings/${id}/favorite`, {
+        const kind = typeof id === "string" ? "events" : "meetings";
+        const path = `/api/v1/${kind}/${encodeURIComponent(id)}/favorite`;
+        const r = await call(path, {
           method: "POST",
           body: JSON.stringify({ on }),
         });

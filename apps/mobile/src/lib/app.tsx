@@ -92,6 +92,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ...effectiveTokens(dark, false),
           // The app uses a plain light gray or deep blue page instead of the site's photo.
           bg: dark ? "#0b1322" : "#eef0f2",
+          // Text sits on see-through cards over the photo, so light mode needs darker text than the site.
+          ...(!dark && {
+            ink: "#0b1426",
+            muted: "#26324a",
+            blue: "#0f4f99",
+            "green-text": "#135c13",
+          }),
         },
         topic,
         setTopic,

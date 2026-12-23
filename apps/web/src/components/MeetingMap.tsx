@@ -3,7 +3,12 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // The map draws in a background worker; the bundler needs to be told where its file is.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
-import { addEventMarkers } from "../lib/event-marker.ts";
+import {
+  addEventLayer,
+  eventFeatures,
+  eventLinks,
+  focusEventPin,
+} from "../lib/event-marker.ts";
 import type { ActivityMapPoint } from "./ActivityMap.tsx";
 
 export interface MapPoint {
@@ -83,7 +88,7 @@ export default function MeetingMap({
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const focusedRef = useRef<number | null>(null);
+  const focusedRef = useRef<number | string | null>(null);
   const [moved, setMoved] = useState(false);
 
   useEffect(() => {
@@ -168,7 +173,11 @@ export default function MeetingMap({
           id: "meeting-points",
           type: "circle",
           source: "meetings",
-          filter: ["!", ["has", "point_count"]],
+          filter: [
+            "all",
+            ["!", ["has", "point_count"]],
+            ["!", ["has", "event"]],
+          ],
           paint: {
             "circle-color": [
               "case",
@@ -210,22 +219,28 @@ export default function MeetingMap({
           });
         }
 
-        addEventMarkers(maplibre, map, eventPins ?? []);
+        addEventLayer(map, "meetings", scale, themeColor);
 
         pointsRequest.then((points) => {
           if (cancelled || mapRef.current !== map) return;
           (map.getSource("meetings") as GeoJSONSource).setData({
             type: "FeatureCollection",
-            features: points.map((p) => ({
-              type: "Feature",
-              geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-              properties: {
-                id: p.id,
-                name: p.name,
-                when: p.when,
-                href: p.href,
-              },
-            })),
+            features: [
+              ...points.map((p) => ({
+                type: "Feature" as const,
+                geometry: {
+                  type: "Point" as const,
+                  coordinates: [p.lng, p.lat],
+                },
+                properties: {
+                  id: p.id,
+                  name: p.name,
+                  when: p.when,
+                  href: p.href,
+                },
+              })),
+              ...eventFeatures(eventPins ?? []),
+            ],
           });
 
           const shown = [...points, ...(eventPins ?? [])];
@@ -252,35 +267,46 @@ export default function MeetingMap({
           });
         });
 
-        map.on("click", "meeting-points", (e) => {
-          const feature = e.features?.[0];
-          if (!feature) return;
-          const props = feature.properties as {
-            name: string;
-            when: string;
-            href: string;
-          };
+        const pinLayers = ["meeting-points", "event-points"];
+        map.on("click", (e) => {
+          // Everything under the pointer: an event can sit on top of a meeting at the same address.
+          const features = map.queryRenderedFeatures(e.point, {
+            layers: pinLayers,
+          });
+          if (!features[0]) return;
 
           // Built from text nodes, so meeting names can never inject markup.
           const box = document.createElement("div");
           box.className = "map-popup";
-          const title = document.createElement("strong");
-          title.textContent = props.name;
-          const when = document.createElement("div");
-          when.textContent = props.when;
-          const link = document.createElement("a");
-          link.href = props.href;
-          link.textContent = labels.details;
-          box.append(title, when, link);
+          for (const feature of features) {
+            const props = feature.properties as {
+              name: string;
+              when: string;
+              href: string;
+              items?: string;
+            };
+            if (props.items) {
+              box.append(...eventLinks(JSON.parse(props.items)));
+              continue;
+            }
+            const title = document.createElement("strong");
+            title.textContent = props.name;
+            const when = document.createElement("div");
+            when.textContent = props.when;
+            const link = document.createElement("a");
+            link.href = props.href;
+            link.textContent = labels.details;
+            box.append(title, when, link);
+          }
 
           popup?.remove();
           popup = new maplibre.Popup({ offset: 12, maxWidth: "240px" })
-            .setLngLat(pointOf(feature))
+            .setLngLat(pointOf(features[0]))
             .setDOMContent(box)
             .addTo(map);
         });
 
-        for (const layer of ["clusters", "meeting-points"]) {
+        for (const layer of ["clusters", ...pinLayers]) {
           map.on(
             "mouseenter",
             layer,
@@ -328,7 +354,9 @@ export default function MeetingMap({
   useEffect(() => {
     // Use a wrapper that always has access to current mapRef and focusedRef
     const handleFocusMeeting = (
-      event: Event & { detail?: { id: number; lat: number; lng: number } },
+      event: Event & {
+        detail?: { id: number | string; lat: number; lng: number };
+      },
     ) => {
       const { id, lat, lng } = (event as CustomEvent).detail || {};
       if (
@@ -357,6 +385,8 @@ export default function MeetingMap({
           8 * textScale(), // Default
         ]);
       }
+
+      focusEventPin(mapRef.current, String(id));
 
       // Smoothly pan to the meeting
       mapRef.current.flyTo({

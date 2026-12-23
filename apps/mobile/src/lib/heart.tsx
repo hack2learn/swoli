@@ -4,7 +4,14 @@ import { router } from "expo-router";
 import { useAccount } from "./account";
 import { useApp } from "./app";
 
-export function Heart({ id, size = 26 }: { id: number; size?: number }) {
+export function Heart({
+  id,
+  size = 26,
+}: {
+  /** A meeting id, or an event slug. */
+  id: number | string;
+  size?: number;
+}) {
   const { user, favorites, toggleFavorite } = useAccount();
   const { locale, dark } = useApp();
   const on = favorites.has(id);
@@ -18,8 +25,12 @@ export function Heart({ id, size = 26 }: { id: number; size?: number }) {
             ? "Quitar de guardados"
             : "Remove from saved"
           : es
-            ? "Guardar reunión"
-            : "Save meeting"
+            ? typeof id === "string"
+              ? "Guardar evento"
+              : "Guardar reunión"
+            : typeof id === "string"
+              ? "Save event"
+              : "Save meeting"
       }
       accessibilityState={{ selected: on }}
       hitSlop={10}

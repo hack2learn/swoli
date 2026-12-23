@@ -47,6 +47,7 @@ export const SEGMENTS: Record<
     { key: "search", en: "Search", es: "Buscar" },
     { key: "near", en: "Near me", es: "Cerca" },
     { key: "filters", en: "Filters", es: "Filtros" },
+    { key: "events", en: "Events", es: "Eventos" },
   ],
   activities: [
     { key: "cities", en: "Cities", es: "Ciudades" },
@@ -116,7 +117,10 @@ function SegmentedRow({
   const path = usePathname();
   const raw = useSegment(tab);
   // "cities_here" (on a city page, not sorted by distance) shows as Cities but still lets a tap on Cities go back.
-  const current = raw.split("_")[0];
+  // Events is its own screen, so the route (not the stored choice) says when it is selected.
+  const current = path.startsWith("/meetings/events")
+    ? "events"
+    : raw.split("_")[0];
   const found = items.findIndex((s) => s.key === current);
   const index = Math.max(0, found);
   const pill = usePill(index);
@@ -126,7 +130,7 @@ function SegmentedRow({
     if (rowWidth) pill.setWidth(rowWidth / count);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowWidth, count]);
-  if (items.length > 3) {
+  if (items.length > 4) {
     return (
       <ScrollView
         horizontal
@@ -211,9 +215,16 @@ function SegmentedRow({
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => {
+              if (tab === "meetings" && s.key === "events") {
+                router.navigate("/meetings/events");
+                return;
+              }
               setSegment(tab, s.key);
               if (tab === "learn" && path !== "/learn")
                 router.navigate("/learn");
+              // Back from a meeting or the events screens to the search itself.
+              if (tab === "meetings" && path !== "/meetings")
+                router.dismissTo("/meetings");
             }}
             style={styles.segItem}
           >
