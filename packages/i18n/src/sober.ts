@@ -9,10 +9,10 @@ const utc = (date: string) => {
   return Date.UTC(y!, m! - 1, d!);
 };
 
-/** The sober date is day 1. Null when the date is still in this device's future. */
+/** Full days since the sober date, so that date is 0. Null when it is still in this device's future. */
 export function soberDays(date: string, now = new Date()): number | null {
-  const days = (utc(localIsoDate(now)) - utc(date)) / 86_400_000 + 1;
-  return days < 1 ? null : days;
+  const days = (utc(localIsoDate(now)) - utc(date)) / 86_400_000;
+  return days < 0 ? null : days;
 }
 
 export function soberText(days: number, locale: string): string {
@@ -44,18 +44,18 @@ const CHEERS = [
     "Ya pasaste la primera semana. ¡Tú puedes! 💪",
   ],
   [
-    2,
+    1,
     "Every day is a win. Keep going! 🌱",
     "Cada día es un triunfo. ¡Sigue así! 🌱",
   ],
   [
-    1,
+    0,
     "Day one takes courage. We're cheering for you! 🎉",
     "El primer día requiere valor. ¡Te apoyamos! 🎉",
   ],
 ] as const;
 
-/** An encouraging line for the account page. `days` is 1 or more, as soberDays returns it. */
+/** An encouraging line for the account page. `days` is 0 or more, as soberDays returns it. */
 export function soberCheer(days: number, locale: string): string {
   const [, en, es] = CHEERS.find(([from]) => days >= from)!;
   return locale === "es" ? es : en;
