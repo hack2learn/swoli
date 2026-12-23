@@ -2285,6 +2285,24 @@ h3,
   font-weight: 800;
 }
 
+.event-label {
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--note-line);
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber-text);
+  font-size: max(0.8rem, var(--min-text));
+  font-weight: 800;
+}
+
+.activity-card.is-event {
+  cursor: auto;
+}
+
+.activity-card.is-event .meeting-map-canvas {
+  height: 14rem;
+}
+
 .activity-cat-active {
   background: var(--tint-green);
   border-color: var(--tint-green-line);

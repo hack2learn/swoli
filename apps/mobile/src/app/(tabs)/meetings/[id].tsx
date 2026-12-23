@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Linking, Platform, Pressable, Text } from "react-native";
+import { Linking, Pressable, Text } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Heart } from "../../../lib/heart";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
+import { directionsUrl } from "../../../lib/directions";
 import { PinMap } from "../../../lib/pin-map";
 import {
   fetchMeeting,
@@ -57,9 +58,7 @@ export default function MeetingDetail() {
   const where = whereLabel(meeting);
   const hasPin = meeting.latitude != null && meeting.longitude != null;
   const maps = hasPin
-    ? Platform.OS === "ios"
-      ? `http://maps.apple.com/?daddr=${meeting.latitude},${meeting.longitude}`
-      : `geo:0,0?q=${meeting.latitude},${meeting.longitude}`
+    ? directionsUrl(meeting.latitude!, meeting.longitude!)
     : null;
 
   return (

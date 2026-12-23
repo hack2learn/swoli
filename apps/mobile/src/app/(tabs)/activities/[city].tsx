@@ -22,14 +22,17 @@ import {
   cityMoneyFormat,
   filterActivities,
   formatMoney,
+  hasActivityFilters,
   localized,
   orgTypeLabel,
   priceLabel,
+  upcomingEvents,
   type ActivityFilters,
 } from "@swoli/resources";
 import { Card, Overlay, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
+import { EventCard } from "../../../lib/event-card";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
 import { useSegment } from "../../../lib/tab-bar";
@@ -129,6 +132,12 @@ export default function CityActivities() {
       .filter((a) => (distances.get(a.slug) ?? Infinity) <= 15)
       .sort((a, b) => distances.get(a.slug)! - distances.get(b.slug)!);
   }
+
+  const parties = hasActivityFilters(filters)
+    ? []
+    : upcomingEvents(content.events).filter(
+        (e) => e.kind === "party" && e.city === slug,
+      );
 
   const set = (patch: Partial<ActivityFilters>) =>
     setFilters((f) => ({ ...f, ...patch }));
@@ -350,21 +359,40 @@ export default function CityActivities() {
       </Glass>
       {view === "map" && (
         <PinMap
-          pins={shown
-            .filter((a) => a.lat != null && a.lng != null)
-            .map((a) => ({
-              id: a.slug,
-              lat: a.lat as number,
-              lng: a.lng as number,
-              title: localized(a.name, locale),
-              description: categoryLabel(a.category, l.categories),
-            }))}
+          pins={[
+            ...parties.flatMap((e) =>
+              e.place
+                ? [
+                    {
+                      id: `event-${e.slug}`,
+                      lat: e.place.lat,
+                      lng: e.place.lng,
+                      title: localized(e.name, locale),
+                      description: messages.events.label,
+                    },
+                  ]
+                : [],
+            ),
+            ...shown
+              .filter((a) => a.lat != null && a.lng != null)
+              .map((a) => ({
+                id: a.slug,
+                lat: a.lat as number,
+                lng: a.lng as number,
+                title: localized(a.name, locale),
+                description: categoryLabel(a.category, l.categories),
+              })),
+          ]}
           onOpen={(id) => {
-            const a = shown.find((x) => x.slug === id);
-            if (a) void Linking.openURL(a.url);
+            const url =
+              parties.find((e) => `event-${e.slug}` === id)?.url ??
+              shown.find((x) => x.slug === id)?.url;
+            if (url) void Linking.openURL(url);
           }}
         />
       )}
+      {view === "list" &&
+        parties.map((e) => <EventCard key={e.slug} event={e} />)}
       {view === "list" &&
         shown.map((a) => {
           const km = distances.get(a.slug);

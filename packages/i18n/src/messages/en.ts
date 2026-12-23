@@ -85,9 +85,10 @@ export const en: Messages = {
     },
     events: {
       card: "Events",
-      cardText: "Gatherings, workshops and celebrations near you or online.",
+      cardText: "Holiday meeting marathons and sober New Year's Eve parties.",
       title: "Events",
-      summary: "Gatherings and workshops added by the community.",
+      summary:
+        "Holiday AA marathons and sober celebrations around New York. Events disappear once they end.",
     },
     stories: {
       card: "Stories",
@@ -96,6 +97,20 @@ export const en: Messages = {
       summary:
         "Experiences shared by people in recovery, anonymously if they prefer.",
     },
+  },
+  events: {
+    label: "Event",
+    marathon: "Meeting marathon",
+    party: "Sober party",
+    cost: "Cost",
+    meetingId: "Meeting ID",
+    passcode: "Passcode",
+    joinOnline: "Join online",
+    website: "Event details",
+    empty: "No upcoming events right now.",
+    mapLabel: "Map of events",
+    confirm:
+      "Times and prices can change. Check with the organizer before you go.",
   },
   finder: {
     placeLabel: "City, address or meeting name",

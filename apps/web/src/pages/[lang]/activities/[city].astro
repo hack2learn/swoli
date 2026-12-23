@@ -1,14 +1,17 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import ActivityCard from "../../../components/ActivityCard.astro";
+import EventCard from "../../../components/EventCard.astro";
 import ActivityIcon from "../../../components/ActivityIcon.astro";
 import ActivityMap from "../../../components/ActivityMap.tsx";
 import BackToTop from "../../../components/BackToTop.astro";
 import {
   ACTIVITY_CATEGORIES,
+  EVENTS,
   activitiesInCity,
   findActivityCity,
   localized,
+  upcomingEvents,
 } from "@swoli/resources";
 import { getMessages, localePath } from "../../../i18n/index.ts";
 import {
@@ -70,6 +73,12 @@ const citywide = filtered.filter(
   (activity) => activity.lat == null || activity.lng == null,
 );
 
+const parties = hasActivityFilters(filters)
+  ? []
+  : upcomingEvents(EVENTS).filter(
+      (e) => e.kind === "party" && e.city === city.slug,
+    );
+
 const apiKey = process.env.MAP_API_KEY;
 const region = process.env.MAP_REGION ?? "us-east-1";
 
@@ -90,6 +99,17 @@ const mapPoints = pinned.map((activity) => ({
   lat: activity.lat!,
   href: `#activity-${activity.slug}`,
 }));
+for (const { slug, name, when, place } of parties) {
+  if (!place) continue;
+  mapPoints.push({
+    id: `event-${slug}`,
+    name: localized(name, locale),
+    detail: localized(when, locale),
+    lng: place.lng,
+    lat: place.lat,
+    href: `#event-${slug}`,
+  });
+}
 ---
 
 <Base
@@ -285,6 +305,17 @@ const mapPoints = pinned.map((activity) => ({
       </aside>
 
       <section class="city-results" id="results" aria-label={l.title}>
+        {parties.length > 0 && (
+          <>
+            <h2>{messages.sections.events.title}</h2>
+            <div class="activity-list">
+              {parties.map((event) => (
+                <EventCard event={event} locale={locale} />
+              ))}
+            </div>
+          </>
+        )}
+
         {pinned.length > 0 && (
           <>
             <h2>{l.onTheMap}</h2>

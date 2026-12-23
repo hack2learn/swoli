@@ -1,0 +1,88 @@
+---
+import { localized, type SoberEvent } from "@swoli/resources";
+import ActivityMap from "./ActivityMap.tsx";
+import DirectionsLinks from "./DirectionsLinks.astro";
+import { getMessages } from "../i18n/index.ts";
+import { directionsLinks } from "../lib/links.ts";
+
+interface Props {
+  event: SoberEvent;
+  locale: string;
+}
+
+const { event, locale } = Astro.props;
+const messages = getMessages(Astro.locals.locale);
+const l = messages.events;
+const apiKey = process.env.MAP_API_KEY;
+const { place, online } = event;
+---
+
+<article class="activity-card is-event" id={`event-${event.slug}`}>
+  <div class="activity-card-top">
+    <span class="event-label">{l.label}</span>
+    <span class="activity-price">{l[event.kind]}</span>
+  </div>
+
+  <h3>{localized(event.name, locale)}</h3>
+  <p class="activity-org">{event.organization}</p>
+  <p>
+    <strong>{localized(event.when, locale)}</strong>
+  </p>
+  <p class="activity-summary">{localized(event.summary, locale)}</p>
+  {event.cost && (
+    <p>
+      {l.cost}: {localized(event.cost, locale)}
+    </p>
+  )}
+
+  {place && (
+    <>
+      <p class="activity-where">
+        {place.name} · {place.address}
+      </p>
+      {apiKey && (
+        <ActivityMap
+          client:visible
+          still
+          apiKey={apiKey}
+          region={process.env.MAP_REGION ?? "us-east-1"}
+          mode="city"
+          center={[place.lng, place.lat]}
+          zoom={15}
+          points={[
+            {
+              id: event.slug,
+              name: place.name,
+              detail: place.address,
+              lng: place.lng,
+              lat: place.lat,
+              href: directionsLinks(place.lat, place.lng).google,
+            },
+          ]}
+          labels={{
+            map: `${messages.finder.mapLabel}: ${place.name}`,
+            details: messages.finder.directions,
+          }}
+        />
+      )}
+      <DirectionsLinks links={directionsLinks(place.lat, place.lng)} />
+    </>
+  )}
+
+  {online && (
+    <p>
+      {l.meetingId}: {online.meetingId}
+      {online.passcode && ` · ${l.passcode}: ${online.passcode}`}
+      <br />
+      <a href={online.url} rel="noopener noreferrer">
+        {l.joinOnline} <span aria-hidden="true">↗</span>
+      </a>
+    </p>
+  )}
+
+  <p class="activity-foot">
+    <a href={event.url} rel="noopener noreferrer">
+      {l.website} <span aria-hidden="true">↗</span>
+    </a>
+  </p>
+</article>

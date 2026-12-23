@@ -9,6 +9,7 @@ import {
   ACTIVITY_CITIES,
   COPING_GUIDES,
   EMERGENCY_NUMBERS,
+  EVENTS,
   HEALTH_TOPICS,
   OVERDOSE,
   PASSAGES,
@@ -21,6 +22,7 @@ export const SCHEMA_VERSION = 1;
 export function buildContent() {
   const data = {
     activities: ACTIVITIES,
+    events: EVENTS,
     activityCities: ACTIVITY_CITIES,
     resources: RESOURCES,
     copingGuides: COPING_GUIDES,

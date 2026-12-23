@@ -97,6 +97,10 @@ The header has a **Display** menu: theme (match my device, light or dark) and a 
 - **Adding a city:** add an `ActivityCity` to `ACTIVITY_CITIES` and its entries to `ACTIVITIES`. The world map and city cards pick it up automatically. Check each entry and give the city a `verified` date.
 - **Phase 3:** logged-in people will be able to add their own activities and edit only theirs. The public list stays open to everyone.
 
+### Events
+
+Dated events (holiday meeting marathons and sober New Year's Eve parties) live in `packages/resources/src/events.ts`, not in `activities.ts`. They are listed on `/events` and in the app under Meetings, and each hides after its `end`. Parties also show on their city's activities page. Installed apps receive new events through content updates after a web deploy.
+
 ## Health information (MedlinePlus)
 
 The **Health information** pages show plain-language summaries from [MedlinePlus](https://medlineplus.gov) (US National Library of Medicine, public domain) in English and Spanish. The list of topics, with their English and Spanish MedlinePlus ids and the site topics they belong to, is `packages/resources/src/health-topics.ts`.
