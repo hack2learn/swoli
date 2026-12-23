@@ -10,16 +10,16 @@ import {
 const now = new Date(2026, 2, 1, 12);
 
 describe("soberDays", () => {
-  it("counts the sober date as day 1", () => {
-    expect(soberDays("2026-03-01", now)).toBe(1);
-    expect(soberDays("2026-02-28", now)).toBe(2);
+  it("counts the sober date as day 0", () => {
+    expect(soberDays("2026-03-01", now)).toBe(0);
+    expect(soberDays("2026-02-28", now)).toBe(1);
     expect(soberDays("2026-03-02", now)).toBeNull();
   });
 
   it("is exact over a year and across daylight saving changes", () => {
-    expect(soberDays("2025-03-01", now)).toBe(366);
-    expect(soberDays("2026-03-07", new Date(2026, 2, 9, 0, 30))).toBe(3);
-    expect(soberDays("2026-10-31", new Date(2026, 10, 2, 23, 30))).toBe(3);
+    expect(soberDays("2025-03-01", now)).toBe(365);
+    expect(soberDays("2026-03-07", new Date(2026, 2, 9, 0, 30))).toBe(2);
+    expect(soberDays("2026-10-31", new Date(2026, 10, 2, 23, 30))).toBe(2);
   });
 });
 
@@ -44,16 +44,18 @@ describe("soberText", () => {
     expect(soberText(2, "en")).toBe("2 days sober");
     expect(soberText(1, "es")).toBe("1 día de sobriedad");
     expect(soberText(2, "es")).toBe("2 días de sobriedad");
+    expect(soberText(0, "en")).toBe("0 days sober");
+    expect(soberText(0, "es")).toBe("0 días de sobriedad");
   });
 });
 
 describe("soberCheer", () => {
   it("changes message exactly at each milestone, in both languages", () => {
     for (const locale of ["en", "es"]) {
-      for (const day of [2, 7, 30, 90, 365])
+      for (const day of [1, 7, 30, 90, 365])
         expect(soberCheer(day, locale)).not.toBe(soberCheer(day - 1, locale));
       expect(soberCheer(5000, locale)).toBe(soberCheer(365, locale));
     }
-    expect(soberCheer(1, "es")).not.toBe(soberCheer(1, "en"));
+    expect(soberCheer(0, "es")).not.toBe(soberCheer(0, "en"));
   });
 });
