@@ -432,3 +432,22 @@ resource "aws_scheduler_schedule" "importer_health" {
     }
   }
 }
+
+resource "aws_scheduler_schedule" "importer_events" {
+  name                = "${var.name}-import-events"
+  schedule_expression = var.events_import_schedule
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_lambda_function.importer.arn
+    role_arn = aws_iam_role.scheduler.arn
+    input    = jsonencode({ sources = ["events"] })
+
+    retry_policy {
+      maximum_retry_attempts = 0
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
-import { upcomingEvents } from "@swoli/resources";
+import { forTopic, upcomingEvents, type SoberEvent } from "@swoli/resources";
 import { Heart } from "../../../lib/heart";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
@@ -10,6 +10,7 @@ import { TopicBanner } from "../../../lib/topic-picker";
 import { useSegment } from "../../../lib/tab-bar";
 import { currentPosition, formatDistance } from "../../../lib/location";
 import { PinMap } from "../../../lib/pin-map";
+import { EventCard, eventPins, openEventPin } from "../../../lib/event-card";
 import {
   DEFAULT_FILTERS,
   FilterSheet,
@@ -101,7 +102,7 @@ const T = {
 };
 
 export default function Meetings() {
-  const { locale, topic, colors, dark, content, messages } = useApp();
+  const { locale, topic, colors, dark, events, messages } = useApp();
   const { solid } = useAccessibility();
   const t = locale === "es" ? T.es : T.en;
   const [q, setQ] = useState("");
@@ -117,6 +118,8 @@ export default function Meetings() {
   const [byName, setByName] = useState(false);
   const [named, setNamed] = useState<SearchResult["named"]>(null);
   const [searched, setSearched] = useState("");
+  const [found, setFound] = useState<SoberEvent[]>([]);
+  const [eventsOnly, setEventsOnly] = useState(false);
   const [page, setPage] = useState(0);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -147,6 +150,7 @@ export default function Meetings() {
       ...next,
     };
     if (body.lat == null && !body.q) return;
+    setEventsOnly(false);
     setBusy(true);
     setStatus("");
     try {
@@ -157,6 +161,7 @@ export default function Meetings() {
       setByName(r.byName);
       if (!append) {
         setNamed(r.named);
+        setFound(r.events ?? []);
         setSearched(body.q ?? "");
       }
       if (r.place) setStatus(r.place);
@@ -243,10 +248,20 @@ export default function Meetings() {
     />
   );
 
+  const upcoming = upcomingEvents(events);
+  const marathons = upcoming.filter(
+    (e) => e.kind === "marathon" && forTopic(e, topic),
+  );
+
   return (
     <Screen title={locale === "es" ? "Reuniones" : "Meetings"} toTop>
       <TopicBanner />
-      {upcomingEvents(content.events).length > 0 ? (
+      <View style={styles.chips}>
+        {chip(messages.events.filter, eventsOnly, () =>
+          setEventsOnly(!eventsOnly),
+        )}
+      </View>
+      {upcoming.length > 0 ? (
         <Card
           title={messages.sections.events.title}
           body={messages.sections.events.cardText}
@@ -341,7 +356,7 @@ export default function Meetings() {
 
         {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
         {busy && <Text style={{ color: colors.muted }}>…</Text>}
-        {results && (
+        {!eventsOnly && results && (
           <View style={styles.countRow}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.ink, fontWeight: "700" }}>
@@ -351,7 +366,7 @@ export default function Meetings() {
                 {byName ? t.orderNamed : t.order}
               </Text>
             </View>
-            {results.length > 0 && (
+            {results.length + found.length > 0 && (
               <View style={styles.chips}>
                 {chip(t.list, view === "list", () => setView("list"))}
                 {chip(t.map, view === "map", () => setView("map"))}
@@ -359,9 +374,25 @@ export default function Meetings() {
             )}
           </View>
         )}
-        {results && results.length === 0 && <Card title={t.none} />}
+        {!eventsOnly &&
+          results &&
+          results.length === 0 &&
+          found.length === 0 && <Card title={t.none} />}
       </Glass>
-      {named && named.total > 0 && (
+      {eventsOnly && (
+        <>
+          <PinMap
+            minSpan={0.2}
+            pins={eventPins(marathons, locale)}
+            onOpen={(id) => openEventPin(id, marathons)}
+          />
+          {marathons.map((e) => (
+            <EventCard key={e.slug} event={e} />
+          ))}
+          {marathons.length === 0 && <Card title={messages.events.empty} />}
+        </>
+      )}
+      {!eventsOnly && named && named.total > 0 && (
         <>
           <Text
             accessibilityRole="header"
@@ -376,28 +407,38 @@ export default function Meetings() {
             )}
         </>
       )}
-      {view === "map" && results && (
+      {!eventsOnly && view === "map" && results && (
         <PinMap
           minSpan={0.2}
-          pins={results
-            .filter(
-              (m) =>
-                m.latitude != null &&
-                m.longitude != null &&
-                m.venue !== "online",
-            )
-            .map((m) => ({
-              id: String(m.id),
-              lat: m.latitude as number,
-              lng: m.longitude as number,
-              title: m.name,
-              description: whenLabel(m, locale),
-            }))}
-          onOpen={(id) => router.push(`/meetings/${id}`)}
+          pins={[
+            ...eventPins(found, locale),
+            ...results
+              .filter(
+                (m) =>
+                  m.latitude != null &&
+                  m.longitude != null &&
+                  m.venue !== "online",
+              )
+              .map((m) => ({
+                id: String(m.id),
+                lat: m.latitude as number,
+                lng: m.longitude as number,
+                title: m.name,
+                description: whenLabel(m, locale),
+              })),
+          ]}
+          onOpen={(id) => {
+            if (!openEventPin(id, found)) router.push(`/meetings/${id}`);
+          }}
         />
       )}
-      {view === "list" && results?.map(meetingCard)}
-      {results &&
+      {!eventsOnly &&
+        view === "list" &&
+        results &&
+        found.map((e) => <EventCard key={e.slug} event={e} />)}
+      {!eventsOnly && view === "list" && results?.map(meetingCard)}
+      {!eventsOnly &&
+        results &&
         results.length < total &&
         !busy &&
         chip(t.more, false, () => run({ page: page + 1 }, true))}

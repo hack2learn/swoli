@@ -21,6 +21,8 @@ import { loadKoreaAaMeetings } from "./korea-aa/import.ts";
 import { loadKoreaNaMeetings } from "./korea-na/import.ts";
 import { loadIndiaNA, loadAustraliaNA, loadIranNA } from "./asia/import.ts";
 import { importMedlinePlus } from "./medlineplus/import.ts";
+import { importEvents } from "./events/import.ts";
+import { EVENT_SOURCES } from "./events/sources.ts";
 import { SampleSet, type Caps } from "./sample.ts";
 import {
   countBySource,
@@ -46,7 +48,8 @@ export type SourceName =
   | "india-na"
   | "australia-na"
   | "iran-na"
-  | "medlineplus";
+  | "medlineplus"
+  | "events";
 
 /** Without an API key Reachout allows 10 requests a minute, so only these small fellowships are read. */
 export const FREE_TIER_FELLOWSHIPS = ["AL-ANON", "NAR-ANON", "GAM-ANON"];
@@ -299,7 +302,8 @@ export type ImportUnit =
   | { kind: "india-na" }
   | { kind: "australia-na" }
   | { kind: "iran-na" }
-  | { kind: "medlineplus" };
+  | { kind: "medlineplus" }
+  | { kind: "events"; key: string };
 
 /** Where a full import stopped, so the next invocation carries on. */
 export interface ImportCursor {
@@ -465,6 +469,12 @@ export async function importAll(options: ImportOptions): Promise<{
     if (sources.includes("medlineplus")) {
       await run("MedlinePlus", importMedlinePlus);
     }
+    // Events too: they have their own weekly schedule.
+    if (sources.includes("events")) {
+      for (const source of EVENT_SOURCES) {
+        await run(source.organization, () => importEvents(source));
+      }
+    }
     return summary();
   }
 
@@ -493,6 +503,11 @@ export async function importAll(options: ImportOptions): Promise<{
     if (sources.includes("iran-na")) units.push({ kind: "iran-na" });
     // Health topics have their own, much slower schedule, so they are only read when asked for by name.
     if (sources.includes("medlineplus")) units.push({ kind: "medlineplus" });
+    if (sources.includes("events")) {
+      for (const { key } of EVENT_SOURCES) {
+        units.push({ kind: "events", key });
+      }
+    }
   }
 
   let didWork = false;
@@ -562,6 +577,11 @@ export async function importAll(options: ImportOptions): Promise<{
       });
     } else if (unit.kind === "medlineplus") {
       await run("MedlinePlus", importMedlinePlus);
+    } else if (unit.kind === "events") {
+      const source = EVENT_SOURCES.find((s) => s.key === unit.key);
+      if (source) {
+        await run(source.organization, () => importEvents(source));
+      }
     } else {
       const label = `Reachout: ${unit.code}`;
       try {

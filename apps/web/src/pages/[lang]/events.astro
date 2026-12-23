@@ -2,71 +2,166 @@
 import Base from "../../layouts/Base.astro";
 import ActivityMap from "../../components/ActivityMap.tsx";
 import BackToTop from "../../components/BackToTop.astro";
-import EventCard from "../../components/EventCard.astro";
-import { EVENTS, localized, upcomingEvents } from "@swoli/resources";
-import { getMessages } from "../../i18n/index.ts";
+import { findActivityCity, forTopic, localized } from "@swoli/resources";
+import { getMessages, localePath } from "../../i18n/index.ts";
+import { getEvents } from "../../lib/events.ts";
 
 const locale = Astro.locals.locale;
 const messages = getMessages(locale);
 const l = messages.events;
+const activities = messages.activities;
 const { title, summary } = messages.sections.events;
-const events = upcomingEvents(EVENTS);
+const base = localePath(locale, "/events");
+
+const events = (await getEvents()).filter((e) =>
+  forTopic(e, Astro.locals.addiction),
+);
+// Soonest first, so each city's first event is its next one.
+const byCity = Map.groupBy(events, (e) => e.city);
+const allCities = [...byCity].flatMap(([slug, list]) => {
+  const city = findActivityCity(slug);
+  return city ? [{ city, events: list }] : [];
+});
+
+const query = (Astro.url.searchParams.get("q") ?? "").trim();
+const needle = query.toLocaleLowerCase(locale);
+const cities = allCities.filter(({ city }) =>
+  localized(city.name, locale).toLocaleLowerCase(locale).includes(needle),
+);
 
 const apiKey = process.env.MAP_API_KEY;
 const region = process.env.MAP_REGION ?? "us-east-1";
 
-const mapPoints = events.flatMap((event) =>
-  event.place
-    ? [
-        {
-          id: `event-${event.slug}`,
-          name: localized(event.name, locale),
-          detail: localized(event.when, locale),
-          lng: event.place.lng,
-          lat: event.place.lat,
-          href: `#event-${event.slug}`,
-        },
-      ]
-    : [],
+const cityPoints = cities.map(({ city, events }) => ({
+  id: city.slug,
+  name: localized(city.name, locale),
+  detail: l.count(events.length),
+  count: events.length,
+  lng: city.center[0],
+  lat: city.center[1],
+  href: localePath(locale, `/events/${city.slug}`),
+}));
+
+const locationData = JSON.stringify(
+  allCities.map(({ city }) => ({
+    name: localized(city.name, locale),
+    lat: city.center[1],
+    lng: city.center[0],
+    href: localePath(locale, `/events/${city.slug}`),
+  })),
 );
 ---
 
 <Base title={title} description={summary}>
   <div class="wrap page-wide activities-page">
-    <h1>{title}</h1>
-    <p class="lead">{summary}</p>
+    <header class="activities-hero">
+      <p class="activity-kicker">{title}</p>
+      <h1>{title}</h1>
+      <p class="lead">{summary}</p>
 
-    {events.length === 0 ? (
+      {allCities.length > 0 && (
+        <>
+          <form
+            class="activity-search"
+            method="get"
+            action={base}
+            role="search"
+          >
+            <label class="visually-hidden" for="city-search">
+              {activities.searchLabel}
+            </label>
+            <input
+              id="city-search"
+              type="search"
+              name="q"
+              value={query}
+              placeholder={activities.searchPlaceholder}
+            />
+            <button class="button" type="submit">
+              {activities.search}
+            </button>
+            <button
+              type="button"
+              id="use-location"
+              class="button button-quiet"
+              data-cities={locationData}
+              data-locating={activities.locating}
+              data-fail={activities.locationFailed}
+              data-none={activities.noCityNear}
+              data-near={activities.nearYou("{city}", "{distance}")}
+            >
+              {activities.useLocation}
+            </button>
+          </form>
+          <p
+            id="location-status"
+            class="muted"
+            role="status"
+            aria-live="polite"
+          />
+        </>
+      )}
+    </header>
+
+    {allCities.length === 0 ? (
       <p class="notice">{l.empty}</p>
     ) : (
       <>
         {apiKey ? (
-          <div class="activity-map-panel">
+          <div class="world-map activity-map-panel">
             <ActivityMap
               client:only="react"
               apiKey={apiKey}
               region={region}
-              mode="city"
-              center={[-73.9, 40.75]}
-              zoom={9}
-              points={mapPoints}
-              labels={{
-                map: l.mapLabel,
-                details: messages.activities.seeDetails,
-              }}
+              mode="world"
+              center={[-30, 30]}
+              zoom={1.4}
+              points={cityPoints}
+              labels={{ map: l.mapLabel, details: activities.viewCity("") }}
             />
           </div>
         ) : (
-          <p class="notice">{messages.activities.mapKeyMissing}</p>
+          <p class="notice">{activities.mapKeyMissing}</p>
         )}
-        <div class="activity-list">
-          {events.map((event) => (
-            <EventCard event={event} locale={locale} />
-          ))}
-        </div>
-        <p class="muted">{l.confirm}</p>
+
+        <section class="city-section" aria-labelledby="cities-heading">
+          <div class="section-heading">
+            <h2 id="cities-heading">{l.cities}</h2>
+          </div>
+          <div class="city-grid">
+            {cities.map(({ city, events }) => (
+              <a
+                class="city-card"
+                href={localePath(locale, `/events/${city.slug}`)}
+              >
+                <span class="city-card-country">{city.country}</span>
+                <h3>{localized(city.name, locale)}</h3>
+                <p>{localized(events[0]!.when, locale)}</p>
+                <p class="city-card-foot">
+                  <span class="city-count">{l.count(events.length)}</span>
+                  <span class="city-explore">
+                    {activities.viewCity(localized(city.name, locale))} →
+                  </span>
+                </p>
+              </a>
+            ))}
+            {cities.length === 0 && (
+              <div class="city-card is-empty">
+                <h3>{activities.noResults}</h3>
+                <p>{activities.noResultsText}</p>
+                <a href={base}>{activities.clearAll}</a>
+              </div>
+            )}
+          </div>
+        </section>
       </>
     )}
   </div>
   <BackToTop />
 </Base>
+
+<script>
+  import { initNearestCity } from "../../lib/nearest-city.ts";
+
+  initNearestCity();
+</script>

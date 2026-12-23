@@ -3,6 +3,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // The map draws in a background worker; the bundler needs to be told where its file is.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
+import { addEventMarkers } from "../lib/event-marker.ts";
+import type { ActivityMapPoint } from "./ActivityMap.tsx";
 
 export interface MapPoint {
   id: number;
@@ -22,6 +24,8 @@ interface Props {
   pointsUrl?: string;
   /** Pins known in advance (a single meeting), used instead of a URL. */
   points?: MapPoint[];
+  /** Meeting marathons, drawn as diamond pins. */
+  eventPins?: ActivityMapPoint[];
   /** Where "search this area" goes; latitude, longitude and radius are added. */
   searchPath: string;
   radii: number[];
@@ -72,6 +76,7 @@ export default function MeetingMap({
   center,
   pointsUrl,
   points: fixedPoints,
+  eventPins,
   searchPath,
   radii,
   labels,
@@ -205,6 +210,8 @@ export default function MeetingMap({
           });
         }
 
+        addEventMarkers(maplibre, map, eventPins ?? []);
+
         pointsRequest.then((points) => {
           if (cancelled || mapRef.current !== map) return;
           (map.getSource("meetings") as GeoJSONSource).setData({
@@ -221,13 +228,14 @@ export default function MeetingMap({
             })),
           });
 
+          const shown = [...points, ...(eventPins ?? [])];
           const bounds = new maplibre.LngLatBounds();
-          points.forEach((p) => bounds.extend([p.lng, p.lat]));
+          shown.forEach((p) => bounds.extend([p.lng, p.lat]));
           if (center) bounds.extend(center);
-          if (points.length > 1)
+          if (shown.length > 1)
             map.fitBounds(bounds, { padding: 50, maxZoom: 14, duration: 0 });
-          else if (points.length === 1)
-            map.jumpTo({ center: [points[0].lng, points[0].lat], zoom: 15 });
+          else if (shown.length === 1)
+            map.jumpTo({ center: [shown[0].lng, shown[0].lat], zoom: 15 });
         });
 
         map.on("click", "clusters", async (e) => {
@@ -306,7 +314,15 @@ export default function MeetingMap({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [apiKey, region, center, pointsUrl, fixedPoints, labels.details]);
+  }, [
+    apiKey,
+    region,
+    center,
+    pointsUrl,
+    fixedPoints,
+    eventPins,
+    labels.details,
+  ]);
 
   // Listen for card clicks to pan map to that meeting
   useEffect(() => {

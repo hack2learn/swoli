@@ -79,6 +79,12 @@ variable "health_import_schedule" {
   default     = "cron(0 7 * * ? *)"
 }
 
+variable "events_import_schedule" {
+  description = "When the intergroup event calendars are read (UTC)."
+  type        = string
+  default     = "cron(0 8 ? * MON *)"
+}
+
 variable "map_api_key" {
   description = "Amazon Location API key used by the browser to load map tiles (restricted to map actions and our domains)."
   type        = string
