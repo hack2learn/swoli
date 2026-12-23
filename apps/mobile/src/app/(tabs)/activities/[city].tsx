@@ -21,8 +21,8 @@ import {
   checkedLabel,
   cityMoneyFormat,
   filterActivities,
+  forTopic,
   formatMoney,
-  hasActivityFilters,
   localized,
   orgTypeLabel,
   priceLabel,
@@ -32,7 +32,7 @@ import {
 import { Card, Overlay, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
-import { EventCard } from "../../../lib/event-card";
+import { EventCard, eventPins, openEventPin } from "../../../lib/event-card";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
 import { useSegment } from "../../../lib/tab-bar";
@@ -56,7 +56,7 @@ const EMPTY: ActivityFilters = {
 
 export default function CityActivities() {
   const { city: slug } = useLocalSearchParams<{ city: string }>();
-  const { locale, content, messages, colors, dark } = useApp();
+  const { locale, content, messages, colors, dark, topic, events } = useApp();
   const barInset = useTabBarInset();
   const { solid } = useAccessibility();
   const l = messages.activities;
@@ -68,6 +68,7 @@ export default function CityActivities() {
   hereRef.current = here;
   const [status, setStatus] = useState("");
   const [view, setView] = useState<"list" | "map">("list");
+  const [eventsOnly, setEventsOnly] = useState(false);
   const drag = useDragToClose(() => {
     setSheet(false);
     setSegment("activities", hereRef.current ? "near" : "cities_here");
@@ -133,11 +134,31 @@ export default function CityActivities() {
       .sort((a, b) => distances.get(a.slug)! - distances.get(b.slug)!);
   }
 
-  const parties = hasActivityFilters(filters)
+  // Events have no category, price or area, so those filters hide them.
+  const hideEvents =
+    !eventsOnly &&
+    Boolean(
+      filters.category ||
+      filters.cost ||
+      filters.borough ||
+      filters.area ||
+      filters.alcohol,
+    );
+  const needle = filters.q.trim().toLocaleLowerCase(locale);
+  const cityEvents = hideEvents
     ? []
-    : upcomingEvents(content.events).filter(
-        (e) => e.kind === "party" && e.city === slug,
+    : upcomingEvents(events).filter(
+        (e) =>
+          e.city === slug &&
+          e.kind !== "marathon" &&
+          forTopic(e, topic) &&
+          [localized(e.name, locale), e.organization, e.place?.address ?? ""]
+            .join(" ")
+            .toLocaleLowerCase(locale)
+            .includes(needle),
       );
+  if (eventsOnly) shown = [];
+  const count = shown.length + cityEvents.length;
 
   const set = (patch: Partial<ActivityFilters>) =>
     setFilters((f) => ({ ...f, ...patch }));
@@ -279,7 +300,24 @@ export default function CityActivities() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chips}
         >
-          {chip(l.all, !filters.category, () => set({ category: null }), "all")}
+          {chip(
+            l.all,
+            !eventsOnly && !filters.category,
+            () => {
+              setEventsOnly(false);
+              set({ category: null });
+            },
+            "all",
+          )}
+          {chip(
+            messages.events.filter,
+            eventsOnly,
+            () => {
+              setEventsOnly(!eventsOnly);
+              set({ category: null });
+            },
+            "events",
+          )}
           {ACTIVITY_CATEGORIES.filter((c) =>
             all.some((a) => a.category === c),
           ).map((c) => (
@@ -288,9 +326,10 @@ export default function CityActivities() {
               category={c}
               label={categoryLabel(c, l.categories)}
               selected={filters.category === c}
-              onPress={() =>
-                set({ category: filters.category === c ? null : c })
-              }
+              onPress={() => {
+                setEventsOnly(false);
+                set({ category: filters.category === c ? null : c });
+              }}
               colors={colors}
             />
           ))}
@@ -314,10 +353,15 @@ export default function CityActivities() {
         {status ? <Text style={{ color: colors.muted }}>{status}</Text> : null}
         <View style={styles.row}>
           <Text style={{ color: colors.ink, fontWeight: "700", flex: 1 }}>
-            {l.cityCount(shown.length)}
+            {l.cityCount(count)}
           </Text>
-          {filters !== EMPTY ? (
-            <Pressable onPress={() => setFilters(EMPTY)}>
+          {filters !== EMPTY || eventsOnly ? (
+            <Pressable
+              onPress={() => {
+                setEventsOnly(false);
+                setFilters(EMPTY);
+              }}
+            >
               <Text style={{ color: colors.blue, fontWeight: "700" }}>
                 {l.clearAll}
               </Text>
@@ -360,19 +404,7 @@ export default function CityActivities() {
       {view === "map" && (
         <PinMap
           pins={[
-            ...parties.flatMap((e) =>
-              e.place
-                ? [
-                    {
-                      id: `event-${e.slug}`,
-                      lat: e.place.lat,
-                      lng: e.place.lng,
-                      title: localized(e.name, locale),
-                      description: messages.events.label,
-                    },
-                  ]
-                : [],
-            ),
+            ...eventPins(cityEvents, locale),
             ...shown
               .filter((a) => a.lat != null && a.lng != null)
               .map((a) => ({
@@ -384,15 +416,14 @@ export default function CityActivities() {
               })),
           ]}
           onOpen={(id) => {
-            const url =
-              parties.find((e) => `event-${e.slug}` === id)?.url ??
-              shown.find((x) => x.slug === id)?.url;
+            if (openEventPin(id, cityEvents)) return;
+            const url = shown.find((x) => x.slug === id)?.url;
             if (url) void Linking.openURL(url);
           }}
         />
       )}
       {view === "list" &&
-        parties.map((e) => <EventCard key={e.slug} event={e} />)}
+        cityEvents.map((e) => <EventCard key={e.slug} event={e} />)}
       {view === "list" &&
         shown.map((a) => {
           const km = distances.get(a.slug);
@@ -470,8 +501,12 @@ export default function CityActivities() {
             </Card>
           );
         })}
-      {shown.length === 0 ? (
-        <Card title={l.noResults} body={l.noResultsText} />
+      {count === 0 ? (
+        eventsOnly ? (
+          <Card title={messages.events.empty} />
+        ) : (
+          <Card title={l.noResults} body={l.noResultsText} />
+        )
       ) : null}
       <Text style={{ color: colors.muted, fontSize: 13 }}>{l.pricesNote}</Text>
 
@@ -637,7 +672,7 @@ export default function CityActivities() {
                     <Text
                       style={{ color: colors["on-fill"], fontWeight: "700" }}
                     >
-                      {l.cityCount(shown.length)}
+                      {l.cityCount(count)}
                     </Text>
                   </Pressable>
                 </ScrollView>

@@ -1,5 +1,6 @@
 import { getDb, schema } from "@swoli/db";
-import { and, count, eq, gte, sql } from "drizzle-orm";
+import { and, count, eq, gte, lt, sql } from "drizzle-orm";
+import type { NormalizedEvent } from "./events/normalize.ts";
 import type { NormalizedMeeting } from "./normalize.ts";
 
 const BATCH = 400;
@@ -141,4 +142,68 @@ export async function upsertHealthTopics(
         fetchedAt: sql`now()`,
       },
     });
+}
+
+/** Inserts new events and updates existing ones, refreshing `last_seen_at`. */
+export async function upsertEvents(rows: NormalizedEvent[]): Promise<void> {
+  if (rows.length === 0) return;
+  const e = schema.events;
+  // A page boundary can repeat an entry, and one statement cannot update the same row twice.
+  const unique = [...new Map(rows.map((r) => [r.sourceId, r])).values()];
+  await getDb()
+    .insert(e)
+    .values(unique.map((r) => ({ ...r, lastSeenAt: sql`now()` })))
+    .onConflictDoUpdate({
+      target: [e.source, e.sourceId],
+      set: {
+        addiction: sql`excluded.addiction`,
+        kind: sql`excluded.kind`,
+        city: sql`excluded.city`,
+        title: sql`excluded.title`,
+        organization: sql`excluded.organization`,
+        startsAt: sql`excluded.starts_at`,
+        endsAt: sql`excluded.ends_at`,
+        timezone: sql`excluded.timezone`,
+        allDay: sql`excluded.all_day`,
+        locationName: sql`excluded.location_name`,
+        address: sql`excluded.address`,
+        latitude: sql`excluded.latitude`,
+        longitude: sql`excluded.longitude`,
+        online: sql`excluded.online`,
+        sourceUrl: sql`excluded.source_url`,
+        lastSeenAt: sql`now()`,
+      },
+    });
+}
+
+/** Removes a feed's events that were not in the latest successful fetch. */
+export async function removeStaleEvents(
+  source: string,
+  runStart: Date,
+): Promise<number> {
+  const e = schema.events;
+  const result = await getDb()
+    .delete(e)
+    .where(and(eq(e.source, source), lt(e.lastSeenAt, runStart)));
+  return result.rowCount ?? 0;
+}
+
+/** The coordinates a feed already has, by address, so they are not looked up again. */
+export async function storedEventPoints(
+  source: string,
+): Promise<[string, { latitude: number; longitude: number }][]> {
+  const e = schema.events;
+  const rows = await getDb()
+    .select({
+      address: e.address,
+      latitude: e.latitude,
+      longitude: e.longitude,
+    })
+    .from(e)
+    .where(eq(e.source, source));
+  return rows.flatMap(({ address, latitude, longitude }) =>
+    address && latitude != null && longitude != null
+      ? [[address, { latitude, longitude }]]
+      : [],
+  );
 }

@@ -1,8 +1,16 @@
+import type { AddictionSlug } from "@swoli/db";
 import type { LocalizedText } from "./types.ts";
+
+export type EventKind =
+  "marathon" | "party" | "convention" | "workshop" | "social";
 
 export interface SoberEvent {
   slug: string;
-  kind: "marathon" | "party";
+  kind: EventKind;
+  /** Absent = relevant to every topic. */
+  topic?: AddictionSlug;
+  /** IANA time zone of the event. */
+  timezone: string;
   /** An `ActivityCity` slug. */
   city: string;
   name: LocalizedText;
@@ -13,11 +21,13 @@ export interface SoberEvent {
   end: string;
   /** Hand-written, so no date formatting on either client. */
   when: LocalizedText;
-  summary: LocalizedText;
+  summary?: LocalizedText;
   /** Omitted when the source states none. */
   cost?: LocalizedText;
   place?: { name: string; address: string; lat: number; lng: number };
   online?: { url: string; meetingId: string; passcode?: string };
+  /** Online, with no join details here. */
+  isOnline?: boolean;
   /** The source flyer or ticket page. */
   url: string;
 }
@@ -28,6 +38,8 @@ const BKI =
 
 const nassau = {
   city: "new-york",
+  topic: "alcohol",
+  timezone: "America/New_York",
   kind: "marathon",
   organization: "Nassau Intergroup",
   summary: {
@@ -50,6 +62,8 @@ const nassau = {
 
 const greenwood = {
   city: "new-york",
+  topic: "alcohol",
+  timezone: "America/New_York",
   kind: "marathon",
   organization: "Greenwood Group and District 412",
   summary: {
@@ -70,6 +84,8 @@ export const EVENTS: readonly SoberEvent[] = [
     slug: "ofh-christmas-alkathon",
     kind: "marathon",
     city: "new-york",
+    topic: "alcohol",
+    timezone: "America/New_York",
     name: {
       en: "Christmas Day Alkathon",
       es: "Alkathon del día de Navidad",
@@ -95,6 +111,8 @@ export const EVENTS: readonly SoberEvent[] = [
     slug: "hastings-holiday-marathon",
     kind: "marathon",
     city: "new-york",
+    topic: "alcohol",
+    timezone: "America/New_York",
     name: { en: "Holiday Marathon", es: "Maratón navideño" },
     organization: "Hastings Lighten Up",
     start: "2026-12-25T09:30:00-05:00",
@@ -116,6 +134,8 @@ export const EVENTS: readonly SoberEvent[] = [
     slug: "mamaroneck-alcathon",
     kind: "marathon",
     city: "new-york",
+    topic: "alcohol",
+    timezone: "America/New_York",
     name: { en: "Holiday Alcathon", es: "Alcathon navideño" },
     organization: "Mamaroneck Group",
     start: "2026-12-24T22:00:00-05:00",
@@ -162,6 +182,8 @@ export const EVENTS: readonly SoberEvent[] = [
     slug: "turn-it-over-alkathon",
     kind: "marathon",
     city: "new-york",
+    topic: "alcohol",
+    timezone: "America/New_York",
     name: {
       en: "Christmas Alkathon (online)",
       es: "Alkathon de Navidad (en línea)",
@@ -211,6 +233,8 @@ export const EVENTS: readonly SoberEvent[] = [
     slug: "soho-new-years-eve-dance",
     kind: "party",
     city: "new-york",
+    topic: "alcohol",
+    timezone: "America/New_York",
     name: { en: "New Year's Eve Dance", es: "Baile de Nochevieja" },
     organization: "The SoHo Group & NYCYPAA",
     start: "2026-12-31T19:00:00-05:00",
@@ -239,6 +263,7 @@ export const EVENTS: readonly SoberEvent[] = [
     slug: "maze-new-years-eve",
     kind: "party",
     city: "new-york",
+    timezone: "America/New_York",
     name: {
       en: "Alcohol-Free New Year's Eve",
       es: "Nochevieja sin alcohol",
@@ -271,3 +296,7 @@ export function upcomingEvents(
     .filter((e) => Date.parse(e.end) > now.getTime())
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
 }
+
+/** Whether an event belongs under the chosen topic (none chosen = all). */
+export const forTopic = (e: SoberEvent, topic: string | null) =>
+  !topic || !e.topic || e.topic === topic;

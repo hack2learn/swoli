@@ -6,3 +6,4 @@ export * from "./queries.ts";
 export * from "./health.ts";
 export * as schema from "./schema.ts";
 export * from "./accounts.ts";
+export * from "./events.ts";

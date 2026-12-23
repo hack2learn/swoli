@@ -1,6 +1,13 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import MeetingCard from "../../../components/MeetingCard.astro";
+import EventCard from "../../../components/EventCard.astro";
+import { forTopic, upcomingEvents } from "@swoli/resources";
+import {
+  eventPoints,
+  eventsForMeetingSearch,
+  getEvents,
+} from "../../../lib/events.ts";
 import MeetingFinderForm from "../../../components/MeetingFinderForm.astro";
 import MeetingMap from "../../../components/MeetingMap.tsx";
 import BackToTop from "../../../components/BackToTop.astro";
@@ -58,11 +65,14 @@ const languageChoices = languageCounts
   .sort((a, b) => Number(b.mine) - Number(a.mine));
 const basePath = localePath(locale, "/meetings");
 
+// The "Events" chip: every upcoming meeting marathon instead of a search.
+const eventsOnly = Astro.url.searchParams.get("events") === "1";
 let query = parseFinderQuery(Astro.url.searchParams);
 let placeNotFound = false;
 
 // A typed place becomes a point once, on the server, and the address is then shareable.
 if (
+  !eventsOnly &&
   query.place &&
   query.lat == null &&
   query.venue !== "online" &&
@@ -80,7 +90,8 @@ if (
 
 // A typed text that is not a place is tried as a meeting name.
 const nameMode = query.place !== "" && (query.byName || placeNotFound);
-const wantsResults = nameMode || query.lat != null || query.venue === "online";
+const wantsResults =
+  !eventsOnly && (nameMode || query.lat != null || query.venue === "online");
 const topic = addictions.find((a) => a.slug === topicSlug);
 const topicName = topic
   ? addictionName(messages, topic.slug, topic.name)
@@ -88,8 +99,6 @@ const topicName = topic
 
 const paging = parsePaging(Astro.url.searchParams);
 const mapKey = process.env.MAP_API_KEY ?? "";
-const showMap =
-  Boolean(mapKey) && query.lat != null && query.venue !== "online" && !nameMode;
 
 let results: MeetingSummary[] = [];
 let total = 0;
@@ -138,8 +147,33 @@ if (wantsResults) {
   }
 }
 
+// Meeting marathons go above the meetings, on the first page.
+let events: Awaited<ReturnType<typeof getEvents>> = [];
+if (eventsOnly) {
+  events = upcomingEvents(await getEvents()).filter(
+    (e) => e.kind === "marathon" && forTopic(e, topicSlug),
+  );
+} else if (wantsResults && paging.page === 1) {
+  events = eventsForMeetingSearch(
+    await getEvents(),
+    query,
+    topicSlug,
+    visitor,
+    nameMode,
+  );
+}
+const pins = eventPoints(events, locale, (e) =>
+  localePath(locale, `/events/${e.city}#event-${e.slug}`),
+);
+const showMap =
+  Boolean(mapKey) &&
+  (eventsOnly
+    ? pins.length > 0
+    : query.lat != null && query.venue !== "online" && !nameMode);
+
 // Not a place and no meeting name matches (unknown while the search is down).
-const notFound = placeNotFound && !unavailable && total === 0;
+const notFound =
+  placeNotFound && !unavailable && total === 0 && events.length === 0;
 const pages = pageCount(total, paging.size);
 // A page number past the end (an old link, or fewer matches than before) goes to the last page.
 if (total > 0 && results.length === 0 && paging.page > pages) {
@@ -174,6 +208,16 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
     <h1>{section.title}</h1>
     <p class="lead">{section.summary}</p>
 
+    <p>
+      <a
+        class:list={["chip", eventsOnly && "is-current"]}
+        href={eventsOnly ? basePath : `${basePath}?events=1`}
+        aria-current={eventsOnly ? "page" : undefined}
+      >
+        {messages.events.filter}
+      </a>
+    </p>
+
     <MeetingFinderForm query={query} unit={unit} languages={languageChoices} />
 
     {notFound && (
@@ -187,7 +231,7 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
       </p>
     )}
 
-    {!wantsResults && (
+    {!wantsResults && !eventsOnly && (
       <div class="finder-start">
         <p>{f.startPrompt}</p>
         <div class="finder-buttons">
@@ -202,6 +246,44 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
           </a>
         </div>
       </div>
+    )}
+
+    {eventsOnly && events.length === 0 && (
+      <p class="notice">{messages.events.empty}</p>
+    )}
+    {eventsOnly && events.length > 0 && (
+      <section
+        class:list={["finder-results", { "with-map": showMap }]}
+        aria-label={messages.events.filter}
+      >
+        <div class="results-list">
+          <ul class="meeting-list">
+            {events.map((event) => (
+              <li>
+                <EventCard event={event} locale={locale} />
+              </li>
+            ))}
+          </ul>
+        </div>
+        {showMap && (
+          <aside class="results-map">
+            <MeetingMap
+              client:only="react"
+              apiKey={mapKey}
+              region={process.env.MAP_REGION ?? "us-east-1"}
+              center={null}
+              eventPins={pins}
+              searchPath={searchPath}
+              radii={[...RADII_KM]}
+              labels={{
+                map: messages.events.mapLabel,
+                searchHere: f.searchHere,
+                details: f.viewDetails,
+              }}
+            />
+          </aside>
+        )}
+      </section>
     )}
 
     {wantsResults && !unavailable && !notFound && (
@@ -257,7 +339,7 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
               </form>
             </div>
 
-            {results.length === 0 && (
+            {results.length === 0 && events.length === 0 && (
               <div class="notice">
                 <p>
                   {topicName
@@ -281,6 +363,11 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
             )}
 
             <ul class="meeting-list">
+              {events.map((event) => (
+                <li>
+                  <EventCard event={event} locale={locale} />
+                </li>
+              ))}
               {results.map((meeting) => (
                 <MeetingCard meeting={meeting} unit={unit} />
               ))}
@@ -334,6 +421,7 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
                 region={process.env.MAP_REGION ?? "us-east-1"}
                 center={center}
                 pointsUrl={pointsUrl}
+                eventPins={pins}
                 searchPath={searchPath}
                 radii={[...RADII_KM]}
                 labels={{

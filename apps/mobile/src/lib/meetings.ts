@@ -1,3 +1,4 @@
+import type { SoberEvent } from "@swoli/resources";
 import { authHeaders } from "./account";
 import { API_ORIGIN } from "./origin";
 
@@ -50,6 +51,8 @@ export interface SearchResult {
   byName: boolean;
   /** Up to 5 meetings whose name contains `q`, shown above the place results. */
   named: { meetings: Meeting[]; total: number } | null;
+  /** Meeting marathons that answer the search, on the first page. Older servers omit it. */
+  events?: SoberEvent[];
 }
 
 export async function searchMeetings(body: SearchBody): Promise<SearchResult> {

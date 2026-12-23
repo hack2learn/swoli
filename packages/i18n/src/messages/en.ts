@@ -85,10 +85,10 @@ export const en: Messages = {
     },
     events: {
       card: "Events",
-      cardText: "Holiday meeting marathons and sober New Year's Eve parties.",
+      cardText: "Meeting marathons, sober parties and gatherings.",
       title: "Events",
       summary:
-        "Holiday AA marathons and sober celebrations around New York. Events disappear once they end.",
+        "Meeting marathons, sober parties and gatherings. Events disappear once they end.",
     },
     stories: {
       card: "Stories",
@@ -100,14 +100,22 @@ export const en: Messages = {
   },
   events: {
     label: "Event",
-    marathon: "Meeting marathon",
-    party: "Sober party",
+    kinds: {
+      marathon: "Meeting marathon",
+      party: "Sober party",
+      convention: "Convention",
+      workshop: "Workshop",
+      social: "Social",
+    },
+    filter: "Events",
+    count: (n) => (n === 1 ? "1 event" : `${n} events`),
+    cities: "Cities with events",
     cost: "Cost",
     meetingId: "Meeting ID",
     passcode: "Passcode",
     joinOnline: "Join online",
     website: "Event details",
-    empty: "No upcoming events right now.",
+    empty: "There are currently no events.",
     mapLabel: "Map of events",
     confirm:
       "Times and prices can change. Check with the organizer before you go.",

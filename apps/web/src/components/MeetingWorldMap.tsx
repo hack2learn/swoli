@@ -8,6 +8,8 @@ import type {
   Marker,
 } from "maplibre-gl";
 import { countAreas, polygonBounds, type Area } from "../lib/map-areas.ts";
+import { addEventMarkers } from "../lib/event-marker.ts";
+import type { ActivityMapPoint } from "./ActivityMap.tsx";
 
 /** [lng, lat, meetings at that place, one meeting's id], as sent by /api/meeting-places. */
 export type MeetingPlace = [number, number, number, number];
@@ -21,6 +23,8 @@ interface Props {
   basePath: string;
   /** Which of an area's names the heat map shows. */
   locale: "en" | "es";
+  /** Meeting marathons, drawn as diamond pins on both views. */
+  eventPins: ActivityMapPoint[];
   // "{n}" and "{name}" mark where values go (functions cannot be passed to the browser).
   labels: {
     map: string;
@@ -64,6 +68,7 @@ export default function MeetingWorldMap({
   placesUrl,
   basePath,
   locale,
+  eventPins,
   labels,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
@@ -108,6 +113,8 @@ export default function MeetingWorldMap({
         new maplibre.NavigationControl({ showCompass: false }),
         "top-right",
       );
+
+      addEventMarkers(maplibre, map, eventPins);
 
       map.on("load", () => {
         // A round globe on phone-sized screens, a flat map elsewhere.
@@ -409,7 +416,7 @@ export default function MeetingWorldMap({
       cancelled = true;
       remove();
     };
-  }, [apiKey, region, placesUrl, basePath, locale, labels]);
+  }, [apiKey, region, placesUrl, basePath, locale, eventPins, labels]);
 
   return (
     <div className="activity-map is-city">

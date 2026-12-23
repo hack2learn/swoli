@@ -68,8 +68,14 @@ export interface Messages {
   };
   events: {
     label: string;
-    marathon: string;
-    party: string;
+    kinds: Record<
+      "marathon" | "party" | "convention" | "workshop" | "social",
+      string
+    >;
+    /** The chip that shows only events. */
+    filter: string;
+    count: (n: number) => string;
+    cities: string;
     cost: string;
     meetingId: string;
     passcode: string;

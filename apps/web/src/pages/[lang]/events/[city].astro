@@ -1,0 +1,105 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ActivityMap from "../../../components/ActivityMap.tsx";
+import BackToTop from "../../../components/BackToTop.astro";
+import EventCard from "../../../components/EventCard.astro";
+import { findActivityCity, forTopic, localized } from "@swoli/resources";
+import { getMessages, localePath } from "../../../i18n/index.ts";
+import { eventPoints, getEvents } from "../../../lib/events.ts";
+
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
+const l = messages.events;
+const worldPath = localePath(locale, "/events");
+
+const city = findActivityCity(Astro.params.city ?? "");
+if (!city) {
+  return Astro.redirect(worldPath, 302);
+}
+
+const cityName = localized(city.name, locale);
+const base = localePath(locale, `/events/${city.slug}`);
+const all = (await getEvents()).filter(
+  (e) => e.city === city.slug && forTopic(e, Astro.locals.addiction),
+);
+const kinds = [...new Set(all.map((e) => e.kind))];
+const kind = kinds.find((k) => k === Astro.url.searchParams.get("kind"));
+const events = kind ? all.filter((e) => e.kind === kind) : all;
+
+const apiKey = process.env.MAP_API_KEY;
+const region = process.env.MAP_REGION ?? "us-east-1";
+---
+
+<Base
+  title={`${cityName} · ${messages.sections.events.title}`}
+  description={messages.sections.events.summary}
+>
+  <div class="wrap page-wide activities-page city-page">
+    <p class="crumb">
+      <a href={worldPath}>← {messages.activities.backToWorld}</a>
+    </p>
+
+    <header class="activities-hero city-hero">
+      <p class="activity-kicker">{messages.sections.events.title}</p>
+      <h1>{cityName}</h1>
+      <p class="lead">{messages.sections.events.summary}</p>
+    </header>
+
+    {all.length === 0 ? (
+      <p class="notice">{l.empty}</p>
+    ) : (
+      <>
+        {apiKey ? (
+          <div class="activity-map-panel">
+            <ActivityMap
+              client:only="react"
+              apiKey={apiKey}
+              region={region}
+              mode="city"
+              center={city.center}
+              zoom={city.zoom}
+              points={eventPoints(events, locale)}
+              labels={{
+                map: l.mapLabel,
+                details: messages.activities.seeDetails,
+              }}
+            />
+          </div>
+        ) : (
+          <p class="notice">{messages.activities.mapKeyMissing}</p>
+        )}
+
+        <div
+          class="activity-cats"
+          role="group"
+          aria-label={messages.activities.category}
+        >
+          <a
+            class:list={["chip", !kind && "is-current"]}
+            href={base}
+            aria-current={!kind ? "page" : undefined}
+          >
+            {messages.activities.all}
+          </a>
+          {kinds.map((k) => (
+            <a
+              class:list={["chip", kind === k && "is-current"]}
+              href={`${base}?kind=${k}`}
+              aria-current={kind === k ? "page" : undefined}
+            >
+              {l.kinds[k]}
+            </a>
+          ))}
+        </div>
+
+        <div class="activity-list">
+          {events.map((event) => (
+            <EventCard event={event} locale={locale} />
+          ))}
+        </div>
+        <p class="muted">{l.confirm}</p>
+      </>
+    )}
+  </div>
+  <BackToTop />
+</Base>

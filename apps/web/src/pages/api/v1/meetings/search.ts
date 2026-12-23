@@ -3,6 +3,7 @@ import { databaseConfigured, describeDbError } from "@swoli/db";
 import { isLocale } from "../../../../i18n/locales.ts";
 import { visitorLanguages } from "../../../../lib/format.ts";
 import { geocodePlace } from "../../../../lib/geocode.ts";
+import { eventsForMeetingSearch, getEvents } from "../../../../lib/events.ts";
 import { cachedSearchMeetings } from "../../../../lib/meeting-search.ts";
 import {
   parseFinderQuery,
@@ -26,8 +27,9 @@ const PAGE_SIZE = 25;
 /**
  * Meeting search for the mobile app. POST, so the place and coordinates stay in the body and never reach
  * access logs. Body: { ui, topic, q, by, lat, lng, r, day[], when, venue, for, lang, fmt[], now, page }. Nothing is stored or logged.
- * Response: { meetings, total, place, pageSize, byName, named }. A `q` that is not a place (or `by: "name"`) searches meeting
+ * Response: { meetings, total, place, pageSize, byName, named, events }. A `q` that is not a place (or `by: "name"`) searches meeting
  * names instead (`byName`); otherwise `named` holds up to 5 meetings whose name contains `q`, on the first page.
+ * `events` holds the meeting marathons that answer the search, on the first page.
  */
 export const POST: APIRoute = async ({ request, locals }) => {
   let body: Record<string, unknown>;
@@ -111,6 +113,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
       pageSize: PAGE_SIZE,
       byName: byName && result.total > 0,
       named,
+      events:
+        page === 0
+          ? eventsForMeetingSearch(
+              await getEvents(),
+              query,
+              topic,
+              visitor,
+              byName,
+            )
+          : [],
     });
   } catch (error) {
     console.error("App meeting search failed", describeDbError(error));

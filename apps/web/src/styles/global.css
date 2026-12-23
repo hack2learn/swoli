@@ -2851,3 +2851,27 @@ h3,
   border-width: 2px;
   background: var(--green);
 }
+
+/* Event map pin: a diamond (turned square) with an upright star. */
+.event-pin {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.event-pin::before {
+  content: "";
+  position: absolute;
+  inset: 0.25rem;
+  background: var(--amber-bg);
+  border: 2px solid var(--amber-text);
+  rotate: 45deg;
+}
+.event-pin span {
+  position: relative;
+  color: var(--amber-text);
+  font-size: 1rem;
+  line-height: 1;
+}

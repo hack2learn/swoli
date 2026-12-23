@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EVENTS, upcomingEvents } from "./events.ts";
+import { EVENTS, forTopic, upcomingEvents } from "./events.ts";
 
 describe("events", () => {
   it("has well-formed entries", () => {
@@ -33,5 +33,14 @@ describe("events", () => {
     expect(
       upcomingEvents(EVENTS, new Date("2027-01-02T12:00:00-05:00")),
     ).toEqual([]);
+  });
+
+  it("matches a topic, and events without one match every topic", () => {
+    const aa = EVENTS.find((e) => e.topic === "alcohol")!;
+    const any = EVENTS.find((e) => !e.topic)!;
+    expect(forTopic(aa, null)).toBe(true);
+    expect(forTopic(aa, "alcohol")).toBe(true);
+    expect(forTopic(aa, "gambling")).toBe(false);
+    expect(forTopic(any, "gambling")).toBe(true);
   });
 });

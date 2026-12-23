@@ -3,6 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // The map draws in a background worker; the bundler needs to be told where its file is.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
+import { addEventMarkers } from "../lib/event-marker.ts";
 
 export interface ActivityMapPoint {
   id: string;
@@ -13,6 +14,8 @@ export interface ActivityMapPoint {
   lng: number;
   lat: number;
   href: string;
+  /** Drawn as a diamond event pin, outside the round pins and their clusters. */
+  event?: boolean;
 }
 
 interface Props {
@@ -218,18 +221,26 @@ export default function ActivityMap({
 
         (map.getSource("activities") as GeoJSONSource).setData({
           type: "FeatureCollection",
-          features: points.map((p) => ({
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [p.lng, p.lat] },
-            properties: {
-              id: p.id,
-              name: p.name,
-              detail: p.detail,
-              href: p.href,
-              count: p.count == null ? "" : String(p.count),
-            },
-          })),
+          features: points
+            .filter((p) => !p.event)
+            .map((p) => ({
+              type: "Feature",
+              geometry: { type: "Point", coordinates: [p.lng, p.lat] },
+              properties: {
+                id: p.id,
+                name: p.name,
+                detail: p.detail,
+                href: p.href,
+                count: p.count == null ? "" : String(p.count),
+              },
+            })),
         });
+
+        addEventMarkers(
+          maplibre,
+          map,
+          points.filter((p) => p.event),
+        );
 
         if (points.length > 1) {
           const bounds = new maplibre.LngLatBounds();

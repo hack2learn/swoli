@@ -211,3 +211,37 @@ export const usedChallenges = pgTable("used_challenges", {
   id: text("id").primaryKey(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+/** Dated events imported from intergroup calendars. */
+export const events = pgTable(
+  "events",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    /** The feed it came from, for example "nassau". Deleting is scoped to one source. */
+    source: text("source").notNull(),
+    sourceId: text("source_id").notNull(),
+    addiction: text("addiction").notNull(),
+    kind: text("kind").notNull(),
+    /** An `ActivityCity` slug. */
+    city: text("city").notNull(),
+    title: text("title").notNull(),
+    organization: text("organization").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    timezone: text("timezone").notNull(),
+    allDay: boolean("all_day").notNull().default(false),
+    locationName: text("location_name"),
+    address: text("address"),
+    latitude: doublePrecision("latitude"),
+    longitude: doublePrecision("longitude"),
+    online: boolean("online").notNull().default(false),
+    sourceUrl: text("source_url").notNull(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("events_source_uq").on(t.source, t.sourceId),
+    index("events_ends_idx").on(t.endsAt),
+  ],
+);

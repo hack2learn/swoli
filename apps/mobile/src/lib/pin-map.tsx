@@ -10,6 +10,8 @@ export interface Pin {
   title: string;
   description?: string;
   color?: string;
+  /** Drawn as a diamond, outside the clusters. */
+  event?: boolean;
 }
 
 /** A map of pins, fitted to show them all. Taps on a pin's callout call onOpen. */
@@ -25,7 +27,7 @@ export function PinMap({
   minSpan?: number;
   onOpen?: (id: string) => void;
 }) {
-  const { dark, colors } = useApp();
+  const { dark, colors, messages } = useApp();
   const map = useRef<MapView>(null);
   const [view, setView] = useState<Region | null>(null);
   const lats = pins.map((p) => p.lat);
@@ -41,7 +43,21 @@ export function PinMap({
     longitudeDelta: Math.max((maxLng - minLng) * 1.8, minSpan),
   };
   const current = view ?? region;
-  const groups = useMemo(() => cluster(pins, current), [pins, current]);
+  const groups = useMemo(
+    () =>
+      cluster(
+        pins.filter((p) => !p.event),
+        current,
+      ),
+    [pins, current],
+  );
+  // Events at the same spot share one pin.
+  const spots = [
+    ...Map.groupBy(
+      pins.filter((p) => p.event),
+      (p) => `${p.lat},${p.lng}`,
+    ),
+  ];
   if (pins.length === 0) return null;
   return (
     <View style={[styles.wrap, { height }]}>
@@ -99,6 +115,42 @@ export function PinMap({
             </Marker>
           ),
         )}
+        {spots.map(([key, list]) => {
+          const first = list[0]!;
+          const title =
+            list.length === 1
+              ? first.title
+              : messages.events.count(list.length);
+          return (
+            <Marker
+              key={`e-${key}`}
+              coordinate={{ latitude: first.lat, longitude: first.lng }}
+              title={title}
+              description={
+                list.length === 1
+                  ? first.description
+                  : list.map((p) => p.title).join(", ")
+              }
+              accessibilityLabel={title}
+              onCalloutPress={() => onOpen?.(first.id)}
+            >
+              <View style={styles.diamondBox}>
+                <View
+                  style={[
+                    styles.diamond,
+                    {
+                      backgroundColor: colors["amber-bg"],
+                      borderColor: colors["amber-text"],
+                    },
+                  ]}
+                />
+                <Text style={{ color: colors["amber-text"], fontSize: 16 }}>
+                  ★
+                </Text>
+              </View>
+            </Marker>
+          );
+        })}
       </MapView>
     </View>
   );
@@ -134,6 +186,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 2,
     borderColor: "#ffffff",
+  },
+  diamondBox: {
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  diamond: {
+    position: "absolute",
+    width: 24,
+    height: 24,
+    borderWidth: 2,
+    transform: [{ rotate: "45deg" }],
   },
   count: { color: "#ffffff", fontWeight: "800", fontSize: 14 },
 });

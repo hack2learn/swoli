@@ -2,7 +2,7 @@
 import { localized, type SoberEvent } from "@swoli/resources";
 import ActivityMap from "./ActivityMap.tsx";
 import DirectionsLinks from "./DirectionsLinks.astro";
-import { getMessages } from "../i18n/index.ts";
+import { addictionName, getMessages } from "../i18n/index.ts";
 import { directionsLinks } from "../lib/links.ts";
 
 interface Props {
@@ -19,8 +19,14 @@ const { place, online } = event;
 
 <article class="activity-card is-event" id={`event-${event.slug}`}>
   <div class="activity-card-top">
-    <span class="event-label">{l.label}</span>
-    <span class="activity-price">{l[event.kind]}</span>
+    <span class="event-label">
+      {l.label} · {l.kinds[event.kind]}
+    </span>
+    {event.topic && (
+      <span class="activity-price">
+        {addictionName(messages, event.topic, event.topic)}
+      </span>
+    )}
   </div>
 
   <h3>{localized(event.name, locale)}</h3>
@@ -28,7 +34,9 @@ const { place, online } = event;
   <p>
     <strong>{localized(event.when, locale)}</strong>
   </p>
-  <p class="activity-summary">{localized(event.summary, locale)}</p>
+  {event.summary && (
+    <p class="activity-summary">{localized(event.summary, locale)}</p>
+  )}
   {event.cost && (
     <p>
       {l.cost}: {localized(event.cost, locale)}
@@ -57,6 +65,7 @@ const { place, online } = event;
               lng: place.lng,
               lat: place.lat,
               href: directionsLinks(place.lat, place.lng).google,
+              event: true,
             },
           ]}
           labels={{
@@ -68,6 +77,8 @@ const { place, online } = event;
       <DirectionsLinks links={directionsLinks(place.lat, place.lng)} />
     </>
   )}
+
+  {!place && (online || event.isOnline) && <p>{messages.finder.online}</p>}
 
   {online && (
     <p>
