@@ -89,9 +89,11 @@ export const es: Messages = {
     },
     events: {
       card: "Eventos",
-      cardText: "Encuentros, talleres y celebraciones cerca de ti o en línea.",
+      cardText:
+        "Maratones de reuniones navideñas y fiestas de Nochevieja sin alcohol.",
       title: "Eventos",
-      summary: "Encuentros y talleres publicados por la comunidad.",
+      summary:
+        "Maratones navideños de AA y celebraciones sin alcohol en Nueva York y alrededores. Los eventos desaparecen al terminar.",
     },
     stories: {
       card: "Historias",
@@ -100,6 +102,20 @@ export const es: Messages = {
       summary:
         "Experiencias compartidas por personas en recuperación, de forma anónima si lo prefieren.",
     },
+  },
+  events: {
+    label: "Evento",
+    marathon: "Maratón de reuniones",
+    party: "Fiesta sin alcohol",
+    cost: "Costo",
+    meetingId: "ID de reunión",
+    passcode: "Código",
+    joinOnline: "Unirse en línea",
+    website: "Detalles del evento",
+    empty: "No hay eventos próximos por ahora.",
+    mapLabel: "Mapa de eventos",
+    confirm:
+      "Los horarios y precios pueden cambiar. Confirma con la organización antes de ir.",
   },
   finder: {
     placeLabel: "Ciudad, dirección o nombre de reunión",

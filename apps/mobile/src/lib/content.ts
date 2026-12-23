@@ -4,6 +4,7 @@ import {
   ACTIVITY_CITIES,
   COPING_GUIDES,
   EMERGENCY_NUMBERS,
+  EVENTS,
   THERAPIES,
 } from "@swoli/resources";
 
@@ -18,6 +19,7 @@ export interface Content {
   activityCities: typeof ACTIVITY_CITIES;
   copingGuides: typeof COPING_GUIDES;
   therapies: typeof THERAPIES;
+  events: typeof EVENTS;
   emergencyNumbers: typeof EMERGENCY_NUMBERS;
 }
 
@@ -29,6 +31,7 @@ export const BUNDLED: Content = {
   activityCities: ACTIVITY_CITIES,
   copingGuides: COPING_GUIDES,
   therapies: THERAPIES,
+  events: EVENTS,
   emergencyNumbers: EMERGENCY_NUMBERS,
 };
 
@@ -43,6 +46,7 @@ export function isValidContent(value: unknown): value is Content {
     Array.isArray(c.activityCities) &&
     Array.isArray(c.copingGuides) &&
     Array.isArray(c.therapies) &&
+    Array.isArray(c.events) &&
     Array.isArray(c.emergencyNumbers)
   );
 }

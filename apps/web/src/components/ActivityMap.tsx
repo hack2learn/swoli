@@ -23,6 +23,8 @@ interface Props {
   zoom: number;
   points: ActivityMapPoint[];
   labels: { map: string; details: string };
+  /** A map of one card's place: it ignores the page's focus and fit events. */
+  still?: boolean;
 }
 
 const BOLD_FONT = ["Amazon Ember Bold,Noto Sans Bold"];
@@ -60,6 +62,7 @@ export default function ActivityMap({
   zoom,
   points,
   labels,
+  still = false,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -308,6 +311,7 @@ export default function ActivityMap({
 
   // Listen for card clicks to pan map to that pin
   useEffect(() => {
+    if (still) return;
     // Use a wrapper that always has access to current mapRef and focusedRef
     const handleFocusActivity = (
       event: Event & { detail?: { id: string; lat: number; lng: number } },
@@ -390,7 +394,7 @@ export default function ActivityMap({
         true,
       );
     };
-  }, []);
+  }, [still]);
 
   return (
     <div

@@ -66,6 +66,19 @@ export interface Messages {
     events: SectionText;
     stories: SectionText;
   };
+  events: {
+    label: string;
+    marathon: string;
+    party: string;
+    cost: string;
+    meetingId: string;
+    passcode: string;
+    joinOnline: string;
+    website: string;
+    empty: string;
+    mapLabel: string;
+    confirm: string;
+  };
   finder: {
     placeLabel: string;
     placePlaceholder: string;

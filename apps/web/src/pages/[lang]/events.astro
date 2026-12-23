@@ -1,14 +1,72 @@
 ---
 import Base from "../../layouts/Base.astro";
-import ComingSoon from "../../components/ComingSoon.astro";
+import ActivityMap from "../../components/ActivityMap.tsx";
+import BackToTop from "../../components/BackToTop.astro";
+import EventCard from "../../components/EventCard.astro";
+import { EVENTS, localized, upcomingEvents } from "@swoli/resources";
 import { getMessages } from "../../i18n/index.ts";
 
-const messages = getMessages(Astro.locals.locale);
+const locale = Astro.locals.locale;
+const messages = getMessages(locale);
+const l = messages.events;
+const { title, summary } = messages.sections.events;
+const events = upcomingEvents(EVENTS);
+
+const apiKey = process.env.MAP_API_KEY;
+const region = process.env.MAP_REGION ?? "us-east-1";
+
+const mapPoints = events.flatMap((event) =>
+  event.place
+    ? [
+        {
+          id: `event-${event.slug}`,
+          name: localized(event.name, locale),
+          detail: localized(event.when, locale),
+          lng: event.place.lng,
+          lat: event.place.lat,
+          href: `#event-${event.slug}`,
+        },
+      ]
+    : [],
+);
 ---
 
-<Base
-  title={messages.sections.events.title}
-  description={messages.sections.events.summary}
->
-  <ComingSoon section="events" />
+<Base title={title} description={summary}>
+  <div class="wrap page-wide activities-page">
+    <h1>{title}</h1>
+    <p class="lead">{summary}</p>
+
+    {events.length === 0 ? (
+      <p class="notice">{l.empty}</p>
+    ) : (
+      <>
+        {apiKey ? (
+          <div class="activity-map-panel">
+            <ActivityMap
+              client:only="react"
+              apiKey={apiKey}
+              region={region}
+              mode="city"
+              center={[-73.9, 40.75]}
+              zoom={9}
+              points={mapPoints}
+              labels={{
+                map: l.mapLabel,
+                details: messages.activities.seeDetails,
+              }}
+            />
+          </div>
+        ) : (
+          <p class="notice">{messages.activities.mapKeyMissing}</p>
+        )}
+        <div class="activity-list">
+          {events.map((event) => (
+            <EventCard event={event} locale={locale} />
+          ))}
+        </div>
+        <p class="muted">{l.confirm}</p>
+      </>
+    )}
+  </div>
+  <BackToTop />
 </Base>

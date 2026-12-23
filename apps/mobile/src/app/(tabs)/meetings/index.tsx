@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
+import { upcomingEvents } from "@swoli/resources";
 import { Heart } from "../../../lib/heart";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
@@ -100,7 +101,7 @@ const T = {
 };
 
 export default function Meetings() {
-  const { locale, topic, colors, dark } = useApp();
+  const { locale, topic, colors, dark, content, messages } = useApp();
   const { solid } = useAccessibility();
   const t = locale === "es" ? T.es : T.en;
   const [q, setQ] = useState("");
@@ -245,6 +246,13 @@ export default function Meetings() {
   return (
     <Screen title={locale === "es" ? "Reuniones" : "Meetings"} toTop>
       <TopicBanner />
+      {upcomingEvents(content.events).length > 0 ? (
+        <Card
+          title={messages.sections.events.title}
+          body={messages.sections.events.cardText}
+          onPress={() => router.push("/meetings/events")}
+        />
+      ) : null}
       <Glass dark={dark} solid={solid} style={{ gap: 10 }}>
         <View style={styles.searchRow}>
           <TextInput

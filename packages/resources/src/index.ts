@@ -44,6 +44,7 @@ export {
   type Borough,
 } from "./activities.ts";
 export { firstParagraphPreview, htmlToText, sanitizeHtml } from "./sanitize.ts";
+export { EVENTS, upcomingEvents, type SoberEvent } from "./events.ts";
 export {
   PASSAGES,
   PASSAGE_SOURCE,

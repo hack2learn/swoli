@@ -9,5 +9,6 @@ describe("mobile content export", () => {
     expect(a.schemaVersion).toBe(SCHEMA_VERSION);
     expect(a.activities.length).toBeGreaterThan(0);
     expect(a.activityCities.length).toBeGreaterThan(0);
+    expect(a.events.length).toBeGreaterThan(0);
   });
 });
