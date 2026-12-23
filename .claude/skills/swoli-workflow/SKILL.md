@@ -102,8 +102,12 @@ Watch both `CI` and `Deploy staging`, then call the changed page or endpoint on 
 Production (**only when the user asks**):
 
 ```sh
-gh workflow run deploy-prod.yml            # optional: -f ref=<commit on main>
+gh workflow run deploy-prod.yml            # latest main
+gh workflow run deploy-prod.yml -f ref=$(git rev-parse origin/main)   # one commit: the FULL hash
 ```
+
+Never pass a short hash as `ref`: checkout takes it for a branch or tag name and fails with
+`A branch or tag with the name '...' could not be found`, after the user has already approved the run.
 
 It waits for a reviewer. The user approves it in the Actions tab (Review deployments).
 
