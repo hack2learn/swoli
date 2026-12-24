@@ -25,7 +25,7 @@ const topicName = topic ? addictionName(m, topic.slug, topic.name) : null;
 const query = filterQuery(params);
 const health = (await healthEntries(locale, topicSlug)).length;
 const cards = RESOURCE_CATEGORIES.map((c) => {
-  // The daily-readings page always has today's passage, so it is never empty.
+  // The daily-readings page always has today's passage and General reading, so it is never empty.
   const count =
     findResources({
       type: c.types,
@@ -33,7 +33,7 @@ const cards = RESOURCE_CATEGORIES.map((c) => {
       topic: topicSlug,
       language: view.language,
       audience: view.audience,
-    }).length + (c.slug === "daily" ? 1 : 0);
+    }).length + (c.slug === "daily" ? 2 : 0);
   return {
     href: `${localePath(locale, `/resources/${c.slug}`)}${query}`,
     title: l[c.title] as string,

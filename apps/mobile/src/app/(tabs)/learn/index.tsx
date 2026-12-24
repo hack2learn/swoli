@@ -10,6 +10,7 @@ import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { TopicBanner } from "../../../lib/topic-picker";
 import { useSegment } from "../../../lib/tab-bar";
+import { GeneralReadingCard } from "../../../lib/readings";
 
 type Topic = Parameters<typeof therapiesFor>[0];
 
@@ -43,6 +44,7 @@ export default function Learn() {
             onPress={open(x.url)}
           />
         ))}
+      {seg === "daily" && <GeneralReadingCard />}
       {seg !== "coping" &&
         seg !== "therapies" &&
         (() => {

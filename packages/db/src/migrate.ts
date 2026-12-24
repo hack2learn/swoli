@@ -4,11 +4,13 @@ import {
   SecretsManagerClient,
 } from "@aws-sdk/client-secrets-manager";
 import { drizzle } from "drizzle-orm/node-postgres";
+import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { ADDICTIONS } from "./addictions.ts";
+import { GENERAL_DAILY_READINGS } from "./data/daily-readings-general.ts";
 import { FELLOWSHIPS } from "./fellowships.ts";
-import { addictions, fellowships } from "./schema.ts";
+import { addictions, dailyReadings, fellowships } from "./schema.ts";
 
 const IDENTIFIER = /^[a-z_][a-z0-9_]*$/;
 
@@ -116,6 +118,19 @@ export async function handler() {
           },
         });
     }
+
+    await db
+      .insert(dailyReadings)
+      .values(GENERAL_DAILY_READINGS.map((r) => ({ set: "general", ...r })))
+      .onConflictDoUpdate({
+        target: [dailyReadings.set, dailyReadings.day],
+        set: {
+          theme: sql`excluded.theme`,
+          angle: sql`excluded.angle`,
+          quote: sql`excluded.quote`,
+          reflection: sql`excluded.reflection`,
+        },
+      });
 
     return {
       ok: true,

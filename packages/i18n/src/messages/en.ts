@@ -427,6 +427,7 @@ export const en: Messages = {
     helpBannerText: "Emergency numbers and helplines for your country.",
     helpBannerLink: "Help now",
     readingsHeading: "Today's reading",
+    generalReadingHeading: "Reflection for today",
     readingsText:
       "A short passage for today, and links to more daily readings.",
     readNow: "Read today's reading",

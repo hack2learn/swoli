@@ -22,7 +22,7 @@ const chips = RESOURCE_CATEGORIES.map((c) => ({
   slug: c.slug,
   title: l[c.title] as string,
   href: `${localePath(locale, `/resources/${c.slug}`)}${query}`,
-  // The daily-readings page always has today's passage, so it is never empty.
+  // The daily-readings page always has today's passage and General reading, so it is never empty.
   count:
     findResources({
       type: c.types,
@@ -30,7 +30,7 @@ const chips = RESOURCE_CATEGORIES.map((c) => ({
       topic: topicSlug,
       language: view.language,
       audience: view.audience,
-    }).length + (c.slug === "daily" ? 1 : 0),
+    }).length + (c.slug === "daily" ? 2 : 0),
 }));
 chips.splice(chips.length - 1, 0, {
   slug: "coping",
