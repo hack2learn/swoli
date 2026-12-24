@@ -12,14 +12,15 @@ export async function fetchHoustonAAEvents(
   now: Date,
   fetchImpl: typeof fetch = fetch,
 ): Promise<TribeEvent[]> {
-
   // Try the standard Tribe Events API first
   try {
     const events = await fetchTribeEvents(source, now, fetchImpl);
     if (events.length > 0) return events;
   } catch {
     // API unavailable or no events, fall through to calendar page fetch
-    console.info(`Tribe Events API unavailable for ${source.organization}, trying calendar page`);
+    console.info(
+      `Tribe Events API unavailable for ${source.organization}, trying calendar page`,
+    );
   }
 
   // Fall back to fetching the calendar page
@@ -32,7 +33,9 @@ export async function fetchHoustonAAEvents(
   );
 
   if (!calendarResponse.ok) {
-    console.info(`Calendar page unavailable for ${source.organization}: ${calendarResponse.status}`);
+    console.info(
+      `Calendar page unavailable for ${source.organization}: ${calendarResponse.status}`,
+    );
     return [];
   }
 
