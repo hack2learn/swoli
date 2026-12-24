@@ -9,6 +9,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { ADDICTIONS } from "./addictions.ts";
 import { DAILY_READING_SETS } from "./data/daily-readings.ts";
+import { GENERAL_DAILY_READINGS_ES } from "./data/daily-readings-general-es.ts";
 import { FELLOWSHIPS } from "./fellowships.ts";
 import { addictions, dailyReadings, fellowships } from "./schema.ts";
 
@@ -119,10 +120,26 @@ export async function handler() {
         });
     }
 
-    for (const [set, readings] of Object.entries(DAILY_READING_SETS)) {
+    // Spanish general rows reuse the English theme and angle for the same day.
+    const dailySets = [
+      ...Object.entries(DAILY_READING_SETS).map(([set, readings]) => ({
+        set,
+        language: "en",
+        readings,
+      })),
+      {
+        set: "general",
+        language: "es",
+        readings: GENERAL_DAILY_READINGS_ES.map((r, i) => ({
+          ...DAILY_READING_SETS.general[i],
+          ...r,
+        })),
+      },
+    ];
+    for (const { set, language, readings } of dailySets) {
       await db
         .insert(dailyReadings)
-        .values(readings.map((r) => ({ set, language: "en", ...r })))
+        .values(readings.map((r) => ({ set, language, ...r })))
         .onConflictDoUpdate({
           target: [
             dailyReadings.set,
