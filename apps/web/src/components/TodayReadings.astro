@@ -34,6 +34,26 @@ const others = links
 
 <section class="readings" aria-labelledby="readings-heading">
   <h2 id="readings-heading">{m.library.readingsHeading}</h2>
+  {general && reflection && (
+    <figure class="general-reading">
+      <h3>{m.library.generalReadingHeading}</h3>
+      <blockquote class="general-quote" lang="en">
+        <p>{general.quote}</p>
+      </blockquote>
+      <p class="general-reflection" lang="en">
+        {reflection.preview}
+      </p>
+      {reflection.rest && (
+        <details class="general-more">
+          <summary>
+            <span class="when-closed">{m.library.generalReadingMore}</span>
+            <span class="when-open">{m.library.generalReadingLess}</span>
+          </summary>
+          <p lang="en">{reflection.rest}</p>
+        </details>
+      )}
+    </figure>
+  )}
 
   <figure class="passage">
     <blockquote class="general-quote" lang={textLang}>
@@ -56,27 +76,6 @@ const others = links
       {PASSAGE_SOURCE.licenceName}
     </a>
   </p>
-
-  {general && reflection && (
-    <figure class="general-reading">
-      <h3>{m.library.generalReadingHeading}</h3>
-      <blockquote class="general-quote" lang="en">
-        <p>{general.quote}</p>
-      </blockquote>
-      <p class="general-reflection" lang="en">
-        {reflection.preview}
-      </p>
-      {reflection.rest && (
-        <details class="general-more">
-          <summary>
-            <span class="when-closed">{m.library.generalReadingMore}</span>
-            <span class="when-open">{m.library.generalReadingLess}</span>
-          </summary>
-          <p lang="en">{reflection.rest}</p>
-        </details>
-      )}
-    </figure>
-  )}
 
   {others.length > 0 && (
     <div class="more-readings">

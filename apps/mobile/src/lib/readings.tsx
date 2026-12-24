@@ -60,6 +60,7 @@ export function TodayReadings() {
       >
         {m.library.readingsHeading}
       </Text>
+      <GeneralReadingCard />
       <View
         style={[
           styles.card,
@@ -98,7 +99,6 @@ export function TodayReadings() {
           </Pressable>
         </View>
       </View>
-      <GeneralReadingCard />
 
       {others.length > 0 && (
         <>
