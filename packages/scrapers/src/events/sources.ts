@@ -69,6 +69,20 @@ const BOSTON_NA = {
   countryCode: "us",
 } as const;
 
+const HOUSTON_NA = {
+  addiction: "narcotics",
+  city: "houston",
+  region: "TX",
+  countryCode: "us",
+} as const;
+
+const HOUSTON_AA = {
+  addiction: "alcohol",
+  city: "houston",
+  region: "TX",
+  countryCode: "us",
+} as const;
+
 /** WordPress event feeds: The Events Calendar, Chicagoland NA, or Area 30 AA. */
 export const EVENT_SOURCES: readonly EventSource[] = [
   {
@@ -145,5 +159,18 @@ export const EVENT_SOURCES: readonly EventSource[] = [
     organization: "Area 30 Eastern Massachusetts AA",
     baseUrl: "https://aaemass.org",
     feed: "aaemass",
+  },
+  {
+    ...HOUSTON_NA,
+    key: "houstonna",
+    organization: "Houston Area of Narcotics Anonymous",
+    baseUrl: "https://hascona.com",
+  },
+  {
+    ...HOUSTON_AA,
+    key: "houstonaa",
+    organization: "Houston Intergroup AA",
+    baseUrl: "https://aahouston.org",
+    feed: "houstonaa",
   },
 ];
