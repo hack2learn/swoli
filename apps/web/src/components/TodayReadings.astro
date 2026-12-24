@@ -7,7 +7,7 @@ import {
   splitReflection,
 } from "@swoli/resources";
 import { getMessages } from "../i18n/index.ts";
-import { generalReading } from "../lib/readings.ts";
+import { dailyReading } from "../lib/readings.ts";
 
 interface Props {
   /** Also list the daily readings that are on other sites. */
@@ -21,7 +21,7 @@ const m = getMessages(locale);
 const passage = passageForDay();
 // A language we have not translated yet shows the English text, marked as English for screen readers.
 const textLang = passage.text[locale] ? locale : "en";
-const general = await generalReading();
+const general = await dailyReading(Astro.locals.addiction ?? "general");
 const reflection = general && splitReflection(general.reflection);
 
 const others = links
