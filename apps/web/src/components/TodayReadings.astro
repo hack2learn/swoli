@@ -6,6 +6,7 @@ import {
   passageForDay,
 } from "@swoli/resources";
 import { getMessages } from "../i18n/index.ts";
+import { generalReading } from "../lib/readings.ts";
 
 interface Props {
   /** Also list the daily readings that are on other sites. */
@@ -19,6 +20,7 @@ const m = getMessages(locale);
 const passage = passageForDay();
 // A language we have not translated yet shows the English text, marked as English for screen readers.
 const textLang = passage.text[locale] ? locale : "en";
+const general = await generalReading();
 
 const others = links
   ? findResources({ type: "daily", topic: Astro.locals.addiction })
@@ -52,6 +54,18 @@ const others = links
       {PASSAGE_SOURCE.licenceName}
     </a>
   </p>
+
+  {general && (
+    <>
+      <h3>{m.library.generalReadingHeading}</h3>
+      <figure class="general-reading">
+        <blockquote lang="en">
+          <p>{general.quote}</p>
+        </blockquote>
+        <p lang="en">{general.reflection}</p>
+      </figure>
+    </>
+  )}
 
   {others.length > 0 && (
     <div class="more-readings">

@@ -360,11 +360,20 @@ export const PASSAGES: Passage[] = [
   },
 ];
 
-/** The passage for a day. Everyone sees the same one, and it changes at midnight UTC. */
-export function passageForDay(date: Date = new Date()): Passage {
-  const day = Math.floor(
+/** The UTC day number (days since 1970-01-01). Shared by every daily reading. */
+export function utcDayNumber(date: Date): number {
+  return Math.floor(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) /
       86_400_000,
   );
-  return PASSAGES[day % PASSAGES.length]!;
+}
+
+/** The passage for a day. Everyone sees the same one, and it changes at midnight UTC. */
+export function passageForDay(date: Date = new Date()): Passage {
+  return PASSAGES[utcDayNumber(date) % PASSAGES.length]!;
+}
+
+/** The General reading's day, 1–365. Changes at midnight UTC. */
+export function dailyReadingDay(date: Date = new Date()): number {
+  return (utcDayNumber(date) % 365) + 1;
 }

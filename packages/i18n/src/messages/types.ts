@@ -293,6 +293,7 @@ export interface Messages {
     helpBannerText: string;
     helpBannerLink: string;
     readingsHeading: string;
+    generalReadingHeading: string;
     readingsText: string;
     readNow: string;
     filtersHeading: string;

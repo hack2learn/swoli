@@ -55,6 +55,7 @@ export {
   PASSAGES,
   PASSAGE_SOURCE,
   passageForDay,
+  dailyReadingDay,
   type Passage,
 } from "./data/passages.ts";
 

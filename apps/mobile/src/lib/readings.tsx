@@ -14,6 +14,7 @@ import {
   passageForDay,
 } from "@swoli/resources";
 import { useApp } from "./app";
+import { API_ORIGIN } from "./origin";
 
 function today(): string {
   return new Date().toDateString();
@@ -94,6 +95,7 @@ export function TodayReadings() {
           </Pressable>
         </View>
       </View>
+      <GeneralReadingCard />
 
       {others.length > 0 && (
         <>
@@ -133,6 +135,50 @@ export function TodayReadings() {
         </>
       )}
     </View>
+  );
+}
+
+type GeneralReading = { quote: string; reflection: string };
+
+/** The General reading for today, shared by Today and Learn > Daily readings. */
+export function GeneralReadingCard() {
+  const { messages: m, colors } = useApp();
+  const day = useDay();
+  const [general, setGeneral] = useState<GeneralReading | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`${API_ORIGIN}/api/v1/readings/daily`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { reading?: GeneralReading | null } | null) => {
+        if (live) setGeneral(body?.reading ?? null);
+      })
+      // Offline: the card is left out.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [day]);
+  if (!general) return null;
+  return (
+    <>
+      <Text
+        accessibilityRole="header"
+        style={[styles.h3, { color: colors.navy }]}
+      >
+        {m.library.generalReadingHeading}
+      </Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: colors.card, borderColor: colors.line },
+        ]}
+      >
+        <Text style={[styles.quote, { color: colors.ink }]}>
+          {general.quote}
+        </Text>
+        <Text style={{ color: colors.ink }}>{general.reflection}</Text>
+      </View>
+    </>
   );
 }
 

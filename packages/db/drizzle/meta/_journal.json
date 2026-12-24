@@ -99,6 +99,13 @@
       "when": 1798052861334,
       "tag": "0013_event_favorites",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798142898366,
+      "tag": "0014_daily_readings",
+      "breakpoints": true
     }
   ]
 }
