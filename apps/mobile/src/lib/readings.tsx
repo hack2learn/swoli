@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { formatReadingDate } from "@swoli/i18n/reading-date";
 import {
   PASSAGE_SOURCE,
   findResources,
@@ -174,11 +175,7 @@ export function GeneralReadingCard() {
       </Text>
       {general.date && (
         <Text style={[styles.dateLine, { color: colors.ink }]}>
-          {new Date(`${general.date}T00:00:00Z`).toLocaleDateString(locale, {
-            month: "long",
-            day: "numeric",
-            timeZone: "UTC",
-          })}
+          {formatReadingDate(locale, general.date)}
         </Text>
       )}
       <View
