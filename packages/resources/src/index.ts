@@ -44,6 +44,7 @@ export {
   type Borough,
 } from "./activities.ts";
 export { firstParagraphPreview, htmlToText, sanitizeHtml } from "./sanitize.ts";
+export { splitReflection } from "./reflection.ts";
 export {
   EVENTS,
   forTopic,

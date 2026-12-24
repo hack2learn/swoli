@@ -294,6 +294,8 @@ export interface Messages {
     helpBannerLink: string;
     readingsHeading: string;
     generalReadingHeading: string;
+    generalReadingMore: string;
+    generalReadingLess: string;
     readingsText: string;
     readNow: string;
     filtersHeading: string;

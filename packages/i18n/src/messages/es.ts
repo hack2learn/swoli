@@ -442,6 +442,8 @@ export const es: Messages = {
     helpBannerLink: "Ayuda ahora",
     readingsHeading: "Lectura de hoy",
     generalReadingHeading: "Reflexión de hoy",
+    generalReadingMore: "Leer la reflexión completa",
+    generalReadingLess: "Mostrar menos",
     readingsText: "Un breve pasaje para hoy y enlaces a más lecturas diarias.",
     readNow: "Leer la lectura de hoy",
     filtersHeading: "Filtrar",

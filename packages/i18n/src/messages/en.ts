@@ -428,6 +428,8 @@ export const en: Messages = {
     helpBannerLink: "Help now",
     readingsHeading: "Today's reading",
     generalReadingHeading: "Reflection for today",
+    generalReadingMore: "Read the full reflection",
+    generalReadingLess: "Show less",
     readingsText:
       "A short passage for today, and links to more daily readings.",
     readNow: "Read today's reading",
