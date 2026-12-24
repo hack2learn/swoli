@@ -13,10 +13,11 @@ const base = localePath(locale, "/activities");
 
 const query = (Astro.url.searchParams.get("q") ?? "").trim();
 const needle = query.toLocaleLowerCase(locale);
-const cities = ACTIVITY_CITIES.filter((city) =>
+const activityCities = ACTIVITY_CITIES.filter((city) => !city.eventsOnly);
+const cities = activityCities.filter((city) =>
   localized(city.name, locale).toLocaleLowerCase(locale).includes(needle),
 );
-const total = ACTIVITY_CITIES.reduce(
+const total = activityCities.reduce(
   (sum, city) => sum + activityCount(city.slug),
   0,
 );
@@ -35,7 +36,7 @@ const cityPoints = cities.map((city) => ({
 }));
 
 const locationData = JSON.stringify(
-  ACTIVITY_CITIES.map((city) => ({
+  activityCities.map((city) => ({
     name: localized(city.name, locale),
     lat: city.center[1],
     lng: city.center[0],

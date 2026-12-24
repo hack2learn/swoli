@@ -4,6 +4,7 @@ import {
   storedEventPoints,
   upsertEvents,
 } from "../store.ts";
+import { fetchAaemassEvents } from "./aaemass.ts";
 import { geocodeAddress, type Point } from "./geocode.ts";
 import { normalizeEvent, type NormalizedEvent } from "./normalize.ts";
 import type { EventSource } from "./sources.ts";
@@ -41,10 +42,11 @@ async function locate(
 /** Replaces one feed's stored events with what it lists now. */
 export async function importEvents(source: EventSource): Promise<ImportResult> {
   const runStart = new Date();
-  const raw =
-    source.feed === "mayo"
-      ? await fetchMayoEvents(source, runStart)
-      : await fetchTribeEvents(source, runStart);
+  const raw = await (source.feed === "mayo"
+    ? fetchMayoEvents(source, runStart)
+    : source.feed === "aaemass"
+      ? fetchAaemassEvents(source, runStart)
+      : fetchTribeEvents(source, runStart));
   const result: ImportResult = {
     source: source.organization,
     fetched: raw.length,
@@ -55,7 +57,7 @@ export async function importEvents(source: EventSource): Promise<ImportResult> {
 
   const rows = raw
     .map((r) => normalizeEvent(r, source))
-    .filter((r): r is NormalizedEvent => r !== null);
+    .filter((r): r is NormalizedEvent => r !== null && r.endsAt > runStart);
   await locate(rows, source);
   await upsertEvents(rows);
   result.stored = rows.length;

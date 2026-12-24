@@ -71,6 +71,8 @@ export interface ActivityCity {
   costBands: [number, number];
   /** Only New York City has boroughs; other cities use the neighborhood filter. */
   hasBoroughs?: boolean;
+  /** The city is listed for imported events only and has no curated activity guide. */
+  eventsOnly?: boolean;
   /** Map centre [longitude, latitude] and zoom for the city view. */
   center: [number, number];
   zoom: number;
@@ -225,6 +227,40 @@ export const ACTIVITY_CITIES: readonly ActivityCity[] = [
       es: "Arte y vistas gratuitos, búlder, un cine comunitario, meditación, tours gastronómicos y voluntariado en bancos de alimentos en Los Ángeles.",
     },
     verified: "2026-12-12",
+  },
+  {
+    slug: "san-francisco",
+    name: { en: "San Francisco", es: "San Francisco" },
+    country: "United States",
+    countryCode: "US",
+    currency: "USD",
+    numberLocale: "en-US",
+    costBands: [25, 75],
+    eventsOnly: true,
+    center: [-122.4194, 37.7749],
+    zoom: 12,
+    summary: {
+      en: "Sober social events and holiday marathons across San Francisco.",
+      es: "Eventos sociales sobrios y maratones festivos en San Francisco.",
+    },
+    verified: "2026-12-24",
+  },
+  {
+    slug: "boston",
+    name: { en: "Boston", es: "Boston" },
+    country: "United States",
+    countryCode: "US",
+    currency: "USD",
+    numberLocale: "en-US",
+    costBands: [25, 75],
+    eventsOnly: true,
+    center: [-71.0589, 42.3601],
+    zoom: 12,
+    summary: {
+      en: "Sober social events and holiday marathons across Boston and Eastern Massachusetts.",
+      es: "Eventos sociales sobrios y maratones festivos en Boston y el este de Massachusetts.",
+    },
+    verified: "2026-12-24",
   },
   {
     slug: "melbourne",

@@ -36,6 +36,9 @@ const city = findActivityCity(Astro.params.city ?? "");
 if (!city) {
   return Astro.redirect(localePath(locale, "/activities"), 302);
 }
+if (city.eventsOnly) {
+  return Astro.redirect(localePath(locale, `/events/${city.slug}`), 302);
+}
 
 const cityName = localized(city.name, locale);
 const base = localePath(locale, `/activities/${city.slug}`);
