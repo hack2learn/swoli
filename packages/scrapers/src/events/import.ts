@@ -7,6 +7,7 @@ import {
 import { geocodeAddress, type Point } from "./geocode.ts";
 import { normalizeEvent, type NormalizedEvent } from "./normalize.ts";
 import type { EventSource } from "./sources.ts";
+import { fetchMayoEvents } from "./mayo.ts";
 import { fetchTribeEvents } from "./tribe.ts";
 
 /** Fills in missing coordinates, asking the geocoder only for addresses never seen before. */
@@ -40,7 +41,10 @@ async function locate(
 /** Replaces one feed's stored events with what it lists now. */
 export async function importEvents(source: EventSource): Promise<ImportResult> {
   const runStart = new Date();
-  const raw = await fetchTribeEvents(source, runStart);
+  const raw =
+    source.feed === "mayo"
+      ? await fetchMayoEvents(source, runStart)
+      : await fetchTribeEvents(source, runStart);
   const result: ImportResult = {
     source: source.organization,
     fetched: raw.length,

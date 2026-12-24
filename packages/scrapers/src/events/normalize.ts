@@ -14,7 +14,7 @@ const KINDS: readonly [EventKind | null, RegExp][] = [
     null,
     /committee|business|orientation|steering|planning|\breps?\b|representative|\bGSR\b|\bDCM\b|general service|service (meeting|assembly)|intergroup meeting|monthly meeting/i,
   ],
-  ["marathon", /al[ck]athon|marathon|soberthon/i],
+  ["marathon", /al[ck][ao]?thon|na-?rathon|marathon|soberthon|share-?a-?thon/i],
   ["party", /\bparty\b|\bdance\b|new year['’]?s eve|\bgala\b/i],
   ["convention", /convention|conference|round-?up/i],
   ["workshop", /workshop/i],
@@ -30,6 +30,16 @@ export function classify(title: string): EventKind | null {
 
 const utc = (value: string) => new Date(`${value.replace(" ", "T")}Z`);
 
+const DESCRIPTION_ADDRESS =
+  /\b\d[\d-]*\s+[^,]{2,60},\s*[^,]{2,40},\s*[A-Z]{2}\s+\d{5}\b/;
+
+function addressFromDescription(description?: string): string | null {
+  if (!description) return null;
+  return (
+    DESCRIPTION_ADDRESS.exec(htmlToText(description).slice(0, 300))?.[0] ?? null
+  );
+}
+
 function coordinate(value: TribeVenue["geo_lat"]): number | null {
   const n = Number(value);
   return value != null && value !== "" && Number.isFinite(n) ? n : null;
@@ -44,6 +54,7 @@ export function normalizeEvent(
     .replace(/\*+[^*]*\*+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+  if (source.titleExclude?.test(title)) return null;
   const kind = classify(title);
   const startsAt = utc(raw.utc_start_date);
   const endsAt = utc(raw.utc_end_date);
@@ -53,13 +64,26 @@ export function normalizeEvent(
   }
 
   const venues = [raw.venue ?? []].flat();
-  const physical = venues.find((v) => v.address);
+  const physical = venues.find((v) => v.address || v.fullAddress);
   const online =
     venues.some((v) => /online|virtual|zoom/i.test(v.venue ?? "")) ||
     /virtual|hybrid/i.test(raw.title);
   const latitude = coordinate(physical?.geo_lat);
   const longitude = coordinate(physical?.geo_lng);
   const located = latitude != null && longitude != null;
+  const address = physical?.fullAddress
+    ? htmlToText(physical.fullAddress)
+    : physical?.address
+      ? htmlToText(
+          [
+            physical.address,
+            physical.city,
+            `${physical.state ?? physical.stateprovince ?? source.region} ${physical.zip ?? ""}`.trim(),
+          ]
+            .filter(Boolean)
+            .join(", "),
+        )
+      : addressFromDescription(raw.description);
 
   return {
     source: source.key,
@@ -74,17 +98,7 @@ export function normalizeEvent(
     timezone: raw.timezone,
     allDay: raw.all_day ?? false,
     locationName: physical?.venue ? htmlToText(physical.venue) : null,
-    address: physical
-      ? htmlToText(
-          [
-            physical.address,
-            physical.city,
-            `${physical.state ?? physical.stateprovince ?? source.region} ${physical.zip ?? ""}`.trim(),
-          ]
-            .filter(Boolean)
-            .join(", "),
-        )
-      : null,
+    address,
     latitude: located ? latitude : null,
     longitude: located ? longitude : null,
     online,

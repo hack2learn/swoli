@@ -7,6 +7,8 @@ const MAX_PAGES = 10;
 export interface TribeVenue {
   venue?: string;
   address?: string;
+  /** An already complete address, used when the feed has no separate city/state/zip fields. */
+  fullAddress?: string;
   city?: string;
   state?: string;
   stateprovince?: string;
@@ -24,6 +26,8 @@ export interface TribeEvent {
   utc_end_date: string;
   timezone: string;
   all_day?: boolean;
+  /** Plain HTML description, sometimes the only place an address appears. */
+  description?: string;
   venue?: TribeVenue | TribeVenue[];
 }
 
