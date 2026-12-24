@@ -16,7 +16,10 @@ export default function Activities() {
   const [status, setStatus] = useState("");
 
   const needle = query.trim().toLocaleLowerCase(locale);
-  const cities = content.activityCities.filter((city) =>
+  const activityCities = content.activityCities.filter(
+    (city) => !city.eventsOnly,
+  );
+  const cities = activityCities.filter((city) =>
     localized(city.name, locale).toLocaleLowerCase(locale).includes(needle),
   );
   const count = (slug: string) =>
@@ -41,7 +44,7 @@ export default function Activities() {
       return setStatus(l.locationFailed);
     }
     let nearest: { slug: string; name: string; km: number } | undefined;
-    for (const city of content.activityCities) {
+    for (const city of activityCities) {
       const km = distanceKm(pos.lat, pos.lng, city.center[1], city.center[0]);
       if (!nearest || km < nearest.km)
         nearest = { slug: city.slug, name: localized(city.name, locale), km };

@@ -20,7 +20,7 @@ const KINDS: readonly [EventKind | null, RegExp][] = [
   ["workshop", /workshop/i],
   [
     "social",
-    /dinner|banquet|breakfast|picnic|barbecue|\bbbq\b|luncheon|brunch|anniversary|celebration|potluck|bowling|game night/i,
+    /dinner|banquet|breakfast|picnic|barbecue|\bbbq\b|luncheon|brunch|anniversary|celebrat(?:e|es|ed|ing|ion)|potluck|bowling|game night/i,
   ],
 ];
 
@@ -43,6 +43,16 @@ function addressFromDescription(description?: string): string | null {
 function coordinate(value: TribeVenue["geo_lat"]): number | null {
   const n = Number(value);
   return value != null && value !== "" && Number.isFinite(n) ? n : null;
+}
+
+/** Feeds sometimes send "UTC+0"; Intl only accepts IANA zone names. */
+function timezone(value: string): string {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return value;
+  } catch {
+    return "UTC";
+  }
 }
 
 /** The stored row for one feed entry, or null when it is not kept. Descriptions, images and join codes stay at the source. */
@@ -68,6 +78,14 @@ export function normalizeEvent(
   const online =
     venues.some((v) => /online|virtual|zoom/i.test(v.venue ?? "")) ||
     /virtual|hybrid/i.test(raw.title);
+  if (
+    source.venueCity &&
+    physical &&
+    !online &&
+    !source.venueCity.test(physical.city ?? "")
+  ) {
+    return null;
+  }
   const latitude = coordinate(physical?.geo_lat);
   const longitude = coordinate(physical?.geo_lng);
   const located = latitude != null && longitude != null;
@@ -95,7 +113,7 @@ export function normalizeEvent(
     organization: source.organization,
     startsAt,
     endsAt,
-    timezone: raw.timezone,
+    timezone: timezone(raw.timezone),
     allDay: raw.all_day ?? false,
     locationName: physical?.venue ? htmlToText(physical.venue) : null,
     address,

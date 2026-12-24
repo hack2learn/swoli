@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { removeStaleEvents, upsertEvents } from "../store.ts";
+import { fetchAaemassEvents } from "./aaemass.ts";
 import { importEvents } from "./import.ts";
 import { classify, normalizeEvent } from "./normalize.ts";
 import { EVENT_SOURCES } from "./sources.ts";
@@ -15,6 +16,8 @@ vi.mock("../store.ts", () => ({
 const source = EVENT_SOURCES[0]!;
 const newYorkNa = EVENT_SOURCES.find((s) => s.key === "newyorkna")!;
 const chicago = EVENT_SOURCES.find((s) => s.key === "chicagona")!;
+const sf = EVENT_SOURCES.find((s) => s.key === "aasfmarin")!;
+const aaemass = EVENT_SOURCES.find((s) => s.key === "aaemass")!;
 const raw: TribeEvent = {
   id: 7,
   title: "Traditions Workshop ** Hybrid **",
@@ -44,6 +47,8 @@ describe("events import", () => {
     ["Na-Rathon", "marathon"],
     ["Alcothon", "marathon"],
     ["2026 Holiday Share-a-thon", "marathon"],
+    ["Jay Celebrates 5 Years Clean", "social"],
+    ["Trinece B. is celebrating 37 years", "social"],
     ["New Year’s Eve Celebration", "party"],
     ["59th SENY Convention", "convention"],
     ["Traditions Workshop ** Hybrid **", "workshop"],
@@ -70,6 +75,65 @@ describe("events import", () => {
     expect(
       normalizeEvent({ ...raw, title: "Picnic", venue: [] }, source),
     ).toMatchObject({ address: null, locationName: null, online: false });
+  });
+
+  it("keeps online events and drops in-person events outside the source city", () => {
+    const event: TribeEvent = {
+      ...raw,
+      title: "Christmas Day SF Alcathon",
+    };
+    expect(
+      normalizeEvent(
+        {
+          ...event,
+          venue: {
+            address: "1751 Sacramento St",
+            city: "San Francisco",
+            state: "CA",
+            zip: "94109",
+          },
+        },
+        sf,
+      ),
+    ).toMatchObject({ city: "san-francisco" });
+    expect(
+      normalizeEvent(
+        {
+          ...event,
+          venue: {
+            address: "801 Grant Ave",
+            city: "Novato",
+            state: "CA",
+            zip: "94945",
+          },
+        },
+        sf,
+      ),
+    ).toBeNull();
+    expect(normalizeEvent({ ...event, venue: [] }, sf)).not.toBeNull();
+    expect(
+      normalizeEvent(
+        {
+          ...event,
+          venue: [
+            {
+              address: "801 Grant Ave",
+              city: "Novato",
+              state: "CA",
+              zip: "94945",
+            },
+            { venue: "On Zoom" },
+          ],
+        },
+        sf,
+      ),
+    ).toMatchObject({ online: true });
+  });
+
+  it("falls back to UTC when the feed sends an invalid timezone", () => {
+    expect(normalizeEvent({ ...raw, timezone: "UTC+0" }, source)).toMatchObject(
+      { timezone: "UTC" },
+    );
   });
 
   it("reads an address from the description when there is no venue", () => {
@@ -189,6 +253,117 @@ describe("events import", () => {
     expect(upsertEvents).toHaveBeenCalledWith([
       expect.objectContaining({ source: "chicagona", kind: "marathon" }),
     ]);
+  });
+
+  it("maps Area 30 AA events and filters to the next six months", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(
+      async () =>
+        new Response(
+          JSON.stringify([
+            {
+              id: "abc-20261224",
+              title: "Holiday Alkathon",
+              start: "2026-12-24T15:00:00Z",
+              end: "2026-12-25T20:00:00Z",
+              allDay: false,
+              location: "Lowell Center, 50 E Merrimack St, Lowell, MA 01852",
+              description: "District 21",
+            },
+            {
+              id: "old-1",
+              title: "Old Marathon",
+              start: "2026-12-01T15:00:00Z",
+              end: "2026-12-01T20:00:00Z",
+            },
+            {
+              id: "far-1",
+              title: "Summer Marathon",
+              start: "2027-08-01T15:00:00Z",
+              end: "2027-08-01T20:00:00Z",
+            },
+          ]),
+        ),
+    );
+    const events = await fetchAaemassEvents(
+      aaemass,
+      new Date("2026-12-24T12:00:00Z"),
+      fetchImpl,
+    );
+    expect(events.map((e) => [e.id, e.utc_start_date, e.url])).toEqual([
+      ["abc-20261224", "2026-12-24 15:00:00", "https://aaemass.org/events/"],
+    ]);
+    expect(normalizeEvent(events[0]!, aaemass)).toMatchObject({
+      source: "aaemass",
+      sourceId: "abc-20261224",
+      kind: "marathon",
+      city: "boston",
+      addiction: "alcohol",
+      startsAt: new Date("2026-12-24T15:00:00Z"),
+      timezone: "America/New_York",
+      address: "Lowell Center, 50 E Merrimack St, Lowell, MA 01852",
+      locationName: null,
+      sourceUrl: "https://aaemass.org/events/",
+    });
+  });
+
+  it("imports the Area 30 AA feed", async () => {
+    const start = new Date(Date.now() + 86_400_000);
+    const end = new Date(start.getTime() + 3_600_000);
+    vi.stubGlobal(
+      "fetch",
+      respond([
+        {
+          id: "abc-import",
+          title: "Holiday Alkathon",
+          start: start.toISOString(),
+          end: end.toISOString(),
+        },
+      ]),
+    );
+    expect(await importEvents(aaemass)).toMatchObject({
+      source: aaemass.organization,
+      fetched: 1,
+      stored: 1,
+    });
+    expect(upsertEvents).toHaveBeenCalledWith([
+      expect.objectContaining({
+        source: "aaemass",
+        kind: "marathon",
+        city: "boston",
+      }),
+    ]);
+  });
+
+  it("asks for recently started events so ongoing marathons are included", async () => {
+    const fetchImpl = respond({ events: [] });
+    await fetchTribeEvents(source, new Date("2026-12-24T12:00:00Z"), fetchImpl);
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain(
+      "start_date=2026-12-14",
+    );
+  });
+
+  it("skips events that ended before the run started", async () => {
+    const start = new Date(Date.now() - 2 * 86_400_000);
+    const end = new Date(Date.now() - 86_400_000);
+    const stamp = (date: Date) =>
+      date.toISOString().slice(0, 19).replace("T", " ");
+    vi.stubGlobal(
+      "fetch",
+      respond({
+        events: [
+          {
+            ...raw,
+            title: "Past Marathon",
+            utc_start_date: stamp(start),
+            utc_end_date: stamp(end),
+          },
+        ],
+      }),
+    );
+    expect(await importEvents(source)).toMatchObject({
+      fetched: 1,
+      stored: 0,
+    });
   });
 
   it("refuses a next page on another host", async () => {

@@ -2,6 +2,7 @@ import type { EventSource } from "./sources.ts";
 
 const USER_AGENT = "SoberWayOfLife-importer/0.1 (+https://soberwayoflife.org)";
 const DAYS_AHEAD = 180;
+const LOOKBACK_DAYS = 10;
 const MAX_PAGES = 10;
 
 export interface TribeVenue {
@@ -18,7 +19,7 @@ export interface TribeVenue {
 }
 
 export interface TribeEvent {
-  id: number;
+  id: number | string;
   title: string;
   url: string;
   /** "YYYY-MM-DD HH:mm:ss" in UTC. */
@@ -33,16 +34,17 @@ export interface TribeEvent {
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
-/** Every event of one site from today to six months ahead. */
+/** Every event of one site that is still running or starts within six months. */
 export async function fetchTribeEvents(
   source: EventSource,
   now: Date,
   fetchImpl: typeof fetch = fetch,
 ): Promise<TribeEvent[]> {
   const until = new Date(now.getTime() + DAYS_AHEAD * 86_400_000);
+  const since = new Date(now.getTime() - LOOKBACK_DAYS * 86_400_000);
   const first = new URL(`${source.baseUrl}/wp-json/tribe/events/v1/events`);
   first.searchParams.set("per_page", "50");
-  first.searchParams.set("start_date", day(now));
+  first.searchParams.set("start_date", day(since));
   first.searchParams.set("end_date", day(until));
 
   const events: TribeEvent[] = [];
