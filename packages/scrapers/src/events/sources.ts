@@ -11,7 +11,7 @@ export interface EventSource {
   countryCode: string;
   baseUrl: string;
   /** Defaults to The Events Calendar REST feed. */
-  feed?: "tribe" | "mayo" | "aaemass";
+  feed?: "tribe" | "mayo" | "aaemass" | "houstonaa";
   /** Only keep in-person events whose venue is in this city; online events still come through. */
   venueCity?: RegExp;
   /** Titles that belong to another region and should not be stored under this city. */

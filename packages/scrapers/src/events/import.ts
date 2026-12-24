@@ -8,6 +8,7 @@ import { fetchAaemassEvents } from "./aaemass.ts";
 import { geocodeAddress, type Point } from "./geocode.ts";
 import { normalizeEvent, type NormalizedEvent } from "./normalize.ts";
 import type { EventSource } from "./sources.ts";
+import { fetchHoustonAAEvents } from "./houstonaa.ts";
 import { fetchMayoEvents } from "./mayo.ts";
 import { fetchTribeEvents } from "./tribe.ts";
 
@@ -46,7 +47,9 @@ export async function importEvents(source: EventSource): Promise<ImportResult> {
     ? fetchMayoEvents(source, runStart)
     : source.feed === "aaemass"
       ? fetchAaemassEvents(source, runStart)
-      : fetchTribeEvents(source, runStart));
+      : source.feed === "houstonaa"
+        ? fetchHoustonAAEvents(source, runStart)
+        : fetchTribeEvents(source, runStart));
   const result: ImportResult = {
     source: source.organization,
     fetched: raw.length,
