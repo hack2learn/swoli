@@ -29,6 +29,7 @@ describe("dailyReading", () => {
     );
     const result = await dailyReading("alcohol", day(10));
     expect(result?.quote).toBe("alcohol");
+    expect(result?.date).toBe("2031-03-10");
     expect(getDailyReading).toHaveBeenCalledTimes(1);
     expect(vi.mocked(getDailyReading).mock.calls[0]?.[0]).toBe("alcohol");
   });
@@ -56,5 +57,14 @@ describe("dailyReading", () => {
     const general = await dailyReading("general", day(13));
     expect(alcohol?.quote).toBe("alcohol");
     expect(general?.quote).toBe("general");
+  });
+
+  it("dates the reading by UTC day", async () => {
+    vi.mocked(getDailyReading).mockResolvedValue(row("general"));
+    const result = await dailyReading(
+      "general",
+      new Date("2031-03-20T00:10:00Z"),
+    );
+    expect(result?.date).toBe("2031-03-20");
   });
 });
