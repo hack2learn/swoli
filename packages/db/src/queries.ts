@@ -7,7 +7,11 @@ export async function listAddictions(): Promise<Addiction[]> {
   return getDb().select().from(addictions).orderBy(asc(addictions.sortOrder));
 }
 
-export async function getDailyReading(set: string, day: number) {
+export async function getDailyReading(
+  set: string,
+  language: string,
+  day: number,
+) {
   const [row] = await getDb()
     .select({
       theme: dailyReadings.theme,
@@ -16,7 +20,13 @@ export async function getDailyReading(set: string, day: number) {
       reflection: dailyReadings.reflection,
     })
     .from(dailyReadings)
-    .where(and(eq(dailyReadings.set, set), eq(dailyReadings.day, day)))
+    .where(
+      and(
+        eq(dailyReadings.set, set),
+        eq(dailyReadings.language, language),
+        eq(dailyReadings.day, day),
+      ),
+    )
     .limit(1);
   return row;
 }

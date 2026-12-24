@@ -67,4 +67,39 @@ describe("dailyReading", () => {
     );
     expect(result?.date).toBe("2031-03-20");
   });
+
+  it("looks up the requested language", async () => {
+    vi.mocked(getDailyReading).mockImplementation(async (set, lang) =>
+      row(`${set}-${lang}`),
+    );
+    const result = await dailyReading("alcohol", day(14), "es");
+    expect(result?.quote).toBe("alcohol-es");
+    expect(vi.mocked(getDailyReading).mock.calls[0]?.[1]).toBe("es");
+  });
+
+  it("falls back to the English row when the language has none", async () => {
+    vi.mocked(getDailyReading).mockImplementation(async (set, lang) =>
+      set === "alcohol" && lang === "en" ? row("alcohol-en") : noRow,
+    );
+    const result = await dailyReading("alcohol", day(15), "es");
+    expect(result?.quote).toBe("alcohol-en");
+  });
+
+  it("falls back to the English General row when no topic row exists", async () => {
+    vi.mocked(getDailyReading).mockImplementation(async (set, lang) =>
+      set === "general" && lang === "en" ? row("general-en") : noRow,
+    );
+    const result = await dailyReading("alcohol", day(16), "es");
+    expect(result?.quote).toBe("general-en");
+  });
+
+  it("does not share a cached reading between languages on the same day", async () => {
+    vi.mocked(getDailyReading).mockImplementation(async (set, lang) =>
+      row(`${set}-${lang}`),
+    );
+    const en = await dailyReading("alcohol", day(17), "en");
+    const es = await dailyReading("alcohol", day(17), "es");
+    expect(en?.quote).toBe("alcohol-en");
+    expect(es?.quote).toBe("alcohol-es");
+  });
 });
