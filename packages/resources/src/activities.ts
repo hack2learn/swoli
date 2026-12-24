@@ -263,6 +263,23 @@ export const ACTIVITY_CITIES: readonly ActivityCity[] = [
     verified: "2026-12-24",
   },
   {
+    slug: "houston",
+    name: { en: "Houston", es: "Houston" },
+    country: "United States",
+    countryCode: "US",
+    currency: "USD",
+    numberLocale: "en-US",
+    costBands: [25, 75],
+    eventsOnly: true,
+    center: [-95.3698, 29.7604],
+    zoom: 12,
+    summary: {
+      en: "Sober social events and holiday marathons across Houston and surrounding areas.",
+      es: "Eventos sociales sobrios y maratones festivos en Houston y zonas circundantes.",
+    },
+    verified: "2026-12-24",
+  },
+  {
     slug: "melbourne",
     name: { en: "Melbourne", es: "Melbourne" },
     country: "Australia",
