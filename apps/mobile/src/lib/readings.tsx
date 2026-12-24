@@ -11,6 +11,7 @@ import {
   PASSAGE_SOURCE,
   findResources,
   localized,
+  splitReflection,
   passageForDay,
 } from "@swoli/resources";
 import { useApp } from "./app";
@@ -65,9 +66,11 @@ export function TodayReadings() {
           { backgroundColor: colors.card, borderColor: colors.line },
         ]}
       >
-        <Text style={[styles.quote, { color: colors.ink }]}>
-          {localized(passage.text, locale)}
-        </Text>
+        <View style={[styles.quoteBar, { borderLeftColor: colors.green }]}>
+          <Text style={[styles.generalQuote, { color: colors.navy }]}>
+            {localized(passage.text, locale)}
+          </Text>
+        </View>
         <Text style={{ color: colors.muted }}>
           {m.library.passageFrom(localized(passage.section, locale))}
         </Text>
@@ -145,6 +148,7 @@ export function GeneralReadingCard() {
   const { messages: m, colors } = useApp();
   const day = useDay();
   const [general, setGeneral] = useState<GeneralReading | null>(null);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     let live = true;
     fetch(`${API_ORIGIN}/api/v1/readings/daily`)
@@ -159,6 +163,7 @@ export function GeneralReadingCard() {
     };
   }, [day]);
   if (!general) return null;
+  const reflection = splitReflection(general.reflection);
   return (
     <>
       <Text
@@ -169,14 +174,44 @@ export function GeneralReadingCard() {
       </Text>
       <View
         style={[
-          styles.card,
+          styles.generalCard,
           { backgroundColor: colors.card, borderColor: colors.line },
         ]}
       >
-        <Text style={[styles.quote, { color: colors.ink }]}>
-          {general.quote}
+        <View style={[styles.quoteBar, { borderLeftColor: colors.green }]}>
+          <Text style={[styles.generalQuote, { color: colors.navy }]}>
+            {general.quote}
+          </Text>
+        </View>
+        <Text
+          style={[
+            styles.generalReflection,
+            { color: colors.ink, borderTopColor: colors.line },
+          ]}
+        >
+          {reflection.preview}
         </Text>
-        <Text style={{ color: colors.ink }}>{general.reflection}</Text>
+        {reflection.rest !== "" && (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: open }}
+              onPress={() => setOpen((o) => !o)}
+              hitSlop={8}
+            >
+              <Text style={[styles.more, { color: colors["green-text"] }]}>
+                {open
+                  ? m.library.generalReadingLess
+                  : m.library.generalReadingMore}
+              </Text>
+            </Pressable>
+            {open && (
+              <Text style={[styles.reflectionText, { color: colors.ink }]}>
+                {reflection.rest}
+              </Text>
+            )}
+          </>
+        )}
       </View>
     </>
   );
@@ -187,7 +222,17 @@ const styles = StyleSheet.create({
   h2: { fontSize: 22, fontWeight: "800" },
   h3: { fontSize: 18, fontWeight: "700", marginTop: 6 },
   card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 6 },
-  quote: { fontSize: 17, lineHeight: 25, fontStyle: "italic" },
+  generalCard: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 14 },
+  quoteBar: { borderLeftWidth: 4, paddingLeft: 14 },
+  generalQuote: { fontSize: 20, lineHeight: 28, fontWeight: "700" },
+  generalReflection: {
+    fontSize: 16,
+    lineHeight: 24,
+    borderTopWidth: 1,
+    paddingTop: 14,
+  },
+  reflectionText: { fontSize: 16, lineHeight: 24 },
+  more: { fontSize: 16, fontWeight: "700", marginTop: 4 },
   links: { flexDirection: "row", gap: 16, marginTop: 4 },
   link: { fontWeight: "700", paddingVertical: 4 },
   name: { fontSize: 17, fontWeight: "700" },

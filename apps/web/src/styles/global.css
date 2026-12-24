@@ -1518,7 +1518,6 @@ button.secondary:hover {
   padding: 1.1rem 1.4rem;
   background: var(--card);
   border: 1px solid var(--line);
-  border-left: 6px solid var(--green);
   border-radius: var(--radius);
 }
 
@@ -1548,6 +1547,68 @@ button.secondary:hover {
   margin: 0.5rem 0 0;
   font-size: max(0.85rem, var(--min-text));
   color: var(--muted);
+}
+
+.general-reading {
+  margin: 0.75rem 0 0;
+  padding: 1.1rem 1.4rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.general-reading h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--green-text);
+}
+
+.general-quote {
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 4px solid var(--green);
+}
+
+.general-quote p {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.general-reflection {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.general-more {
+  margin-top: 0.5rem;
+}
+
+.general-more summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--green-text);
+}
+
+.general-more p {
+  margin: 0.5rem 0 0;
+  line-height: 1.65;
+}
+
+.general-more .when-open,
+.general-more[open] .when-closed {
+  display: none;
+}
+
+.general-more[open] .when-open {
+  display: inline;
 }
 
 .more-readings {

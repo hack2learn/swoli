@@ -4,6 +4,7 @@ import {
   findResources,
   localized,
   passageForDay,
+  splitReflection,
 } from "@swoli/resources";
 import { getMessages } from "../i18n/index.ts";
 import { generalReading } from "../lib/readings.ts";
@@ -21,6 +22,7 @@ const passage = passageForDay();
 // A language we have not translated yet shows the English text, marked as English for screen readers.
 const textLang = passage.text[locale] ? locale : "en";
 const general = await generalReading();
+const reflection = general && splitReflection(general.reflection);
 
 const others = links
   ? findResources({ type: "daily", topic: Astro.locals.addiction })
@@ -34,7 +36,7 @@ const others = links
   <h2 id="readings-heading">{m.library.readingsHeading}</h2>
 
   <figure class="passage">
-    <blockquote lang={textLang}>
+    <blockquote class="general-quote" lang={textLang}>
       <p>{localized(passage.text, locale)}</p>
     </blockquote>
     <figcaption>
@@ -55,16 +57,25 @@ const others = links
     </a>
   </p>
 
-  {general && (
-    <>
+  {general && reflection && (
+    <figure class="general-reading">
       <h3>{m.library.generalReadingHeading}</h3>
-      <figure class="general-reading">
-        <blockquote lang="en">
-          <p>{general.quote}</p>
-        </blockquote>
-        <p lang="en">{general.reflection}</p>
-      </figure>
-    </>
+      <blockquote class="general-quote" lang="en">
+        <p>{general.quote}</p>
+      </blockquote>
+      <p class="general-reflection" lang="en">
+        {reflection.preview}
+      </p>
+      {reflection.rest && (
+        <details class="general-more">
+          <summary>
+            <span class="when-closed">{m.library.generalReadingMore}</span>
+            <span class="when-open">{m.library.generalReadingLess}</span>
+          </summary>
+          <p lang="en">{reflection.rest}</p>
+        </details>
+      )}
+    </figure>
   )}
 
   {others.length > 0 && (
