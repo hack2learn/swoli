@@ -3,6 +3,7 @@ import { removeStaleEvents, upsertEvents } from "../store.ts";
 import { importEvents } from "./import.ts";
 import { classify, normalizeEvent } from "./normalize.ts";
 import { EVENT_SOURCES } from "./sources.ts";
+import { fetchMayoEvents } from "./mayo.ts";
 import { fetchTribeEvents, type TribeEvent } from "./tribe.ts";
 
 vi.mock("../store.ts", () => ({
@@ -12,6 +13,8 @@ vi.mock("../store.ts", () => ({
 }));
 
 const source = EVENT_SOURCES[0]!;
+const newYorkNa = EVENT_SOURCES.find((s) => s.key === "newyorkna")!;
+const chicago = EVENT_SOURCES.find((s) => s.key === "chicagona")!;
 const raw: TribeEvent = {
   id: 7,
   title: "Traditions Workshop ** Hybrid **",
@@ -29,11 +32,18 @@ const office = {
 const respond = (body: unknown) =>
   vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body)));
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
 
 describe("events import", () => {
   it.each([
     ["2026 Christmas Alkathon", "marathon"],
+    ["Narathon", "marathon"],
+    ["Na-Rathon", "marathon"],
+    ["Alcothon", "marathon"],
+    ["2026 Holiday Share-a-thon", "marathon"],
     ["New Year’s Eve Celebration", "party"],
     ["59th SENY Convention", "convention"],
     ["Traditions Workshop ** Hybrid **", "workshop"],
@@ -60,6 +70,125 @@ describe("events import", () => {
     expect(
       normalizeEvent({ ...raw, title: "Picnic", venue: [] }, source),
     ).toMatchObject({ address: null, locationName: null, online: false });
+  });
+
+  it("reads an address from the description when there is no venue", () => {
+    expect(
+      normalizeEvent(
+        {
+          ...raw,
+          title: "Queens Christmas Marathon",
+          description:
+            "<div>The I Can Club, 110-54 Farmers Blvd, St. Albans, NY 11412.</div>",
+          venue: [],
+        },
+        source,
+      ),
+    ).toMatchObject({
+      address: "110-54 Farmers Blvd, St. Albans, NY 11412",
+      locationName: null,
+    });
+  });
+
+  it("drops titles excluded by the source", () => {
+    expect(
+      normalizeEvent(
+        { ...raw, title: "NJ 7th Annual “9 Day Marathon”" },
+        newYorkNa,
+      ),
+    ).toBeNull();
+  });
+
+  it("maps Chicagoland NA events and converts their time zone", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(
+      async () =>
+        new Response(
+          JSON.stringify([
+            {
+              id: 1,
+              link: "https://chicagona.org/mayo/holiday-marathon-meetings/",
+              title: { rendered: "Holiday Marathon Meetings" },
+              meta: {
+                event_start_date: "2026-12-24",
+                event_start_time: "19:00",
+                event_end_date: "2026-12-25",
+                event_end_time: "19:00",
+                timezone: "America/Chicago",
+                location_name: "Calvary Episcopal Church",
+                location_address: "105 W Maple St. Lombard, IL 60148",
+              },
+            },
+            {
+              id: 2,
+              link: "https://chicagona.org/mayo/summer-marathon/",
+              title: { rendered: "Summer Marathon" },
+              meta: {
+                event_start_date: "2027-06-01",
+                event_start_time: "19:00",
+                event_end_date: "2027-06-01",
+                event_end_time: "21:00",
+                timezone: "America/Chicago",
+              },
+            },
+            {
+              id: 3,
+              link: "https://chicagona.org/mayo/too-far/",
+              title: { rendered: "Too Far Marathon" },
+              meta: {
+                event_start_date: "2027-08-01",
+                event_start_time: "12:00",
+                event_end_date: "2027-08-01",
+                event_end_time: "14:00",
+                timezone: "America/Chicago",
+              },
+            },
+          ]),
+        ),
+    );
+    const events = await fetchMayoEvents(
+      chicago,
+      new Date("2026-12-24T12:00:00Z"),
+      fetchImpl,
+    );
+    expect(events.map((e) => [e.id, e.utc_start_date])).toEqual([
+      [1, "2026-12-25 01:00:00"],
+      [2, "2027-06-02 00:00:00"],
+    ]);
+    expect(normalizeEvent(events[0]!, chicago)).toMatchObject({
+      kind: "marathon",
+      city: "chicago",
+      addiction: "narcotics",
+      address: "105 W Maple St. Lombard, IL 60148",
+      locationName: "Calvary Episcopal Church",
+    });
+  });
+
+  it("imports a Chicagoland NA feed through the mayo fetcher", async () => {
+    vi.stubGlobal(
+      "fetch",
+      respond([
+        {
+          id: 4,
+          link: "https://chicagona.org/mayo/wdroa-holiday-marathon-meetings/",
+          title: { rendered: "WDROA Holiday Marathon Meetings" },
+          meta: {
+            event_start_date: "2026-12-24",
+            event_start_time: "18:00",
+            event_end_date: "2026-12-25",
+            event_end_time: "18:00",
+            timezone: "America/Chicago",
+          },
+        },
+      ]),
+    );
+    expect(await importEvents(chicago)).toMatchObject({
+      source: chicago.organization,
+      fetched: 1,
+      stored: 1,
+    });
+    expect(upsertEvents).toHaveBeenCalledWith([
+      expect.objectContaining({ source: "chicagona", kind: "marathon" }),
+    ]);
   });
 
   it("refuses a next page on another host", async () => {
