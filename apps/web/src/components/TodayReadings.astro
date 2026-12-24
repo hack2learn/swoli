@@ -8,6 +8,7 @@ import {
 } from "@swoli/resources";
 import { getMessages } from "../i18n/index.ts";
 import { dailyReading } from "../lib/readings.ts";
+import { formatMonthDay } from "../lib/format.ts";
 
 interface Props {
   /** Also list the daily readings that are on other sites. */
@@ -37,6 +38,11 @@ const others = links
   {general && reflection && (
     <figure class="general-reading">
       <h3>{m.library.generalReadingHeading}</h3>
+      <p class="muted">
+        <time datetime={general.date}>
+          {formatMonthDay(locale, general.date)}
+        </time>
+      </p>
       <blockquote class="general-quote" lang="en">
         <p>{general.quote}</p>
       </blockquote>

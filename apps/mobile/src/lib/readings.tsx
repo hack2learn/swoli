@@ -141,11 +141,11 @@ export function TodayReadings() {
   );
 }
 
-type GeneralReading = { quote: string; reflection: string };
+type GeneralReading = { quote: string; reflection: string; date: string };
 
 /** The General reading for today, shared by Today and Learn > Daily readings. */
 export function GeneralReadingCard() {
-  const { messages: m, colors } = useApp();
+  const { messages: m, colors, locale } = useApp();
   const day = useDay();
   const [general, setGeneral] = useState<GeneralReading | null>(null);
   const [open, setOpen] = useState(false);
@@ -172,6 +172,15 @@ export function GeneralReadingCard() {
       >
         {m.library.generalReadingHeading}
       </Text>
+      {general.date && (
+        <Text style={[styles.dateLine, { color: colors.ink }]}>
+          {new Date(`${general.date}T00:00:00Z`).toLocaleDateString(locale, {
+            month: "long",
+            day: "numeric",
+            timeZone: "UTC",
+          })}
+        </Text>
+      )}
       <View
         style={[
           styles.generalCard,
@@ -219,6 +228,7 @@ export function GeneralReadingCard() {
 
 const styles = StyleSheet.create({
   section: { gap: 10, marginTop: 8 },
+  dateLine: { fontSize: 14, marginTop: -6 },
   h2: { fontSize: 22, fontWeight: "800" },
   h3: { fontSize: 18, fontWeight: "700", marginTop: 6 },
   card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 6 },

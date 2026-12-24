@@ -30,6 +30,14 @@ export function formatDate(locale: Locale, iso: string): string {
   }).format(new Date(iso));
 }
 
+export function formatMonthDay(locale: Locale, iso: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T00:00:00Z`));
+}
+
 const MILE_REGIONS = new Set(["us", "gb", "lr", "mm"]);
 
 /** Miles for visitors whose browser says US, UK, Liberia or Myanmar; kilometres for everyone else. */
