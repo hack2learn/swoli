@@ -8,7 +8,7 @@ import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { ADDICTIONS } from "./addictions.ts";
-import { GENERAL_DAILY_READINGS } from "./data/daily-readings-general.ts";
+import { DAILY_READING_SETS } from "./data/daily-readings.ts";
 import { FELLOWSHIPS } from "./fellowships.ts";
 import { addictions, dailyReadings, fellowships } from "./schema.ts";
 
@@ -119,18 +119,20 @@ export async function handler() {
         });
     }
 
-    await db
-      .insert(dailyReadings)
-      .values(GENERAL_DAILY_READINGS.map((r) => ({ set: "general", ...r })))
-      .onConflictDoUpdate({
-        target: [dailyReadings.set, dailyReadings.day],
-        set: {
-          theme: sql`excluded.theme`,
-          angle: sql`excluded.angle`,
-          quote: sql`excluded.quote`,
-          reflection: sql`excluded.reflection`,
-        },
-      });
+    for (const [set, readings] of Object.entries(DAILY_READING_SETS)) {
+      await db
+        .insert(dailyReadings)
+        .values(readings.map((r) => ({ set, ...r })))
+        .onConflictDoUpdate({
+          target: [dailyReadings.set, dailyReadings.day],
+          set: {
+            theme: sql`excluded.theme`,
+            angle: sql`excluded.angle`,
+            quote: sql`excluded.quote`,
+            reflection: sql`excluded.reflection`,
+          },
+        });
+    }
 
     return {
       ok: true,
