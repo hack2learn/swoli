@@ -8,8 +8,10 @@ import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { ADDICTIONS } from "./addictions.ts";
-import { DAILY_READING_SETS } from "./data/daily-readings.ts";
-import { GENERAL_DAILY_READINGS_ES } from "./data/daily-readings-general-es.ts";
+import {
+  DAILY_READING_SETS,
+  DAILY_READING_SETS_ES,
+} from "./data/daily-readings.ts";
 import { FELLOWSHIPS } from "./fellowships.ts";
 import { addictions, dailyReadings, fellowships } from "./schema.ts";
 
@@ -120,21 +122,21 @@ export async function handler() {
         });
     }
 
-    // Spanish general rows reuse the English theme and angle for the same day.
+    // Spanish rows reuse the English theme and angle for the same day.
     const dailySets = [
       ...Object.entries(DAILY_READING_SETS).map(([set, readings]) => ({
         set,
         language: "en",
         readings,
       })),
-      {
-        set: "general",
+      ...Object.entries(DAILY_READING_SETS_ES).map(([set, readings]) => ({
+        set,
         language: "es",
-        readings: GENERAL_DAILY_READINGS_ES.map((r, i) => ({
-          ...DAILY_READING_SETS.general[i],
+        readings: readings.map((r, i) => ({
+          ...DAILY_READING_SETS[set as keyof typeof DAILY_READING_SETS][i],
           ...r,
         })),
-      },
+      })),
     ];
     for (const { set, language, readings } of dailySets) {
       await db
