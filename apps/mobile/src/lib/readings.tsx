@@ -152,7 +152,7 @@ export function GeneralReadingCard() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     let live = true;
-    fetch(`${API_ORIGIN}/api/v1/readings/daily`)
+    fetch(`${API_ORIGIN}/api/v1/readings/daily?lang=${locale}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((body: { reading?: GeneralReading | null } | null) => {
         if (live) setGeneral(body?.reading ?? null);
@@ -162,7 +162,7 @@ export function GeneralReadingCard() {
     return () => {
       live = false;
     };
-  }, [day]);
+  }, [day, locale]);
   if (!general) return null;
   const reflection = splitReflection(general.reflection);
   return (

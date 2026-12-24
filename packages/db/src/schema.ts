@@ -261,18 +261,26 @@ export const events = pgTable(
   ],
 );
 
-/** One reading per set and day of the year (1–365). Read-only for the web app. */
+/** One reading per set, language and day of the year (1–365). Read-only for the web app. */
 export const dailyReadings = pgTable(
   "daily_readings",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
     /** The topic set, for example "general". Topic sets can be added later without schema changes. */
     set: text("set").notNull(),
+    /** BCP 47 language tag ("en", "es"). Falls back to "en" when a row is missing. */
+    language: text("language").notNull().default("en"),
     day: smallint("day").notNull(),
     theme: text("theme").notNull(),
     angle: text("angle").notNull(),
     quote: text("quote").notNull(),
     reflection: text("reflection").notNull(),
   },
-  (t) => [uniqueIndex("daily_readings_set_day_uq").on(t.set, t.day)],
+  (t) => [
+    uniqueIndex("daily_readings_set_language_day_uq").on(
+      t.set,
+      t.language,
+      t.day,
+    ),
+  ],
 );

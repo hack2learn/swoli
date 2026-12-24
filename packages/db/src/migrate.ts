@@ -122,9 +122,13 @@ export async function handler() {
     for (const [set, readings] of Object.entries(DAILY_READING_SETS)) {
       await db
         .insert(dailyReadings)
-        .values(readings.map((r) => ({ set, ...r })))
+        .values(readings.map((r) => ({ set, language: "en", ...r })))
         .onConflictDoUpdate({
-          target: [dailyReadings.set, dailyReadings.day],
+          target: [
+            dailyReadings.set,
+            dailyReadings.language,
+            dailyReadings.day,
+          ],
           set: {
             theme: sql`excluded.theme`,
             angle: sql`excluded.angle`,
