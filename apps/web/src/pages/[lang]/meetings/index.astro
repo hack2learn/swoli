@@ -338,7 +338,7 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
             )}
 
             {(favoriteMeetings.length > 0 || favoritePlaced.length > 0) && (
-              <details class="favorites-group">
+              <details class="favorites-group" open>
                 <summary>{f.favoriteMeetings}</summary>
                 <ul class="meeting-list">
                   {favoritePlaced.map((e) => (

@@ -126,7 +126,7 @@ export default function Meetings() {
   const [page, setPage] = useState(0);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [favOpen, setFavOpen] = useState(false);
+  const [favOpen, setFavOpen] = useState(true);
 
   useEffect(() => {
     fetchLanguages().then(setLanguages, () => setLanguages([]));
