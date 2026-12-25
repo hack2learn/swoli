@@ -86,6 +86,12 @@ export function normalizeEvent(
   ) {
     return null;
   }
+  const fromDescription = physical
+    ? null
+    : addressFromDescription(raw.description);
+  const state = fromDescription?.match(/,\s*([A-Z]{2})\s+\d{5}$/)?.[1];
+  // Feeds with no venue list an address only in the description; check its state too.
+  if (source.region && state && state !== source.region) return null;
   const latitude = coordinate(physical?.geo_lat);
   const longitude = coordinate(physical?.geo_lng);
   const located = latitude != null && longitude != null;
@@ -101,7 +107,7 @@ export function normalizeEvent(
             .filter(Boolean)
             .join(", "),
         )
-      : addressFromDescription(raw.description);
+      : fromDescription;
 
   return {
     source: source.key,
