@@ -1902,7 +1902,8 @@ h3,
 
 /* ---------------------------------------------------------------- Activities */
 
-.activities-page {
+.activities-page,
+.index-page {
   padding-block: 2rem 3rem;
 }
 
@@ -2589,7 +2590,8 @@ h3,
 }
 
 @media (max-width: 40rem) {
-  .activities-page {
+  .activities-page,
+  .index-page {
     padding-block: 1.25rem 2rem;
   }
 
