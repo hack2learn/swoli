@@ -65,7 +65,10 @@ const costLabels = {
   "over-75": l.costOver(formatMoney(bandHigh, money)),
 };
 
-const filtered = filterActivities(all, filters, locale, city.costBands);
+const eventsOnly = Astro.url.searchParams.get("events") === "1";
+const filtered = eventsOnly
+  ? []
+  : filterActivities(all, filters, locale, city.costBands);
 const pinned = filtered.filter(
   (activity) => activity.lat != null && activity.lng != null,
 );
@@ -74,7 +77,7 @@ const citywide = filtered.filter(
 );
 
 // Events have no category, price, area, alcohol or search match, so any filter hides them.
-const hideEvents = hasActivityFilters(filters);
+const hideEvents = !eventsOnly && hasActivityFilters(filters);
 const events = hideEvents
   ? []
   : (await getEvents()).filter(
@@ -181,9 +184,14 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
 
     <div class="activity-cats" role="group" aria-label={l.category}>
       <a
-        class:list={["chip", filters.category == null && "is-current"]}
+        class:list={[
+          "chip",
+          filters.category == null && !eventsOnly && "is-current",
+        ]}
         href={activityHref(base, filters, { category: null })}
-        aria-current={filters.category == null ? "page" : undefined}
+        aria-current={
+          filters.category == null && !eventsOnly ? "page" : undefined
+        }
       >
         {l.all}
       </a>
@@ -201,6 +209,13 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
           {categoryLabel(category, l.categories)}
         </a>
       ))}
+      <a
+        class:list={["chip", eventsOnly && "is-current"]}
+        href={`${base}?events=1`}
+        aria-current={eventsOnly ? "page" : undefined}
+      >
+        {l.events}
+      </a>
     </div>
 
     <form class="activity-selects" method="get" action={base}>
