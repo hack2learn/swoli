@@ -245,6 +245,7 @@ export interface Messages {
     perMonth: string;
     filters: string;
     all: string;
+    events: string;
     allCosts: string;
     allBoroughs: string;
     allAreas: string;

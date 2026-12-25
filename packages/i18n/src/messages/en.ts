@@ -341,6 +341,7 @@ export const en: Messages = {
     perMonth: "/month",
     filters: "Filters",
     all: "All",
+    events: "Events",
     allCosts: "All costs",
     allBoroughs: "All boroughs",
     allAreas: "All neighborhoods",
