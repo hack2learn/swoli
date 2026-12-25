@@ -163,6 +163,21 @@ describe("events import", () => {
     ).toBeNull();
   });
 
+  it("drops events whose description address is in another state", () => {
+    expect(
+      normalizeEvent(
+        {
+          ...raw,
+          title: "21st New England Regional Convention",
+          description:
+            "<strong>DoubleTree by Hilton Hotel, 50 Ferncroft Road, Danvers, MA 01923</strong>.",
+          venue: [],
+        },
+        newYorkNa,
+      ),
+    ).toBeNull();
+  });
+
   it("maps Chicagoland NA events and converts their time zone", async () => {
     const fetchImpl = vi.fn<typeof fetch>(
       async () =>
