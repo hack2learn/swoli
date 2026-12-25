@@ -5,6 +5,7 @@ import { upcomingEvents } from "@swoli/resources";
 import { Heart } from "../../../lib/heart";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
+import { useAccount } from "../../../lib/account";
 import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
 import { TopicBanner } from "../../../lib/topic-picker";
 import { useSegment } from "../../../lib/tab-bar";
@@ -104,7 +105,8 @@ const T = {
 };
 
 export default function Meetings() {
-  const { locale, topic, colors, dark } = useApp();
+  const { locale, topic, colors, dark, messages } = useApp();
+  const { favorites } = useAccount();
   const { solid } = useAccessibility();
   const t = locale === "es" ? T.es : T.en;
   const [q, setQ] = useState("");
@@ -124,6 +126,7 @@ export default function Meetings() {
   const [page, setPage] = useState(0);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [favOpen, setFavOpen] = useState(false);
 
   useEffect(() => {
     fetchLanguages().then(setLanguages, () => setLanguages([]));
@@ -250,6 +253,13 @@ export default function Meetings() {
 
   // A list that has been open a while must not keep events that have ended.
   const current = upcomingEvents(found) as FoundEvent[];
+  // Page 1 groups the saved ones together, collapsed above the rest.
+  const firstPage = page === 0;
+  const grouped = (id: number | string) => firstPage && favorites.has(id);
+  const favMeetings = results?.filter((m) => grouped(m.id)) ?? [];
+  const listedMeetings = results?.filter((m) => !grouped(m.id)) ?? [];
+  const favEvents = current.filter((e) => grouped(e.slug));
+  const listedEvents = current.filter((e) => !grouped(e.slug));
   return (
     <Screen title={locale === "es" ? "Reuniones" : "Meetings"} toTop>
       <TopicBanner />
@@ -405,9 +415,33 @@ export default function Meetings() {
       )}
       {view === "list" && results && (
         <>
-          {results.map((m) => (
+          {favMeetings.length + favEvents.length > 0 && (
+            <View style={{ gap: 10 }}>
+              <Pressable
+                onPress={() => setFavOpen(!favOpen)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: favOpen }}
+                style={{ paddingVertical: 4 }}
+              >
+                <Text
+                  style={{ color: colors.ink, fontWeight: "700", fontSize: 17 }}
+                >
+                  {messages.finder.favoriteMeetings} {favOpen ? "▾" : "▸"}
+                </Text>
+              </Pressable>
+              {favOpen && (
+                <>
+                  {favEvents.map((e) => (
+                    <EventRow key={e.slug} event={e} />
+                  ))}
+                  {favMeetings.map(meetingCard)}
+                </>
+              )}
+            </View>
+          )}
+          {listedMeetings.map((m) => (
             <Fragment key={m.id}>
-              {current
+              {listedEvents
                 .filter((e) => e.before === m.id)
                 .map((e) => (
                   <EventRow key={e.slug} event={e} />
@@ -415,7 +449,7 @@ export default function Meetings() {
               {meetingCard(m)}
             </Fragment>
           ))}
-          {current
+          {listedEvents
             .filter((e) => (e.before ?? null) === null)
             .map((e) => (
               <EventRow key={e.slug} event={e} />

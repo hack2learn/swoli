@@ -226,6 +226,7 @@ export const en: Messages = {
       "No friends-and-family meetings found here yet. Try a larger distance, or online meetings.",
     resultsNear: (place) => `Meetings near ${place}`,
     resultsNearYou: "Meetings near you",
+    favoriteMeetings: "Favorite meetings",
     namedMeetings: (text) => `Meetings with “${text}” in the name`,
     seeAllNamed: (count) => `See all ${count}`,
     resultsOnline: "Online meetings",
