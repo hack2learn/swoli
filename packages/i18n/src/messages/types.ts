@@ -415,12 +415,6 @@ export interface Messages {
       generic: string;
     };
   };
-  votes: {
-    up: string;
-    down: string;
-    score: (n: number) => string;
-    signInToVote: string;
-  };
   account: {
     saveMeeting: string;
     unsaveMeeting: string;

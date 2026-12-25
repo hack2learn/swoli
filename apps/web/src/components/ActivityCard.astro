@@ -10,24 +10,14 @@ import {
 } from "../lib/activities.ts";
 import ActivityIcon from "./ActivityIcon.astro";
 import type { Messages } from "../i18n/messages/types.ts";
-import VoteButtons from "./VoteButtons.astro";
-
-import type { VoteState } from "@swoli/db";
 
 interface Props {
   activity: Activity;
   locale: string;
   labels: Messages["activities"];
-  /** This activity's votes; zeroes when none. */
-  tally?: VoteState;
 }
 
-const {
-  activity,
-  locale,
-  labels,
-  tally = { votes: 0, myVote: 0 },
-} = Astro.props;
+const { activity, locale, labels } = Astro.props;
 
 const price = priceLabel(
   activity.price,
@@ -138,5 +128,4 @@ const where = activity.address
       {labels.checked(checkedLabel(activity.verified, locale))}
     </span>
   </p>
-  <VoteButtons kind="activity" id={activity.slug} tally={tally} />
 </article>

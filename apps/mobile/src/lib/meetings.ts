@@ -23,8 +23,6 @@ export interface Meeting {
   onlinePhone: string | null;
   notes: string | null;
   languages?: string[];
-  votes?: number;
-  myVote?: number;
 }
 
 export interface SearchBody {

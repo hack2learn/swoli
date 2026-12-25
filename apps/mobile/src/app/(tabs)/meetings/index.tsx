@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { upcomingEvents } from "@swoli/resources";
 import { Heart } from "../../../lib/heart";
-import { Vote } from "../../../lib/vote";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { useAccount } from "../../../lib/account";
@@ -249,14 +248,7 @@ export default function Meetings() {
         .join(" · ")}
       trailing={<Heart id={m.id} />}
       onPress={() => router.push(`/meetings/${m.id}`)}
-    >
-      <Vote
-        kind="meeting"
-        id={m.id}
-        votes={m.votes ?? 0}
-        myVote={m.myVote ?? 0}
-      />
-    </Card>
+    />
   );
 
   // A list that has been open a while must not keep events that have ended.
