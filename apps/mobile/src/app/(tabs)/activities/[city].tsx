@@ -298,36 +298,44 @@ export default function CityActivities() {
             },
             "all",
           )}
-          {chip(
-            messages.events.filter,
-            eventsOnly,
-            () => {
-              setEventsOnly(!eventsOnly);
-              set({ category: null });
-            },
-            "events",
-            "calendar-outline",
-          )}
-          {ACTIVITY_CATEGORIES.filter((c) => all.some((a) => a.category === c))
-            .sort((a, b) =>
-              categoryLabel(a, l.categories).localeCompare(
-                categoryLabel(b, l.categories),
-                locale,
+          {[
+            ...ACTIVITY_CATEGORIES.filter((c) =>
+              all.some((a) => a.category === c),
+            ).map((category) => ({
+              category,
+              label: categoryLabel(category, l.categories),
+            })),
+            { category: null, label: messages.events.filter },
+          ]
+            .sort((a, b) => a.label.localeCompare(b.label, locale))
+            .map(({ category, label }) =>
+              category == null ? (
+                chip(
+                  label,
+                  eventsOnly,
+                  () => {
+                    setEventsOnly(!eventsOnly);
+                    set({ category: null });
+                  },
+                  "events",
+                  "calendar-outline",
+                )
+              ) : (
+                <CategoryChip
+                  key={category}
+                  category={category}
+                  label={label}
+                  selected={filters.category === category}
+                  onPress={() => {
+                    setEventsOnly(false);
+                    set({
+                      category: filters.category === category ? null : category,
+                    });
+                  }}
+                  colors={colors}
+                />
               ),
-            )
-            .map((c) => (
-              <CategoryChip
-                key={c}
-                category={c}
-                label={categoryLabel(c, l.categories)}
-                selected={filters.category === c}
-                onPress={() => {
-                  setEventsOnly(false);
-                  set({ category: filters.category === c ? null : c });
-                }}
-                colors={colors}
-              />
-            ))}
+            )}
         </ScrollView>
         <Pressable
           accessibilityRole="button"

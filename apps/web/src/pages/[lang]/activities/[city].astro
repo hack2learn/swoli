@@ -31,12 +31,13 @@ import { eventPoints, getEvents } from "../../../lib/events.ts";
 const locale = Astro.locals.locale;
 const messages = getMessages(locale);
 const l = messages.activities;
-const categoriesByLabel = [...ACTIVITY_CATEGORIES].sort((a, b) =>
-  categoryLabel(a, l.categories).localeCompare(
-    categoryLabel(b, l.categories),
-    locale,
-  ),
-);
+const chipsByLabel = [
+  ...ACTIVITY_CATEGORIES.map((category) => ({
+    category,
+    label: categoryLabel(category, l.categories),
+  })),
+  { category: null, label: l.events },
+].sort((a, b) => a.label.localeCompare(b.label, locale));
 
 const city = findActivityCity(Astro.params.city ?? "");
 if (!city) {
@@ -201,70 +202,73 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
       >
         {l.all}
       </a>
-      {categoriesByLabel.map((category) => (
-        <a
-          class:list={[
-            "chip",
-            `chip-${category}`,
-            filters.category === category && "is-current",
-          ]}
-          href={activityHref(base, filters, { category })}
-          aria-current={filters.category === category ? "page" : undefined}
-        >
-          <ActivityIcon category={category} size={15} />
-          {categoryLabel(category, l.categories)}
-        </a>
-      ))}
-      <a
-        class:list={["chip", eventsOnly && "is-current"]}
-        href={`${base}?events=1`}
-        aria-current={eventsOnly ? "page" : undefined}
-      >
-        <svg
-          class="activity-icon"
-          width="15"
-          height="15"
-          viewBox="0 0 512 512"
-          aria-hidden="true"
-        >
-          <rect
-            fill="none"
-            stroke="currentColor"
-            stroke-linejoin="round"
-            stroke-width="32"
-            x="48"
-            y="80"
-            width="416"
-            height="384"
-            rx="48"
-          />
-          <circle cx="296" cy="232" r="24" />
-          <circle cx="376" cy="232" r="24" />
-          <circle cx="296" cy="312" r="24" />
-          <circle cx="376" cy="312" r="24" />
-          <circle cx="136" cy="312" r="24" />
-          <circle cx="216" cy="312" r="24" />
-          <circle cx="136" cy="392" r="24" />
-          <circle cx="216" cy="392" r="24" />
-          <circle cx="296" cy="392" r="24" />
-          <path
-            fill="none"
-            stroke="currentColor"
-            stroke-linejoin="round"
-            stroke-width="32"
-            stroke-linecap="round"
-            d="M128 48v32M384 48v32"
-          />
-          <path
-            fill="none"
-            stroke="currentColor"
-            stroke-linejoin="round"
-            stroke-width="32"
-            d="M464 160H48"
-          />
-        </svg>
-        {l.events}
-      </a>
+      {chipsByLabel.map(({ category, label }) =>
+        category == null ? (
+          <a
+            class:list={["chip", eventsOnly && "is-current"]}
+            href={`${base}?events=1`}
+            aria-current={eventsOnly ? "page" : undefined}
+          >
+            <svg
+              class="activity-icon"
+              width="15"
+              height="15"
+              viewBox="0 0 512 512"
+              aria-hidden="true"
+            >
+              <rect
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="32"
+                x="48"
+                y="80"
+                width="416"
+                height="384"
+                rx="48"
+              />
+              <circle cx="296" cy="232" r="24" />
+              <circle cx="376" cy="232" r="24" />
+              <circle cx="296" cy="312" r="24" />
+              <circle cx="376" cy="312" r="24" />
+              <circle cx="136" cy="312" r="24" />
+              <circle cx="216" cy="312" r="24" />
+              <circle cx="136" cy="392" r="24" />
+              <circle cx="216" cy="392" r="24" />
+              <circle cx="296" cy="392" r="24" />
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="32"
+                stroke-linecap="round"
+                d="M128 48v32M384 48v32"
+              />
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-linejoin="round"
+                stroke-width="32"
+                d="M464 160H48"
+              />
+            </svg>
+            {label}
+          </a>
+        ) : (
+          <a
+            class:list={[
+              "chip",
+              `chip-${category}`,
+              filters.category === category && "is-current",
+            ]}
+            href={activityHref(base, filters, { category })}
+            aria-current={filters.category === category ? "page" : undefined}
+          >
+            <ActivityIcon category={category} size={15} />
+            {label}
+          </a>
+        ),
+      )}
     </div>
 
     <form class="activity-selects" method="get" action={base}>
