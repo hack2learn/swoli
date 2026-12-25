@@ -20,6 +20,7 @@ const row = (over: Partial<EventRow>): EventRow => ({
   timezone: "America/New_York",
   allDay: false,
   locationName: null,
+  borough: null,
   address: "361 Hempstead Tpk, West Hempstead, NY 11552",
   latitude: null,
   longitude: null,

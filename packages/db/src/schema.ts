@@ -249,6 +249,7 @@ export const events = pgTable(
     address: text("address"),
     latitude: doublePrecision("latitude"),
     longitude: doublePrecision("longitude"),
+    borough: text("borough"),
     online: boolean("online").notNull().default(false),
     sourceUrl: text("source_url").notNull(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true })

@@ -36,9 +36,6 @@ const city = findActivityCity(Astro.params.city ?? "");
 if (!city) {
   return Astro.redirect(localePath(locale, "/activities"), 302);
 }
-if (city.eventsOnly) {
-  return Astro.redirect(localePath(locale, `/events/${city.slug}`), 302);
-}
 
 const cityName = localized(city.name, locale);
 const base = localePath(locale, `/activities/${city.slug}`);
@@ -68,10 +65,7 @@ const costLabels = {
   "over-75": l.costOver(formatMoney(bandHigh, money)),
 };
 
-const eventsOnly = Astro.url.searchParams.get("events") === "1";
-const filtered = eventsOnly
-  ? []
-  : filterActivities(all, filters, locale, city.costBands);
+const filtered = filterActivities(all, filters, locale, city.costBands);
 const pinned = filtered.filter(
   (activity) => activity.lat != null && activity.lng != null,
 );
@@ -79,29 +73,18 @@ const citywide = filtered.filter(
   (activity) => activity.lat == null || activity.lng == null,
 );
 
-// Events have no category, price or area, so those filters hide them.
-const hideEvents =
-  !eventsOnly &&
-  Boolean(
-    filters.category ||
-    filters.cost ||
-    filters.borough ||
-    filters.area ||
-    filters.alcohol,
-  );
-const needle = filters.q.toLocaleLowerCase(locale);
+// Events have no category, price, area, alcohol or search match, so any filter hides them.
+const hideEvents = hasActivityFilters(filters);
 const events = hideEvents
   ? []
   : (await getEvents()).filter(
       (e) =>
         e.city === city.slug &&
         e.kind !== "marathon" &&
-        forTopic(e, Astro.locals.addiction) &&
-        [localized(e.name, locale), e.organization, e.place?.address ?? ""]
-          .join(" ")
-          .toLocaleLowerCase(locale)
-          .includes(needle),
+        forTopic(e, Astro.locals.addiction),
     );
+const eventsOnMap = events.filter((e) => e.place);
+const eventsOffMap = events.filter((e) => !e.place);
 
 const apiKey = process.env.MAP_API_KEY;
 const region = process.env.MAP_REGION ?? "us-east-1";
@@ -165,11 +148,10 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
           <input type="hidden" name="area" value={filters.area} />
         )}
         {filters.alcohol && <input type="hidden" name="alcohol" value="1" />}
-        {eventsOnly && <input type="hidden" name="events" value="1" />}
         <button class="button" type="submit">
           {l.search}
         </button>
-        {pinned.length > 0 && (
+        {(pinned.length > 0 || eventsOnMap.length > 0) && (
           <button
             type="button"
             class="button button-quiet"
@@ -186,7 +168,7 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
           </button>
         )}
       </form>
-      {pinned.length > 0 && (
+      {(pinned.length > 0 || eventsOnMap.length > 0) && (
         <p
           class="activity-place-status muted"
           data-location-status
@@ -199,36 +181,11 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
 
     <div class="activity-cats" role="group" aria-label={l.category}>
       <a
-        class:list={[
-          "chip",
-          !eventsOnly && filters.category == null && "is-current",
-        ]}
+        class:list={["chip", filters.category == null && "is-current"]}
         href={activityHref(base, filters, { category: null })}
-        aria-current={
-          !eventsOnly && filters.category == null ? "page" : undefined
-        }
+        aria-current={filters.category == null ? "page" : undefined}
       >
         {l.all}
-      </a>
-      <a
-        class:list={["chip", eventsOnly && "is-current"]}
-        href={`${base}?events=1`}
-        aria-current={eventsOnly ? "page" : undefined}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          width="15"
-          height="15"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4" />
-        </svg>
-        {messages.events.filter}
       </a>
       {ACTIVITY_CATEGORIES.map((category) => (
         <a
@@ -246,74 +203,72 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
       ))}
     </div>
 
-    {!eventsOnly && (
-      <form class="activity-selects" method="get" action={base}>
-        <input type="hidden" name="q" value={filters.q} />
-        {filters.category && (
-          <input type="hidden" name="category" value={filters.category} />
-        )}
-        <label>
-          <span>{l.cost}</span>
-          <select name="cost" data-activity-filter>
-            <option value="" selected={!filters.cost}>
-              {l.allCosts}
+    <form class="activity-selects" method="get" action={base}>
+      <input type="hidden" name="q" value={filters.q} />
+      {filters.category && (
+        <input type="hidden" name="category" value={filters.category} />
+      )}
+      <label>
+        <span>{l.cost}</span>
+        <select name="cost" data-activity-filter>
+          <option value="" selected={!filters.cost}>
+            {l.allCosts}
+          </option>
+          {COST_BANDS.map((band) => (
+            <option value={band} selected={filters.cost === band}>
+              {costLabels[band]}
             </option>
-            {COST_BANDS.map((band) => (
-              <option value={band} selected={filters.cost === band}>
-                {costLabels[band]}
+          ))}
+        </select>
+      </label>
+      {city.hasBoroughs && (
+        <label>
+          <span>{l.borough}</span>
+          <select name="borough" data-activity-filter>
+            <option value="" selected={!filters.borough}>
+              {l.allBoroughs}
+            </option>
+            {BOROUGHS.map((borough) => (
+              <option value={borough} selected={filters.borough === borough}>
+                {l.boroughs[borough]}
               </option>
             ))}
           </select>
         </label>
-        {city.hasBoroughs && (
-          <label>
-            <span>{l.borough}</span>
-            <select name="borough" data-activity-filter>
-              <option value="" selected={!filters.borough}>
-                {l.allBoroughs}
-              </option>
-              {BOROUGHS.map((borough) => (
-                <option value={borough} selected={filters.borough === borough}>
-                  {l.boroughs[borough]}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label>
-          <span>{l.area}</span>
-          <select name="area" data-activity-filter>
-            <option value="" selected={!filters.area}>
-              {l.allAreas}
+      )}
+      <label>
+        <span>{l.area}</span>
+        <select name="area" data-activity-filter>
+          <option value="" selected={!filters.area}>
+            {l.allAreas}
+          </option>
+          {areas.map((area) => (
+            <option value={area} selected={filters.area === area}>
+              {area}
             </option>
-            {areas.map((area) => (
-              <option value={area} selected={filters.area === area}>
-                {area}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label class="activity-alcohol-toggle">
-          <input
-            type="checkbox"
-            name="alcohol"
-            value="1"
-            checked={filters.alcohol}
-            data-activity-filter
-          />
-          <span>{l.showAlcohol}</span>
-        </label>
-        <noscript>
-          <button class="button" type="submit">
-            {l.search}
-          </button>
-        </noscript>
-      </form>
-    )}
+          ))}
+        </select>
+      </label>
+      <label class="activity-alcohol-toggle">
+        <input
+          type="checkbox"
+          name="alcohol"
+          value="1"
+          checked={filters.alcohol}
+          data-activity-filter
+        />
+        <span>{l.showAlcohol}</span>
+      </label>
+      <noscript>
+        <button class="button" type="submit">
+          {l.search}
+        </button>
+      </noscript>
+    </form>
 
     <div class="activity-results-head">
       <p class="muted">{l.cityCount(filtered.length + events.length)}</p>
-      {(eventsOnly || hasActivityFilters(filters)) && (
+      {hasActivityFilters(filters) && (
         <a class="activity-clear" href={base}>
           {l.clearAll}
         </a>
@@ -339,37 +294,33 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
         ) : (
           <p class="notice">{l.mapKeyMissing}</p>
         )}
-        {citywide.length > 0 && (
+        {citywide.length + eventsOffMap.length > 0 && (
           <p class="map-citywide-badge">
-            {l.cityCount(citywide.length)} · {l.acrossCity}
+            {l.cityCount(citywide.length + eventsOffMap.length)} ·{" "}
+            {l.acrossCity}
           </p>
         )}
       </aside>
 
       <section class="city-results" id="results" aria-label={l.title}>
-        {events.length > 0 && (
-          <div class="activity-list">
-            {events.map((event) => (
+        {(eventsOnMap.length > 0 || pinned.length > 0) && (
+          <div class="activity-list" data-nearby-list>
+            {eventsOnMap.map((event) => (
               <EventCard event={event} locale={locale} />
+            ))}
+            {pinned.map((activity) => (
+              <ActivityCard activity={activity} locale={locale} labels={l} />
             ))}
           </div>
         )}
 
-        {pinned.length > 0 && (
-          <>
-            <h2>{l.onTheMap}</h2>
-            <div class="activity-list" data-nearby-list>
-              {pinned.map((activity) => (
-                <ActivityCard activity={activity} locale={locale} labels={l} />
-              ))}
-            </div>
-          </>
-        )}
-
-        {citywide.length > 0 && (
+        {citywide.length + eventsOffMap.length > 0 && (
           <>
             <h2>{l.acrossCity}</h2>
             <div class="activity-list">
+              {eventsOffMap.map((event) => (
+                <EventCard event={event} locale={locale} />
+              ))}
               {citywide.map((activity) => (
                 <ActivityCard activity={activity} locale={locale} labels={l} />
               ))}
@@ -377,11 +328,7 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
           </>
         )}
 
-        {eventsOnly && events.length === 0 && (
-          <p class="notice">{messages.events.empty}</p>
-        )}
-
-        {!eventsOnly && filtered.length === 0 && events.length === 0 && (
+        {filtered.length === 0 && events.length === 0 && (
           <div class="activity-empty">
             <h2>{l.noResults}</h2>
             <p>{l.noResultsText}</p>
@@ -576,23 +523,14 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
             borough: card.dataset.borough,
           }));
 
-          // Find the nearest activity and determine the user's borough
-          const nearest = places.reduce((min, place) =>
-            distanceKm(
-              place.lat,
-              place.lng,
-              position.coords.latitude,
-              position.coords.longitude,
-            ) <
-            distanceKm(
-              min.lat,
-              min.lng,
-              position.coords.latitude,
-              position.coords.longitude,
-            )
-              ? place
-              : min,
-          );
+          // Nearest activity (not event) sets the user's borough
+          const nearest = sortByDistance(
+            places.filter(
+              (place) =>
+                place.borough && !place.card.classList.contains("is-event"),
+            ),
+            { lat: position.coords.latitude, lng: position.coords.longitude },
+          )[0]?.place;
           const userBorough = nearest?.borough;
 
           originalOrder = cards.slice();

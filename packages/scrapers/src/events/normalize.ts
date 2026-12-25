@@ -1,5 +1,5 @@
 import type { schema } from "@swoli/db";
-import { htmlToText, type EventKind } from "@swoli/resources";
+import { boroughOf, htmlToText, type EventKind } from "@swoli/resources";
 import type { EventSource } from "./sources.ts";
 import type { TribeEvent, TribeVenue } from "./tribe.ts";
 
@@ -117,6 +117,7 @@ export function normalizeEvent(
     allDay: raw.all_day ?? false,
     locationName: physical?.venue ? htmlToText(physical.venue) : null,
     address,
+    borough: source.city === "new-york" ? boroughOf(address) : undefined,
     latitude: located ? latitude : null,
     longitude: located ? longitude : null,
     online,

@@ -5739,10 +5739,6 @@ export function activitiesInCity(citySlug: string): Activity[] {
   return ACTIVITIES.filter((activity) => activity.city === citySlug);
 }
 
-export function activityCount(citySlug: string): number {
-  return activitiesInCity(citySlug).length;
-}
-
 /** The neighbourhoods that actually have entries, sorted for a picker. */
 export function activityAreas(citySlug: string): string[] {
   return [

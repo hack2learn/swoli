@@ -6,7 +6,6 @@ import {
   ACTIVITY_ORG_TYPES,
   activitiesInCity,
   activityAreas,
-  activityCount,
   activityPriceBand,
   findActivityCity,
 } from "./index.ts";
@@ -122,9 +121,8 @@ describe("activities", () => {
     expect(findActivityCity("new-york")?.name.en).toBe("New York City");
     expect(findActivityCity("atlantis")).toBeUndefined();
     const nyc = activitiesInCity("new-york");
-    expect(nyc).toHaveLength(activityCount("new-york"));
     expect(nyc.every((activity) => activity.city === "new-york")).toBe(true);
-    expect(activityCount("atlantis")).toBe(0);
+    expect(activitiesInCity("atlantis")).toHaveLength(0);
   });
 
   it("lists the neighbourhoods that have entries", () => {

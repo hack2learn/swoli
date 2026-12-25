@@ -13,6 +13,7 @@ import {
   localized,
   upcomingEvents,
   type EventKind,
+  type Borough,
   type SoberEvent,
 } from "@swoli/resources";
 import type { ActivityMapPoint } from "../components/ActivityMap.tsx";
@@ -35,6 +36,7 @@ export function eventFromRow(row: EventRow): SoberEvent {
     slug: `${row.source}-${row.sourceId}`,
     kind: row.kind as EventKind,
     topic: row.addiction as AddictionSlug,
+    ...(row.borough ? { borough: row.borough as Borough } : {}),
     city: row.city,
     name: { en: row.title, es: row.title },
     organization: row.organization,

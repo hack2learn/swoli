@@ -2,28 +2,29 @@ import { useSegment } from "../../../lib/tab-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
-import { localized } from "@swoli/resources";
+import { forTopic, localized, upcomingEvents } from "@swoli/resources";
 import { Card, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
 import { currentPosition, distanceKm } from "../../../lib/location";
 
 export default function Activities() {
-  const { locale, content, messages, colors, dark } = useApp();
+  const { locale, content, messages, colors, dark, topic, events } = useApp();
   const { solid } = useAccessibility();
   const l = messages.activities;
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
 
   const needle = query.trim().toLocaleLowerCase(locale);
-  const activityCities = content.activityCities.filter(
-    (city) => !city.eventsOnly,
-  );
-  const cities = activityCities.filter((city) =>
+  const cities = content.activityCities.filter((city) =>
     localized(city.name, locale).toLocaleLowerCase(locale).includes(needle),
   );
+  const upcoming = upcomingEvents(events);
   const count = (slug: string) =>
-    content.activities.filter((a) => a.city === slug).length;
+    content.activities.filter((a) => a.city === slug).length +
+    upcoming.filter(
+      (e) => e.city === slug && e.kind !== "marathon" && forTopic(e, topic),
+    ).length;
 
   const busy = useRef(false);
   async function locate() {
@@ -44,7 +45,7 @@ export default function Activities() {
       return setStatus(l.locationFailed);
     }
     let nearest: { slug: string; name: string; km: number } | undefined;
-    for (const city of activityCities) {
+    for (const city of content.activityCities) {
       const km = distanceKm(pos.lat, pos.lng, city.center[1], city.center[0]);
       if (!nearest || km < nearest.km)
         nearest = { slug: city.slug, name: localized(city.name, locale), km };
