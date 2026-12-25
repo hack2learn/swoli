@@ -64,8 +64,7 @@ const locationData = JSON.stringify(
 
 <Base title={l.title} description={l.lead}>
   <div class="wrap page-wide activities-page">
-    <header class="activities-hero">
-      <p class="activity-kicker">{l.title}</p>
+    <div>
       <h1>{l.title}</h1>
       <p class="lead">{l.lead}</p>
 
@@ -103,7 +102,7 @@ const locationData = JSON.stringify(
         role="status"
         aria-live="polite"
       ></p>
-    </header>
+    </div>
 
     {apiKey ? (
       <div class="world-map activity-map-panel">
