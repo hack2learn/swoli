@@ -13,7 +13,6 @@ import {
   localized,
 } from "@swoli/resources";
 import { getMessages, localePath } from "../../../i18n/index.ts";
-import { activityVoteTotals, databaseConfigured } from "@swoli/db";
 import {
   BOROUGHS,
   COST_BANDS,
@@ -48,12 +47,6 @@ if (!city) {
 const cityName = localized(city.name, locale);
 const base = localePath(locale, `/activities/${city.slug}`);
 const worldPath = localePath(locale, "/activities");
-const tallies = databaseConfigured()
-  ? await activityVoteTotals(
-      activitiesInCity(city.slug).map((a) => a.slug),
-      Astro.locals.user?.id ?? 0,
-    )
-  : new Map();
 
 const filters = parseActivityFilters(Astro.url.searchParams);
 const all = activitiesInCity(city.slug);
@@ -384,12 +377,7 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
               <EventCard event={event} locale={locale} />
             ))}
             {pinned.map((activity) => (
-              <ActivityCard
-                activity={activity}
-                locale={locale}
-                labels={l}
-                tally={tallies.get(activity.slug)}
-              />
+              <ActivityCard activity={activity} locale={locale} labels={l} />
             ))}
           </div>
         )}
@@ -402,12 +390,7 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
                 <EventCard event={event} locale={locale} />
               ))}
               {citywide.map((activity) => (
-                <ActivityCard
-                  activity={activity}
-                  locale={locale}
-                  labels={l}
-                  tally={tallies.get(activity.slug)}
-                />
+                <ActivityCard activity={activity} locale={locale} labels={l} />
               ))}
             </div>
           </>

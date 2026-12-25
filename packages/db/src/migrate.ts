@@ -87,7 +87,7 @@ export async function handler() {
 
     // The website writes only these account tables.
     await client.query(
-      `GRANT SELECT, INSERT, UPDATE, DELETE ON users, sessions, meeting_favorites, event_favorites, meeting_votes, activity_votes, recovery_codes, used_challenges TO ${appUser}`,
+      `GRANT SELECT, INSERT, UPDATE, DELETE ON users, sessions, meeting_favorites, event_favorites, recovery_codes, used_challenges TO ${appUser}`,
     );
     await client.query(
       `GRANT USAGE ON SEQUENCE users_id_seq, sessions_id_seq, recovery_codes_id_seq TO ${appUser}`,

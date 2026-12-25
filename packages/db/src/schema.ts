@@ -207,46 +207,6 @@ export const eventFavorites = pgTable(
   (t) => [uniqueIndex("event_favorites_uq").on(t.userId, t.slug)],
 );
 
-/** An up (+1) or down (-1) vote on a meeting. One vote per person per meeting. */
-export const meetingVotes = pgTable(
-  "meeting_votes",
-  {
-    userId: bigint("user_id", { mode: "number" })
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    meetingId: bigint("meeting_id", { mode: "number" })
-      .notNull()
-      .references(() => meetings.id, { onDelete: "cascade" }),
-    value: smallint("value").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  (t) => [
-    uniqueIndex("meeting_votes_uq").on(t.userId, t.meetingId),
-    index("meeting_votes_meeting_idx").on(t.meetingId),
-  ],
-);
-
-/** An up (+1) or down (-1) vote on a curated activity, by slug (activities live in code, like event favorites). */
-export const activityVotes = pgTable(
-  "activity_votes",
-  {
-    userId: bigint("user_id", { mode: "number" })
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    slug: text("slug").notNull(),
-    value: smallint("value").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  (t) => [
-    uniqueIndex("activity_votes_uq").on(t.userId, t.slug),
-    index("activity_votes_slug_idx").on(t.slug),
-  ],
-);
-
 /** One-time codes for getting back into an account. Only hashes are kept. */
 export const recoveryCodes = pgTable(
   "recovery_codes",
