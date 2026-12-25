@@ -608,6 +608,12 @@ export const es: Messages = {
       generic: "Algo salió mal. Inténtalo de nuevo.",
     },
   },
+  votes: {
+    up: "Votar a favor",
+    down: "Votar en contra",
+    score: (n: number) => `Puntuación: ${n}`,
+    signInToVote: "Inicia sesión para votar",
+  },
   account: {
     saveMeeting: "Guardar esta reunión",
     unsaveMeeting: "Quitar de reuniones guardadas",

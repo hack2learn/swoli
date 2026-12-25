@@ -35,6 +35,8 @@ import { Card, Overlay, Screen } from "../../../lib/ui";
 import { useApp } from "../../../lib/app";
 import { glassFill, Glass, useAccessibility } from "../../../lib/glass";
 import { EventCard, eventPins, openEventPin } from "../../../lib/event-card";
+import { call, useAccount } from "../../../lib/account";
+import { Vote } from "../../../lib/vote";
 import { PinMap } from "../../../lib/pin-map";
 import { useDragToClose } from "../../../lib/drag-sheet";
 import { useSegment } from "../../../lib/tab-bar";
@@ -64,6 +66,22 @@ export default function CityActivities() {
   const l = messages.activities;
   const city = content.activityCities.find((c) => c.slug === slug);
   const [filters, setFilters] = useState<ActivityFilters>(EMPTY);
+  const { user } = useAccount();
+  const [tallies, setTallies] = useState<
+    Record<string, { votes: number; myVote: number }>
+  >({});
+  useEffect(() => {
+    if (!slug) return;
+    let live = true;
+    call(`/api/v1/activities/votes?city=${encodeURIComponent(slug)}`)
+      .then((r) => {
+        if (live && r.ok) setTallies(r.data.tallies as typeof tallies);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [slug, user]);
   const [sheet, setSheet] = useState(false);
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const hereRef = useRef(here);
@@ -501,6 +519,12 @@ export default function CityActivities() {
               <Text style={{ color: colors.muted, fontSize: 13 }}>
                 {l.checked(checkedLabel(a.verified, locale))} · {a.source}
               </Text>
+              <Vote
+                kind="activity"
+                id={a.slug}
+                votes={tallies[a.slug]?.votes ?? 0}
+                myVote={tallies[a.slug]?.myVote ?? 0}
+              />
             </Card>
           );
         })}

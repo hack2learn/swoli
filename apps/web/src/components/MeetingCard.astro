@@ -3,6 +3,7 @@ import { plainTags } from "../lib/labels.ts";
 import { getMessages, localePath, type Locale } from "../i18n/index.ts";
 import { formatDistance, formatTime, weekdayName } from "../lib/format.ts";
 import FavoriteButton from "./FavoriteButton.astro";
+import VoteButtons from "./VoteButtons.astro";
 import MeetingAccess from "./MeetingAccess.astro";
 import MeetingLabels from "./MeetingLabels.astro";
 import type { MeetingSummary } from "@swoli/db";
@@ -76,4 +77,9 @@ const tags = plainTags(meeting.formats)
       </a>
     </p>
   </details>
+  <VoteButtons
+    kind="meeting"
+    id={meeting.id}
+    tally={{ votes: meeting.votes, myVote: meeting.myVote }}
+  />
 </li>
