@@ -40,6 +40,17 @@ function addressFromDescription(description?: string): string | null {
   );
 }
 
+const STATE_BEFORE_ZIP = /,\s*([A-Z]{2})\s+\d{5}$/;
+
+/** The two-letter state a venue lists, or the one in its address text. Full state names are not compared. */
+function venueState(venue: TribeVenue): string | undefined {
+  const listed = (venue.state ?? venue.stateprovince ?? "")
+    .trim()
+    .toUpperCase();
+  if (/^[A-Z]{2}$/.test(listed)) return listed;
+  return STATE_BEFORE_ZIP.exec(htmlToText(venue.fullAddress ?? ""))?.[1];
+}
+
 function coordinate(value: TribeVenue["geo_lat"]): number | null {
   const n = Number(value);
   return value != null && value !== "" && Number.isFinite(n) ? n : null;
@@ -89,8 +100,12 @@ export function normalizeEvent(
   const fromDescription = physical
     ? null
     : addressFromDescription(raw.description);
-  const state = fromDescription?.match(/,\s*([A-Z]{2})\s+\d{5}$/)?.[1];
-  // Feeds with no venue list an address only in the description; check its state too.
+  // Online events have no place to check; a listed state must match the source's.
+  const state = physical
+    ? online
+      ? undefined
+      : venueState(physical)
+    : STATE_BEFORE_ZIP.exec(fromDescription ?? "")?.[1];
   if (source.region && state && state !== source.region) return null;
   const latitude = coordinate(physical?.geo_lat);
   const longitude = coordinate(physical?.geo_lng);

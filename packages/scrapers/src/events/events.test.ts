@@ -178,6 +178,39 @@ describe("events import", () => {
     ).toBeNull();
   });
 
+  it("drops events whose venue is in another state", () => {
+    expect(
+      normalizeEvent(
+        {
+          ...raw,
+          title: "Boston Christmas Marathon",
+          venue: [
+            {
+              venue: "Boston Hotel",
+              address: "1 Beacon St",
+              city: "Boston",
+              state: "MA",
+              zip: "02108",
+            },
+          ],
+        },
+        newYorkNa,
+      ),
+    ).toBeNull();
+  });
+
+  it("keeps events whose venue is in the source's state", () => {
+    expect(
+      normalizeEvent(
+        { ...raw, title: "Brooklyn Christmas Marathon", venue: [office] },
+        newYorkNa,
+      ),
+    ).toMatchObject({
+      city: "new-york",
+      address: expect.stringContaining("NY"),
+    });
+  });
+
   it("maps Chicagoland NA events and converts their time zone", async () => {
     const fetchImpl = vi.fn<typeof fetch>(
       async () =>
