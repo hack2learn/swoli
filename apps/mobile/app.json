@@ -37,8 +37,7 @@
         }
       ],
       "expo-secure-store",
-      "@react-native-community/datetimepicker",
-      "expo-font"
+      "@react-native-community/datetimepicker"
     ]
   }
 }
