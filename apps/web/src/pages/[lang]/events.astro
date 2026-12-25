@@ -54,8 +54,7 @@ const locationData = JSON.stringify(
 
 <Base title={title} description={summary}>
   <div class="wrap page-wide activities-page">
-    <header class="activities-hero">
-      <p class="activity-kicker">{title}</p>
+    <div>
       <h1>{title}</h1>
       <p class="lead">{summary}</p>
 
@@ -101,7 +100,7 @@ const locationData = JSON.stringify(
           />
         </>
       )}
-    </header>
+    </div>
 
     {allCities.length === 0 ? (
       <p class="notice">{l.empty}</p>
