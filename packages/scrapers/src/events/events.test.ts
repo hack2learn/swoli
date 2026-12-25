@@ -228,6 +228,12 @@ describe("events import", () => {
   });
 
   it("imports a Chicagoland NA feed through the mayo fetcher", async () => {
+    const day = new Date(Date.now() + 30 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const next = new Date(Date.now() + 31 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
     vi.stubGlobal(
       "fetch",
       respond([
@@ -236,9 +242,9 @@ describe("events import", () => {
           link: "https://chicagona.org/mayo/wdroa-holiday-marathon-meetings/",
           title: { rendered: "WDROA Holiday Marathon Meetings" },
           meta: {
-            event_start_date: "2026-12-24",
+            event_start_date: day,
             event_start_time: "18:00",
-            event_end_date: "2026-12-25",
+            event_end_date: next,
             event_end_time: "18:00",
             timezone: "America/Chicago",
           },

@@ -28,6 +28,7 @@ import {
   orgTypeLabel,
   priceLabel,
   upcomingEvents,
+  hasActivityFilters,
   type ActivityFilters,
 } from "@swoli/resources";
 import { Card, Overlay, Screen } from "../../../lib/ui";
@@ -135,28 +136,12 @@ export default function CityActivities() {
       .sort((a, b) => distances.get(a.slug)! - distances.get(b.slug)!);
   }
 
-  // Events have no category, price or area, so those filters hide them.
-  const hideEvents =
-    !eventsOnly &&
-    Boolean(
-      filters.category ||
-      filters.cost ||
-      filters.borough ||
-      filters.area ||
-      filters.alcohol,
-    );
-  const needle = filters.q.trim().toLocaleLowerCase(locale);
+  // Events have no category, price, area, alcohol or search match, so any filter hides them.
+  const hideEvents = !eventsOnly && hasActivityFilters(filters);
   const cityEvents = hideEvents
     ? []
     : upcomingEvents(events).filter(
-        (e) =>
-          e.city === slug &&
-          e.kind !== "marathon" &&
-          forTopic(e, topic) &&
-          [localized(e.name, locale), e.organization, e.place?.address ?? ""]
-            .join(" ")
-            .toLocaleLowerCase(locale)
-            .includes(needle),
+        (e) => e.city === slug && e.kind !== "marathon" && forTopic(e, topic),
       );
   if (eventsOnly) shown = [];
   const count = shown.length + cityEvents.length;

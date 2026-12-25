@@ -2,9 +2,17 @@
 import Base from "../../layouts/Base.astro";
 import ActivityMap from "../../components/ActivityMap.tsx";
 import BackToTop from "../../components/BackToTop.astro";
-import { ACTIVITY_CITIES, activityCount, localized } from "@swoli/resources";
+import {
+  ACTIVITY_CITIES,
+  activitiesInCity,
+  filterActivities,
+  forTopic,
+  localized,
+  parseActivityFilters,
+} from "@swoli/resources";
 import { getMessages, localePath } from "../../i18n/index.ts";
 import { checkedLabel } from "../../lib/activities.ts";
+import { getEvents } from "../../lib/events.ts";
 
 const locale = Astro.locals.locale;
 const messages = getMessages(locale);
@@ -13,12 +21,21 @@ const base = localePath(locale, "/activities");
 
 const query = (Astro.url.searchParams.get("q") ?? "").trim();
 const needle = query.toLocaleLowerCase(locale);
-const activityCities = ACTIVITY_CITIES.filter((city) => !city.eventsOnly);
-const cities = activityCities.filter((city) =>
+const events = await getEvents();
+const defaults = parseActivityFilters(new URLSearchParams());
+const countFor = (slug: string) =>
+  filterActivities(activitiesInCity(slug), defaults, locale).length +
+  events.filter(
+    (e) =>
+      e.city === slug &&
+      e.kind !== "marathon" &&
+      forTopic(e, Astro.locals.addiction),
+  ).length;
+const cities = ACTIVITY_CITIES.filter((city) =>
   localized(city.name, locale).toLocaleLowerCase(locale).includes(needle),
 );
-const total = activityCities.reduce(
-  (sum, city) => sum + activityCount(city.slug),
+const total = ACTIVITY_CITIES.reduce(
+  (sum, city) => sum + countFor(city.slug),
   0,
 );
 
@@ -28,15 +45,15 @@ const region = process.env.MAP_REGION ?? "us-east-1";
 const cityPoints = cities.map((city) => ({
   id: city.slug,
   name: localized(city.name, locale),
-  detail: l.cityCount(activityCount(city.slug)),
-  count: activityCount(city.slug),
+  detail: l.cityCount(countFor(city.slug)),
+  count: countFor(city.slug),
   lng: city.center[0],
   lat: city.center[1],
   href: localePath(locale, `/activities/${city.slug}`),
 }));
 
 const locationData = JSON.stringify(
-  activityCities.map((city) => ({
+  ACTIVITY_CITIES.map((city) => ({
     name: localized(city.name, locale),
     lat: city.center[1],
     lng: city.center[0],
@@ -122,7 +139,7 @@ const locationData = JSON.stringify(
               <p>{localized(city.summary, locale)}</p>
               <p class="city-card-foot">
                 <span class="city-count">
-                  {l.cityCount(activityCount(city.slug))}
+                  {l.cityCount(countFor(city.slug))}
                 </span>
                 <span class="city-explore">
                   {l.viewCity(localized(city.name, locale))} →

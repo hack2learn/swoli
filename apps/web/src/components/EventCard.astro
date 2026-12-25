@@ -15,7 +15,15 @@ const l = messages.events;
 const { place, online } = event;
 ---
 
-<article class="activity-card is-event" id={`event-${event.slug}`}>
+<article
+  class="activity-card is-event"
+  id={`event-${event.slug}`}
+  {...(event.borough && { "data-borough": event.borough })}
+  {...(place && {
+    "data-lat": place.lat.toString(),
+    "data-lng": place.lng.toString(),
+  })}
+>
   <div class="activity-card-top">
     <span class="event-label">
       {l.label} · {l.kinds[event.kind]}
@@ -68,4 +76,5 @@ const { place, online } = event;
       {l.website} <span aria-hidden="true">↗</span>
     </a>
   </p>
+  <p class="activity-distance muted" data-distance hidden></p>
 </article>

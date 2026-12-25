@@ -165,6 +165,7 @@ export async function upsertEvents(rows: NormalizedEvent[]): Promise<void> {
         endsAt: sql`excluded.ends_at`,
         timezone: sql`excluded.timezone`,
         allDay: sql`excluded.all_day`,
+        borough: sql`excluded.borough`,
         locationName: sql`excluded.location_name`,
         address: sql`excluded.address`,
         latitude: sql`excluded.latitude`,

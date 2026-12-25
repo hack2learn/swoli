@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EVENTS, forTopic, upcomingEvents } from "./events.ts";
+import { EVENTS, boroughOf, forTopic, upcomingEvents } from "./events.ts";
 
 describe("events", () => {
   it("has well-formed entries", () => {
@@ -42,5 +42,16 @@ describe("events", () => {
     expect(forTopic(aa, "alcohol")).toBe(true);
     expect(forTopic(aa, "gambling")).toBe(false);
     expect(forTopic(any, "gambling")).toBe(true);
+  });
+
+  it("derives the NYC borough from the postal code, none outside the five", () => {
+    expect(boroughOf("155 Sullivan Street, New York, NY 10012")).toBe(
+      "manhattan",
+    );
+    expect(boroughOf("Brooklyn, NY 11215")).toBe("brooklyn");
+    expect(boroughOf("Hastings-on-Hudson, NY 10706")).toBeUndefined();
+    expect(boroughOf("West Hempstead, NY 11552")).toBeUndefined();
+    expect(boroughOf("Newark, NJ 07102")).toBeUndefined();
+    expect(boroughOf(null)).toBeUndefined();
   });
 });

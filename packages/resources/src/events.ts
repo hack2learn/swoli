@@ -1,5 +1,6 @@
 import type { AddictionSlug } from "@swoli/db";
 import type { LocalizedText } from "./types.ts";
+import type { Borough } from "./activities.ts";
 
 export type EventKind =
   "marathon" | "party" | "convention" | "workshop" | "social";
@@ -25,6 +26,8 @@ export interface SoberEvent {
   /** Omitted when the source states none. */
   cost?: LocalizedText;
   place?: { name: string; address: string; lat: number; lng: number };
+  /** Set for events in a New York City borough, from the address when imported. */
+  borough?: Borough;
   online?: { url: string; meetingId: string; passcode?: string };
   /** Online, with no join details here. */
   isOnline?: boolean;
@@ -79,6 +82,7 @@ const midnite = {
 
 const greenwood = {
   city: "new-york",
+  borough: "brooklyn",
   topic: "alcohol",
   timezone: "America/New_York",
   kind: "marathon",
@@ -116,6 +120,7 @@ export const EVENTS: readonly SoberEvent[] = [
       es: "52.º aniversario del grupo, con comida, diversión y compañerismo.",
     },
     cost: { en: "Donations needed", es: "Se necesitan donaciones" },
+    borough: "brooklyn",
     place: {
       name: "Holy Rosary Church",
       address: "139 Chauncey Street, Brooklyn, NY 11233",
@@ -275,6 +280,7 @@ export const EVENTS: readonly SoberEvent[] = [
     url: `${BKI}/NYD-Alcathon.jpg`,
   },
   {
+    borough: "manhattan",
     slug: "soho-new-years-eve-dance",
     kind: "party",
     city: "new-york",
@@ -305,6 +311,7 @@ export const EVENTS: readonly SoberEvent[] = [
     url: "https://www.eventbrite.com/e/new-years-eve-dance-presented-by-the-soho-group-nycypaa-tickets-2005111773290",
   },
   {
+    borough: "manhattan",
     slug: "maze-new-years-eve",
     kind: "party",
     city: "new-york",
@@ -340,6 +347,29 @@ export function upcomingEvents(
   return events
     .filter((e) => Date.parse(e.end) > now.getTime())
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
+
+/** NYC postal-code prefix to borough; Nassau (115) and other places have no entry. */
+const BOROUGH_BY_ZIP_PREFIX: Partial<Record<string, Borough>> = {
+  "100": "manhattan",
+  "101": "manhattan",
+  "102": "manhattan",
+  "103": "staten-island",
+  "104": "bronx",
+  "110": "queens",
+  "111": "queens",
+  "112": "brooklyn",
+  "113": "queens",
+  "114": "queens",
+  "116": "queens",
+};
+
+/** The NYC borough an address is in, from its postal code; undefined outside the five boroughs. */
+export function boroughOf(
+  address: string | null | undefined,
+): Borough | undefined {
+  const zip = address?.match(/\b\d{5}\b(?!.*\b\d{5}\b)/)?.[0];
+  return zip ? BOROUGH_BY_ZIP_PREFIX[zip.slice(0, 3)] : undefined;
 }
 
 /** Whether an event belongs under the chosen topic (none chosen = all). */

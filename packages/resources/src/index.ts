@@ -30,7 +30,6 @@ export {
   ACTIVITY_CITIES,
   ACTIVITY_ORG_TYPES,
   activityAreas,
-  activityCount,
   activityPriceBand,
   activitiesInCity,
   findActivityCity,
@@ -48,6 +47,7 @@ export { splitReflection } from "./reflection.ts";
 export {
   EVENTS,
   forTopic,
+  boroughOf,
   upcomingEvents,
   type EventKind,
   type SoberEvent,
