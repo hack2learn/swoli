@@ -31,6 +31,12 @@ import { eventPoints, getEvents } from "../../../lib/events.ts";
 const locale = Astro.locals.locale;
 const messages = getMessages(locale);
 const l = messages.activities;
+const categoriesByLabel = [...ACTIVITY_CATEGORIES].sort((a, b) =>
+  categoryLabel(a, l.categories).localeCompare(
+    categoryLabel(b, l.categories),
+    locale,
+  ),
+);
 
 const city = findActivityCity(Astro.params.city ?? "");
 if (!city) {
@@ -195,7 +201,7 @@ const points = [...mapPoints, ...eventPoints(events, locale)];
       >
         {l.all}
       </a>
-      {ACTIVITY_CATEGORIES.map((category) => (
+      {categoriesByLabel.map((category) => (
         <a
           class:list={[
             "chip",
