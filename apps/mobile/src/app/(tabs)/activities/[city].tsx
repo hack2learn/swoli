@@ -308,21 +308,26 @@ export default function CityActivities() {
             "events",
             "calendar-outline",
           )}
-          {ACTIVITY_CATEGORIES.filter((c) =>
-            all.some((a) => a.category === c),
-          ).map((c) => (
-            <CategoryChip
-              key={c}
-              category={c}
-              label={categoryLabel(c, l.categories)}
-              selected={filters.category === c}
-              onPress={() => {
-                setEventsOnly(false);
-                set({ category: filters.category === c ? null : c });
-              }}
-              colors={colors}
-            />
-          ))}
+          {ACTIVITY_CATEGORIES.filter((c) => all.some((a) => a.category === c))
+            .sort((a, b) =>
+              categoryLabel(a, l.categories).localeCompare(
+                categoryLabel(b, l.categories),
+                locale,
+              ),
+            )
+            .map((c) => (
+              <CategoryChip
+                key={c}
+                category={c}
+                label={categoryLabel(c, l.categories)}
+                selected={filters.category === c}
+                onPress={() => {
+                  setEventsOnly(false);
+                  set({ category: filters.category === c ? null : c });
+                }}
+                colors={colors}
+              />
+            ))}
         </ScrollView>
         <Pressable
           accessibilityRole="button"
