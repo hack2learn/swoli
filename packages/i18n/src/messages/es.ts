@@ -233,6 +233,7 @@ export const es: Messages = {
       "Todavía no hay reuniones para amigos y familiares aquí. Prueba con una distancia mayor o con reuniones en línea.",
     resultsNear: (place) => `Reuniones cerca de ${place}`,
     resultsNearYou: "Reuniones cerca de ti",
+    favoriteMeetings: "Reuniones favoritas",
     namedMeetings: (text) => `Reuniones con «${text}» en el nombre`,
     seeAllNamed: (count) => `Ver las ${count}`,
     resultsOnline: "Reuniones en línea",

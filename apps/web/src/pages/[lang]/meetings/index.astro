@@ -2,7 +2,6 @@
 import Base from "../../../layouts/Base.astro";
 import MeetingCard from "../../../components/MeetingCard.astro";
 import EventMeetingCard from "../../../components/EventMeetingCard.astro";
-import { forTopic, upcomingEvents } from "@swoli/resources";
 import {
   blendEvents,
   eventPoints,
@@ -67,14 +66,15 @@ const languageChoices = languageCounts
   .sort((a, b) => Number(b.mine) - Number(a.mine));
 const basePath = localePath(locale, "/meetings");
 
-// The "Events" chip: every upcoming meeting marathon instead of a search.
-const eventsOnly = Astro.url.searchParams.get("events") === "1";
+// The events-only view is gone: its old links go to the search.
+if (Astro.url.searchParams.get("events") === "1") {
+  return Astro.redirect(basePath, 302);
+}
 let query = parseFinderQuery(Astro.url.searchParams);
 let placeNotFound = false;
 
 // A typed place becomes a point once, on the server, and the address is then shareable.
 if (
-  !eventsOnly &&
   query.place &&
   query.lat == null &&
   query.venue !== "online" &&
@@ -92,8 +92,7 @@ if (
 
 // A typed text that is not a place is tried as a meeting name.
 const nameMode = query.place !== "" && (query.byName || placeNotFound);
-const wantsResults =
-  !eventsOnly && (nameMode || query.lat != null || query.venue === "online");
+const wantsResults = nameMode || query.lat != null || query.venue === "online";
 const topic = addictions.find((a) => a.slug === topicSlug);
 const topicName = topic
   ? addictionName(messages, topic.slug, topic.name)
@@ -155,11 +154,7 @@ if (wantsResults) {
 
 // Meeting marathons that answer the search, on every page: each is shown on the one it sorts into.
 let events: Awaited<ReturnType<typeof getEvents>> = [];
-if (eventsOnly) {
-  events = upcomingEvents(await getEvents()).filter(
-    (e) => e.kind === "marathon" && forTopic(e, topicSlug),
-  );
-} else if (wantsResults) {
+if (wantsResults) {
   events = eventsForMeetingSearch(
     await getEvents(),
     query,
@@ -171,35 +166,33 @@ if (eventsOnly) {
 const favorites = await getEventFavorites(
   events.length ? Astro.locals.user?.id : undefined,
 );
-// Hearted ones first (the sort keeps the date order otherwise).
-if (eventsOnly) {
-  events.sort(
-    (a, b) => Number(favorites.has(b.slug)) - Number(favorites.has(a.slug)),
-  );
-}
 const pins = eventPoints(events, locale, (e) =>
   localePath(locale, `/events/${e.city}#event-${e.slug}`),
 );
 const showMap =
-  Boolean(mapKey) &&
-  (eventsOnly
-    ? pins.length > 0
-    : query.lat != null && query.venue !== "online" && !nameMode);
+  Boolean(mapKey) && query.lat != null && query.venue !== "online" && !nameMode;
 
-const placed = eventsOnly
-  ? []
-  : blendEvents(results, events, {
-      favorites,
-      previous,
-      isLast: (paging.page - 1) * paging.size + results.length >= total,
-      point:
-        query.lat != null &&
-        query.lng != null &&
-        query.venue !== "online" &&
-        !nameMode
-          ? { lat: query.lat, lng: query.lng }
-          : null,
-    });
+const placed = blendEvents(results, events, {
+  favorites,
+  previous,
+  isLast: (paging.page - 1) * paging.size + results.length >= total,
+  point:
+    query.lat != null &&
+    query.lng != null &&
+    query.venue !== "online" &&
+    !nameMode
+      ? { lat: query.lat, lng: query.lng }
+      : null,
+});
+
+// Page 1 lists its favorites together, collapsed above the rest.
+const firstPage = paging.page === 1;
+const favoriteMeetings = firstPage ? results.filter((m) => m.isFavorite) : [];
+const listedMeetings = firstPage
+  ? results.filter((m) => !m.isFavorite)
+  : results;
+const favoritePlaced = placed.filter((e) => e.isFavorite);
+const listedPlaced = placed.filter((e) => !e.isFavorite);
 
 // Not a place and no meeting name matches (unknown while the search is down).
 const notFound =
@@ -238,16 +231,6 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
     <h1>{section.title}</h1>
     <p class="lead">{section.summary}</p>
 
-    <p>
-      <a
-        class:list={["chip", eventsOnly && "is-current"]}
-        href={eventsOnly ? basePath : `${basePath}?events=1`}
-        aria-current={eventsOnly ? "page" : undefined}
-      >
-        {messages.events.filter}
-      </a>
-    </p>
-
     <MeetingFinderForm query={query} unit={unit} languages={languageChoices} />
 
     {notFound && (
@@ -261,7 +244,7 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
       </p>
     )}
 
-    {!wantsResults && !eventsOnly && (
+    {!wantsResults && (
       <div class="finder-start">
         <p>{f.startPrompt}</p>
         <div class="finder-buttons">
@@ -276,46 +259,6 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
           </a>
         </div>
       </div>
-    )}
-
-    {eventsOnly && events.length === 0 && (
-      <p class="notice">{messages.events.empty}</p>
-    )}
-    {eventsOnly && events.length > 0 && (
-      <section
-        class:list={["finder-results", { "with-map": showMap }]}
-        aria-label={messages.events.filter}
-      >
-        <div class="results-list">
-          <ul class="meeting-list">
-            {events.map((event) => (
-              <EventMeetingCard
-                event={event}
-                unit={unit}
-                favorite={favorites.has(event.slug)}
-              />
-            ))}
-          </ul>
-        </div>
-        {showMap && (
-          <aside class="results-map">
-            <MeetingMap
-              client:only="react"
-              apiKey={mapKey}
-              region={process.env.MAP_REGION ?? "us-east-1"}
-              center={null}
-              eventPins={pins}
-              searchPath={searchPath}
-              radii={[...RADII_KM]}
-              labels={{
-                map: messages.events.mapLabel,
-                searchHere: f.searchHere,
-                details: f.viewDetails,
-              }}
-            />
-          </aside>
-        )}
-      </section>
     )}
 
     {wantsResults && !unavailable && !notFound && (
@@ -394,10 +337,23 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
               </div>
             )}
 
+            {(favoriteMeetings.length > 0 || favoritePlaced.length > 0) && (
+              <details class="favorites-group">
+                <summary>{f.favoriteMeetings}</summary>
+                <ul class="meeting-list">
+                  {favoritePlaced.map((e) => (
+                    <EventMeetingCard event={e} unit={unit} favorite />
+                  ))}
+                  {favoriteMeetings.map((meeting) => (
+                    <MeetingCard meeting={meeting} unit={unit} />
+                  ))}
+                </ul>
+              </details>
+            )}
             <ul class="meeting-list">
-              {results.map((meeting) => (
+              {listedMeetings.map((meeting) => (
                 <>
-                  {placed
+                  {listedPlaced
                     .filter((e) => e.before === meeting.id)
                     .map((e) => (
                       <EventMeetingCard
@@ -409,7 +365,7 @@ const searchPath = `${basePath}?${finderParams({ ...query, place: "" })}`;
                   <MeetingCard meeting={meeting} unit={unit} />
                 </>
               ))}
-              {placed
+              {listedPlaced
                 .filter((e) => e.before === null)
                 .map((e) => (
                   <EventMeetingCard

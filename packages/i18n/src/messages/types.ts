@@ -143,6 +143,7 @@ export interface Messages {
     noResultsFamily: string;
     resultsNear: (place: string) => string;
     resultsNearYou: string;
+    favoriteMeetings: string;
     namedMeetings: (text: string) => string;
     seeAllNamed: (count: number) => string;
     resultsOnline: string;
