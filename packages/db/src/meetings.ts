@@ -113,6 +113,10 @@ export interface MeetingSummary {
   languages: string[];
   /** True when the signed-in user hearted it; false for everyone else. */
   isFavorite: boolean;
+  /** Up votes minus down votes, from everyone. */
+  votes: number;
+  /** This visitor's own vote: 1, -1, or 0 for none (0 when signed out). */
+  myVote: number;
   /** The original list this meeting came from, and where to find it. */
   sourceName: string | null;
   sourceUrl: string | null;
@@ -199,6 +203,8 @@ function toSummary(row: Row): MeetingSummary {
     notes: str(row.notes),
     languages: (row.languages as string[]) ?? [],
     isFavorite: row.is_favorite === true,
+    votes: Number(row.votes ?? 0),
+    myVote: Number(row.my_vote ?? 0),
     sourceName: str(row.source_name),
     sourceUrl: str(row.source_url),
     via: String(row.source ?? "").split(":")[0],
@@ -272,6 +278,10 @@ export function buildSearchSql(params: MeetingSearch): SQL {
   const favoriteColumn = params.userId
     ? sql`, EXISTS (SELECT 1 FROM meeting_favorites mf WHERE mf.meeting_id = m.id AND mf.user_id = ${params.userId}) AS is_favorite`
     : sql``;
+  const votes = sql`, (SELECT COALESCE(sum(v.value), 0) FROM meeting_votes v WHERE v.meeting_id = m.id) AS votes`;
+  const myVote = params.userId
+    ? sql`, (SELECT v.value FROM meeting_votes v WHERE v.meeting_id = m.id AND v.user_id = ${params.userId}) AS my_vote`
+    : sql``;
   // Rank by the visitor's language preference (the first language listed is the one they prefer most),
   // then meetings that do not list a language, then everything else.
   const tier = params.preferLanguages?.length
@@ -289,7 +299,7 @@ export function buildSearchSql(params: MeetingSearch): SQL {
     ? sql`ORDER BY ${fav}${next}${tier}m.geo <-> ${point}, m.weekday, m.start_time, m.id`
     : sql`ORDER BY ${fav}${next}${tier}m.weekday, m.start_time, m.name, m.id`;
 
-  return sql`SELECT ${COLUMNS}${distance}${favoriteColumn}, count(*) OVER() AS total FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit} OFFSET ${offset}`;
+  return sql`SELECT ${COLUMNS}${distance}${favoriteColumn}${votes}${myVote}, count(*) OVER() AS total FROM meetings m JOIN fellowships f ON f.slug = m.fellowship ${whereSql} ${order} LIMIT ${limit} OFFSET ${offset}`;
 }
 
 /** The points for the map: every matching in-person meeting that has a position, nearest first. */

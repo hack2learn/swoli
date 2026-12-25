@@ -120,6 +120,13 @@
       "when": 1798157800282,
       "tag": "0016_events_borough",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798210824690,
+      "tag": "0017_votes",
+      "breakpoints": true
     }
   ]
 }

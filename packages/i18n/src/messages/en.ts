@@ -593,6 +593,12 @@ export const en: Messages = {
       generic: "Something went wrong. Try again.",
     },
   },
+  votes: {
+    up: "Vote up",
+    down: "Vote down",
+    score: (n: number) => `Score: ${n}`,
+    signInToVote: "Sign in to vote",
+  },
   account: {
     saveMeeting: "Save this meeting",
     unsaveMeeting: "Remove from saved meetings",
