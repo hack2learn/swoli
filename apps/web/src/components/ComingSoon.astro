@@ -12,7 +12,7 @@ const addictions = await getAddictions();
 const selected = addictions.find((a) => a.slug === Astro.locals.addiction);
 ---
 
-<div class="wrap page">
+<div class="wrap page index-page">
   <h1>{title}</h1>
   <p>{summary}</p>
   <p>
