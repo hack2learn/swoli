@@ -334,6 +334,8 @@ export interface Messages {
     moreReadingsText: string;
     sectionTool: string;
     sectionToolText: string;
+    sectionPodcast: string;
+    sectionPodcastText: string;
     sectionGuide: string;
     sectionGuideText: string;
     sectionHarm: string;

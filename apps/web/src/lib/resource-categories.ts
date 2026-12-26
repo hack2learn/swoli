@@ -52,6 +52,12 @@ export const RESOURCE_CATEGORIES: readonly ResourceCategory[] = [
     text: "sectionToolText",
   },
   {
+    slug: "podcasts",
+    types: ["podcast"],
+    title: "sectionPodcast",
+    text: "sectionPodcastText",
+  },
+  {
     slug: "guides",
     types: ["guide"],
     title: "sectionGuide",

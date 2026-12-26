@@ -1,6 +1,7 @@
 import type { AddictionSlug } from "@swoli/db";
 import { HELPLINES } from "./data/helplines.ts";
 import { LIBRARY } from "./data/library.ts";
+import { PODCASTS } from "./data/podcasts.ts";
 import { PROGRAMS } from "./data/programs.ts";
 import { TOOLS } from "./data/tools.ts";
 import { EMERGENCY_NUMBERS } from "./emergency.ts";
@@ -71,6 +72,7 @@ export const RESOURCES: readonly Resource[] = [
   ...PROGRAMS,
   ...LIBRARY,
   ...TOOLS,
+  ...PODCASTS,
 ];
 
 export { localized } from "./localized.ts";

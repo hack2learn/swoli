@@ -476,6 +476,9 @@ export const en: Messages = {
     sectionTool: "Self-help tools",
     sectionToolText:
       "Apps and worksheets from governments, universities and nonprofits.",
+    sectionPodcast: "Podcasts",
+    sectionPodcastText:
+      "Free audio shows about addiction and recovery, from their own hosts.",
     sectionGuide: "Guides and information",
     sectionGuideText:
       "Plain information on substances, treatment and recovery.",
