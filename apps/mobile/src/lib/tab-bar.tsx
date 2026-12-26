@@ -33,16 +33,16 @@ export const SEGMENTS: Record<
 > = {
   learn: [
     { key: "coping", en: "Coping", es: "Afrontar" },
-    { key: "therapies", en: "Therapies", es: "Terapias" },
-    { key: "helpline", en: "Helplines", es: "Líneas de ayuda" },
-    { key: "treatment", en: "Treatment", es: "Tratamiento" },
-    { key: "program", en: "Support groups", es: "Grupos de apoyo" },
-    { key: "literature", en: "Reading", es: "Lectura" },
     { key: "daily", en: "Daily readings", es: "Lecturas diarias" },
-    { key: "tool", en: "Tools", es: "Herramientas" },
-    { key: "podcast", en: "Podcasts", es: "Podcasts" },
     { key: "guide", en: "Guides", es: "Guías" },
     { key: "harm-reduction", en: "Harm reduction", es: "Reducción de daños" },
+    { key: "helpline", en: "Helplines", es: "Líneas de ayuda" },
+    { key: "podcast", en: "Podcasts", es: "Podcasts" },
+    { key: "literature", en: "Reading", es: "Lectura" },
+    { key: "program", en: "Support groups", es: "Grupos de apoyo" },
+    { key: "therapies", en: "Therapies", es: "Terapias" },
+    { key: "tool", en: "Tools", es: "Herramientas" },
+    { key: "treatment", en: "Treatment", es: "Tratamiento" },
   ],
   meetings: [
     { key: "search", en: "Search", es: "Buscar" },
