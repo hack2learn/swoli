@@ -105,6 +105,31 @@ data "aws_iam_policy_document" "deploy" {
     actions   = ["cloudfront:CreateInvalidation"]
     resources = ["arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:distribution/${each.value.state.distribution_id}"]
   }
+
+  # Only environments with a www site (production) mirror static files there.
+  dynamic "statement" {
+    for_each = lookup(each.value.state, "www_bucket", null) == null ? [] : [1]
+    content {
+      actions   = ["s3:ListBucket"]
+      resources = ["arn:aws:s3:::${each.value.state.www_bucket}"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = lookup(each.value.state, "www_bucket", null) == null ? [] : [1]
+    content {
+      actions   = ["s3:PutObject", "s3:DeleteObject", "s3:GetObject"]
+      resources = ["arn:aws:s3:::${each.value.state.www_bucket}/*"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = lookup(each.value.state, "www_distribution_id", null) == null ? [] : [1]
+    content {
+      actions   = ["cloudfront:CreateInvalidation"]
+      resources = ["arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:distribution/${each.value.state.www_distribution_id}"]
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "deploy" {
