@@ -99,6 +99,8 @@ gh run watch <run-id> --exit-status
 
 Watch both `CI` and `Deploy staging`, then call the changed page or endpoint on `https://staging.soberwayoflife.org`.
 
+Staging is behind HTTP basic auth. The login is in `~/.config/swoli/staging-site-credential.txt`. Read it only when checking staging; never print it, log it, or put it in a PR, commit, or chat reply.
+
 Production (**only when the user asks**):
 
 ```sh
