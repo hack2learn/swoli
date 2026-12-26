@@ -7,9 +7,10 @@ import type { ResourceView } from "../lib/resource-view.ts";
 
 interface Props {
   view: ResourceView;
+  showCountry: boolean;
 }
 
-const { view } = Astro.props;
+const { view, showCountry } = Astro.props;
 const locale = Astro.locals.locale;
 const m = getMessages(locale);
 const l = m.library;
@@ -22,22 +23,24 @@ const languages = [...new Set(RESOURCES.flatMap((r) => r.languages))]
 
 <form class="resource-filters" method="get">
   <h2 class="visually-hidden">{l.filtersHeading}</h2>
-  <label>
-    <span>{l.countryLabel}</span>
-    <select name="country" data-auto-submit>
-      <option value="all" selected={view.countrySelect === "all"}>
-        {l.anyCountry}
-      </option>
-      {countries.map((c) => (
-        <option value={c.code} selected={view.countrySelect === c.code}>
-          {c.name}
+  {showCountry && (
+    <label>
+      <span>{l.countryLabel}</span>
+      <select name="country" data-auto-submit>
+        <option value="all" selected={view.countrySelect === "all"}>
+          {l.anyCountry}
         </option>
-      ))}
-      <option value="other" selected={view.countrySelect === "other"}>
-        {m.help.countryOther}
-      </option>
-    </select>
-  </label>
+        {countries.map((c) => (
+          <option value={c.code} selected={view.countrySelect === c.code}>
+            {c.name}
+          </option>
+        ))}
+        <option value="other" selected={view.countrySelect === "other"}>
+          {m.help.countryOther}
+        </option>
+      </select>
+    </label>
+  )}
   <label>
     <span>{l.languageLabel}</span>
     <select name="lang" data-auto-submit>
