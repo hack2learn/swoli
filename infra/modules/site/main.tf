@@ -146,13 +146,12 @@ resource "aws_cloudfront_function" "edge" {
   runtime = "cloudfront-js-2.0"
   publish = true
   code = templatefile("${path.module}/edge.js.tftpl", {
-    www_redirect = var.www_redirect
-    www_host     = "www.${var.domain_name}"
-    domain_name  = var.domain_name
-    basic_auth   = var.basic_auth
-    noindex      = var.noindex
-    clean_urls   = var.clean_urls
-    forward_host = local.has_lambda
+    canonical_host = var.canonical_host
+    redirect_to    = var.redirect_to
+    basic_auth     = var.basic_auth
+    noindex        = var.noindex
+    clean_urls     = var.clean_urls
+    forward_host   = local.has_lambda
   })
 
   key_value_store_associations = var.basic_auth ? [aws_cloudfront_key_value_store.auth[0].arn] : []
