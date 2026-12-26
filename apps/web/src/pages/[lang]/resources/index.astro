@@ -1,7 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import ResourceFilters from "../../../components/ResourceFilters.astro";
-import TodayReadings from "../../../components/TodayReadings.astro";
 import { findResources } from "@swoli/resources";
 import { addictionName, getMessages, localePath } from "../../../i18n/index.ts";
 import { getAddictions } from "../../../lib/addictions.ts";
@@ -9,6 +8,7 @@ import { RESOURCE_CATEGORIES } from "../../../lib/resource-categories.ts";
 import { healthEntries } from "../../../lib/health.ts";
 import { copingCount, showDrafts } from "../../../lib/coping.ts";
 import { filterQuery, parseResourceView } from "../../../lib/resource-view.ts";
+import { byTitle } from "../../../lib/resource-order.ts";
 
 const locale = Astro.locals.locale;
 const m = getMessages(locale);
@@ -77,7 +77,7 @@ cards.splice(cards.length - 1, 0, {
 
     <h2>{l.categoriesHeading}</h2>
     <div class="cards resource-cards">
-      {cards.map((c) =>
+      {byTitle(cards, locale).map((c) =>
         c.count > 0 ? (
           <a class="card" href={c.href}>
             <h3>{c.title}</h3>
@@ -93,8 +93,6 @@ cards.splice(cards.length - 1, 0, {
         ),
       )}
     </div>
-
-    <TodayReadings links={false} />
 
     <p class="muted disclaimer">{l.credit}</p>
   </div>

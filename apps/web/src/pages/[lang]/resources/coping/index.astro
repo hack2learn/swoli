@@ -13,6 +13,7 @@ import {
   parseResourceView,
 } from "../../../../lib/resource-view.ts";
 import ResourceChips from "../../../../components/ResourceChips.astro";
+import { byTitle } from "../../../../lib/resource-order.ts";
 
 const locale = Astro.locals.locale;
 const m = getMessages(locale);
@@ -26,8 +27,20 @@ const topicName = topic ? addictionName(m, topic.slug, topic.name) : null;
 const query = filterQuery(Astro.url.searchParams);
 const view = parseResourceView(Astro.url.searchParams, Astro.locals.country);
 const drafts = showDrafts(Astro.url.hostname);
-const guides = copingGuidesFor(topicSlug, drafts);
-const therapies = therapiesFor(topicSlug);
+const guides = byTitle(
+  copingGuidesFor(topicSlug, drafts).map((g) => ({
+    ...g,
+    title: localized(g.title, locale),
+  })),
+  locale,
+);
+const therapies = byTitle(
+  therapiesFor(topicSlug).map((t) => ({
+    ...t,
+    title: localized(t.name, locale),
+  })),
+  locale,
+);
 ---
 
 <Base title={l.copingTitle} description={l.copingText}>
@@ -56,7 +69,7 @@ const therapies = therapiesFor(topicSlug);
               class="card"
               href={`${localePath(locale, `/resources/coping/${g.slug}`)}${query}`}
             >
-              <h3>{localized(g.title, locale)}</h3>
+              <h3>{g.title}</h3>
               <p>{localized(g.summary, locale)}</p>
               {!g.reviewed && <p class="card-count">{l.copingDraft}</p>}
             </a>
@@ -70,7 +83,7 @@ const therapies = therapiesFor(topicSlug);
     <div class="resource-list">
       {therapies.map((t) => (
         <article class="resource">
-          <h3>{localized(t.name, locale)}</h3>
+          <h3>{t.title}</h3>
           <p>{localized(t.summary, locale)}</p>
           <p>
             <a href={t.url} rel="noopener noreferrer">

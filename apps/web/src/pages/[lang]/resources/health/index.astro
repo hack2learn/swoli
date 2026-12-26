@@ -13,6 +13,7 @@ import {
   parseResourceView,
 } from "../../../../lib/resource-view.ts";
 import ResourceChips from "../../../../components/ResourceChips.astro";
+import { byTitle } from "../../../../lib/resource-order.ts";
 
 const locale = Astro.locals.locale;
 const m = getMessages(locale);
@@ -25,7 +26,13 @@ const topicName = topic ? addictionName(m, topic.slug, topic.name) : null;
 
 const query = filterQuery(Astro.url.searchParams);
 const view = parseResourceView(Astro.url.searchParams, Astro.locals.country);
-const entries = await healthEntries(locale, topicSlug);
+const entries = byTitle(
+  (await healthEntries(locale, topicSlug)).map((e) => ({
+    ...e,
+    title: e.topic.title,
+  })),
+  locale,
+);
 ---
 
 <Base title={l.healthTitle} description={l.healthText}>
