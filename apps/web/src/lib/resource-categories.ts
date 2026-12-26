@@ -1,4 +1,4 @@
-import type { ResourceType } from "@swoli/resources";
+import { RESOURCES, type ResourceType } from "@swoli/resources";
 import type { Messages } from "../i18n/messages/types.ts";
 
 type LibraryKey = keyof Messages["library"];
@@ -75,4 +75,11 @@ export function findCategory(
   slug: string | undefined,
 ): ResourceCategory | undefined {
   return RESOURCE_CATEGORIES.find((c) => c.slug === slug);
+}
+
+/** True when some entry of these kinds is scoped to countries, not worldwide. */
+export function hasCountryScopedContent(types: ResourceType[]): boolean {
+  return RESOURCES.some(
+    (r) => types.includes(r.type) && !r.countries.includes("*"),
+  );
 }
