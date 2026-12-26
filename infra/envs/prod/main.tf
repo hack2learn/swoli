@@ -7,19 +7,29 @@ data "aws_route53_zone" "this" {
   name         = local.domain_name
   private_zone = false
 }
+resource "aws_route53_record" "gsc_verification" {
+  zone_id = data.aws_route53_zone.this.zone_id
+  name    = local.domain_name
+  type    = "TXT"
+  ttl     = 300
+  records = [var.gsc_verification_token]
+}
 
-# The "Stay Tuned" page on the apex and www until launch.
+# The public site: www is canonical; the apex redirects to it.
 module "site" {
   source = "../../modules/site"
 
   name            = "soberwayoflife-site"
   function_name   = "soberwayoflife-www-redirect"
-  domain_name     = local.domain_name
-  alternate_names = ["www.${local.domain_name}"]
+  domain_name     = "www.${local.domain_name}"
+  alternate_names = [local.domain_name]
   zone_id         = data.aws_route53_zone.this.zone_id
-  www_redirect    = true
+  canonical_host  = "www.${local.domain_name}"
 
-  content_dir = "${path.root}/../../../placeholder"
+  lambda_function_url = module.app.function_url
+  origin_secret       = module.app.origin_secret
+
+  web_acl_arn = module.waf.arn
 }
 
 # The app while in beta: public, but search engines are asked not to list it.
@@ -31,7 +41,8 @@ module "beta" {
   domain_name   = local.beta_domain
   zone_id       = data.aws_route53_zone.this.zone_id
 
-  noindex = true
+  noindex     = true
+  redirect_to = "https://www.${local.domain_name}"
 
   # Pages are rendered by the Lambda; only static assets come from S3.
   lambda_function_url = module.app.function_url
@@ -45,7 +56,7 @@ module "maps_key" {
   source = "../../modules/maps-key"
 
   name     = "swoli-prod-maps"
-  referers = ["https://${local.beta_domain}/*", "https://${local.domain_name}/*"]
+  referers = ["https://www.${local.domain_name}/*", "https://${local.beta_domain}/*"]
 }
 
 module "network" {
@@ -112,6 +123,14 @@ output "site_url" {
 
 output "bucket" {
   value = module.beta.bucket
+}
+
+output "www_bucket" {
+  value = module.site.bucket
+}
+
+output "www_distribution_id" {
+  value = module.site.distribution_id
 }
 
 output "distribution_id" {

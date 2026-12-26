@@ -30,10 +30,16 @@ variable "content_dir" {
   default     = null
 }
 
-variable "www_redirect" {
-  description = "Redirect www.<domain_name> to <domain_name>."
-  type        = bool
-  default     = false
+variable "canonical_host" {
+  description = "If set, every other host of this distribution gets a 301 to https://<canonical_host> with the same path and query."
+  type        = string
+  default     = ""
+}
+
+variable "redirect_to" {
+  description = "If set, every request gets a 301 to this origin with the same path and query."
+  type        = string
+  default     = ""
 }
 
 variable "basic_auth" {
@@ -82,7 +88,7 @@ variable "origin_secret" {
 variable "static_path_patterns" {
   description = "Paths served from S3 when lambda_function_url is set."
   type        = list(string)
-  default     = ["/_astro/*", "/favicon.*", "/robots.txt", "/images/*", "/content/*"]
+  default     = ["/_astro/*", "/favicon.*", "/robots.txt", "/sitemap.xml", "/images/*", "/content/*"]
 }
 
 variable "web_acl_arn" {

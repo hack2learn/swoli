@@ -33,6 +33,19 @@ const SECURITY_HEADERS: Record<string, string> = {
 const UNPREFIXED =
   /^\/(api|preferences|healthz|_astro|images)(\/|$)|^\/[^/]*\.[a-z0-9]+$/i;
 
+// Browsers send Origin on cross-site requests; only this site and its app hosts may call the API from a page.
+const API_ORIGINS = new Set([
+  "https://soberwayoflife.org",
+  "https://www.soberwayoflife.org",
+  "https://beta.soberwayoflife.org",
+  "https://staging.soberwayoflife.org",
+]);
+
+function trustedApiOrigin(origin: string): boolean {
+  if (API_ORIGINS.has(origin)) return true;
+  return import.meta.env.DEV && origin.startsWith("http://localhost:");
+}
+
 function hasValidOriginSecret(header: string | null): boolean {
   const expected = process.env.ORIGIN_SECRET;
   if (!expected) return true; // local development
@@ -51,6 +64,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname !== "/healthz" &&
     !hasValidOriginSecret(context.request.headers.get("x-origin-verify"))
   ) {
+    return new Response("Forbidden", { status: 403 });
+  }
+
+  const origin = context.request.headers.get("origin");
+  if (pathname.startsWith("/api/") && origin && !trustedApiOrigin(origin)) {
     return new Response("Forbidden", { status: 403 });
   }
 

@@ -10,6 +10,7 @@ import DisplayMenu from "../components/DisplayMenu.astro";
 import LanguageSelect from "../components/LanguageSelect.astro";
 import { THEME_COLORS } from "../lib/display.ts";
 import { themeCss } from "../lib/themes.ts";
+import { SITE_ORIGIN } from "../lib/site.ts";
 import {
   LOCALES,
   getMessages,
@@ -23,6 +24,8 @@ interface Props {
   description?: string;
   /** Set to false on pages that are not real translations of each other (for example the 404 page). */
   alternates?: boolean;
+  /** Indexable unless false; false adds noindex for account, auth and utility pages. */
+  index?: boolean;
 }
 
 const locale = Astro.locals.locale;
@@ -31,6 +34,7 @@ const {
   title,
   description = messages.description,
   alternates = true,
+  index = true,
 } = Astro.props;
 const fullTitle =
   title === messages.siteName ? title : `${title} · ${messages.siteName}`;
@@ -39,6 +43,7 @@ const display = Astro.locals.display;
 const themeAttr = display.theme === "system" ? undefined : display.theme;
 
 const { path } = splitLocale(Astro.url.pathname);
+const canonical = SITE_ORIGIN + localePath(locale, path);
 const nav = [
   { href: "/meetings", label: messages.nav.meetings },
   { href: "/resources", label: messages.nav.resources },
@@ -98,7 +103,7 @@ const nav = [
     )}
     <meta name="color-scheme" content="light dark" />
     <style is:inline set:html={themeCss()}></style>
-    <meta name="robots" content="noindex, nofollow" />
+    {!index && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link
       rel="preload"
@@ -120,16 +125,30 @@ const nav = [
           <link
             rel="alternate"
             hreflang={l.code}
-            href={new URL(localePath(l.code, path), Astro.url)}
+            href={SITE_ORIGIN + localePath(l.code, path)}
           />
         ))}
-        <link
-          rel="alternate"
-          hreflang="x-default"
-          href={new URL("/", Astro.url)}
-        />
+        <link rel="alternate" hreflang="x-default" href={SITE_ORIGIN + "/"} />
       </>
     )}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={messages.siteName} />
+    <meta property="og:image" content={SITE_ORIGIN + "/images/og.png"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "Sober Way of Life",
+        url: SITE_ORIGIN,
+        logo: SITE_ORIGIN + "/favicon.png",
+      })}
+    />
     <title>{fullTitle}</title>
   </head>
   <body>

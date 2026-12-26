@@ -4,15 +4,30 @@ import cf from "cloudfront";
 const kvs = cf.kvs();
 
 %{ endif ~}
+function queryString(request) {
+  var parts = [];
+  for (var k in request.querystring) {
+    parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(request.querystring[k].value));
+  }
+  return parts.length ? "?" + parts.join("&") : "";
+}
+
 %{ if basic_auth ~}async %{ endif ~}function handler(event) {
   var request = event.request;
   var host = request.headers.host.value;
-%{~ if www_redirect }
-  if (host === "${www_host}") {
+%{~ if redirect_to != "" }
+  return {
+    statusCode: 301,
+    statusDescription: "Moved Permanently",
+    headers: { location: { value: "${redirect_to}" + request.uri + queryString(request) } }
+  };
+%{~ endif }
+%{~ if canonical_host != "" }
+  if (host !== "${canonical_host}") {
     return {
       statusCode: 301,
       statusDescription: "Moved Permanently",
-      headers: { location: { value: "https://${domain_name}" + request.uri } }
+      headers: { location: { value: "https://${canonical_host}" + request.uri + queryString(request) } }
     };
   }
 %{~ endif }

@@ -9,7 +9,7 @@ import {
 } from "@swoli/resources";
 
 export const SCHEMA_VERSION = 1;
-export const CONTENT_ORIGIN = "https://beta.soberwayoflife.org";
+export const CONTENT_ORIGIN = "https://www.soberwayoflife.org";
 const KEY = "swoli-content";
 
 export interface Content {
