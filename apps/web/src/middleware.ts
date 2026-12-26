@@ -36,6 +36,7 @@ const UNPREFIXED =
 // Browsers send Origin on cross-site requests; only this site and its app hosts may call the API from a page.
 const API_ORIGINS = new Set([
   "https://soberwayoflife.org",
+  "https://www.soberwayoflife.org",
   "https://beta.soberwayoflife.org",
   "https://staging.soberwayoflife.org",
 ]);
