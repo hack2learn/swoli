@@ -19,14 +19,14 @@ describe("sitemap.xml", () => {
       (m) => m[1],
     );
     expect(locs.length).toBeGreaterThan(0);
-    for (const loc of locs) expect(loc.startsWith(SITE_ORIGIN + "/")).toBe(true);
+    for (const loc of locs)
+      expect(loc.startsWith(SITE_ORIGIN + "/")).toBe(true);
   });
 
   it("gives each url hreflang alternates for every locale and x-default", async () => {
     const urls = (await sitemap()).match(/<url>.*?<\/url>/g) ?? [];
     for (const url of urls) {
-      for (const l of LOCALES)
-        expect(url).toContain(`hreflang="${l.code}"`);
+      for (const l of LOCALES) expect(url).toContain(`hreflang="${l.code}"`);
       expect(url).toContain('hreflang="x-default"');
     }
   });
