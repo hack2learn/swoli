@@ -14,12 +14,18 @@ import {
   localized,
   splitReflection,
   passageForDay,
+  localDate,
+  resolveTimeZone,
 } from "@swoli/resources";
 import { useApp } from "./app";
 import { API_ORIGIN } from "./origin";
 
+const timeZone = resolveTimeZone(
+  Intl.DateTimeFormat().resolvedOptions().timeZone,
+);
+
 function today(): string {
-  return new Date().toDateString();
+  return localDate(new Date(), timeZone);
 }
 
 /** Re-renders when the app returns to the foreground on a new day. */
@@ -37,7 +43,7 @@ function useDay(): string {
 export function TodayReadings() {
   const { messages: m, locale, colors, topic } = useApp();
   useDay();
-  const passage = passageForDay();
+  const passage = passageForDay(new Date(), timeZone);
   const others = findResources({
     type: "daily",
     topic: (topic ?? undefined) as Parameters<
@@ -152,7 +158,9 @@ export function GeneralReadingCard() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     let live = true;
-    fetch(`${API_ORIGIN}/api/v1/readings/daily?lang=${locale}`)
+    fetch(
+      `${API_ORIGIN}/api/v1/readings/daily?lang=${locale}&tz=${encodeURIComponent(timeZone)}`,
+    )
       .then((r) => (r.ok ? r.json() : null))
       .then((body: { reading?: GeneralReading | null } | null) => {
         if (live) setGeneral(body?.reading ?? null);

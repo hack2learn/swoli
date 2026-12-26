@@ -1,5 +1,5 @@
 // Generated from the General daily readings plan. Do not edit by hand.
-// Day 1 is the first entry; the reading for a date is day (utcDayNumber % 365) + 1.
+// Day 1 is the first entry; the reading for a date is day (local day number % 365) + 1.
 export type DailyReadingSeed = {
   day: number;
   theme: string;

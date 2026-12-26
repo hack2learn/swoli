@@ -4,6 +4,7 @@ import {
   findResources,
   localized,
   passageForDay,
+  resolveTimeZone,
   splitReflection,
 } from "@swoli/resources";
 import { getMessages } from "../i18n/index.ts";
@@ -19,13 +20,17 @@ const { links = true } = Astro.props;
 const locale = Astro.locals.locale;
 const m = getMessages(locale);
 
-const passage = passageForDay();
+// The zone comes from the `tz` cookie, set by the script in Base.astro; UTC until it is set.
+// shortcut: UTC until first script run, upgrade by reading tz from Accept-Language or server-side geo if needed
+const timeZone = resolveTimeZone(Astro.cookies.get("tz")?.value);
+const passage = passageForDay(new Date(), timeZone);
 // A language we have not translated yet shows the English text, marked as English for screen readers.
 const textLang = passage.text[locale] ? locale : "en";
 const general = await dailyReading(
   Astro.locals.addiction ?? "general",
   new Date(),
   locale,
+  timeZone,
 );
 const reflection = general && splitReflection(general.reflection);
 
