@@ -40,6 +40,7 @@ export const SEGMENTS: Record<
     { key: "literature", en: "Reading", es: "Lectura" },
     { key: "daily", en: "Daily readings", es: "Lecturas diarias" },
     { key: "tool", en: "Tools", es: "Herramientas" },
+    { key: "podcast", en: "Podcasts", es: "Podcasts" },
     { key: "guide", en: "Guides", es: "Guías" },
     { key: "harm-reduction", en: "Harm reduction", es: "Reducción de daños" },
   ],
