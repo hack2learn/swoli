@@ -7,6 +7,13 @@ data "aws_route53_zone" "this" {
   name         = local.domain_name
   private_zone = false
 }
+resource "aws_route53_record" "gsc_verification" {
+  zone_id = data.aws_route53_zone.this.zone_id
+  name    = local.domain_name
+  type    = "TXT"
+  ttl     = 300
+  records = [var.gsc_verification_token]
+}
 
 # The public site: www is canonical; the apex redirects to it.
 module "site" {

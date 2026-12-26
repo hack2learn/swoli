@@ -9,3 +9,8 @@ variable "reachout_api_key" {
   default     = null
   sensitive   = true
 }
+
+variable "gsc_verification_token" {
+  description = "Full TXT value from Google Search Console, e.g. google-site-verification=abc (set with TF_VAR_gsc_verification_token)."
+  type        = string
+}
