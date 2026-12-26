@@ -4,7 +4,7 @@ import {
   describeDbError,
   getDailyReading,
 } from "@swoli/db";
-import { dailyReadingDay } from "@swoli/resources";
+import { dailyReadingDay, localDate } from "@swoli/resources";
 import { TtlCache } from "./cache.ts";
 
 export interface Reading {
@@ -13,7 +13,7 @@ export interface Reading {
 }
 
 export interface DailyReading extends Reading {
-  /** The UTC calendar date of the reading, YYYY-MM-DD. */
+  /** The calendar date of the reading in the user's timezone, YYYY-MM-DD. */
   date: string;
 }
 
@@ -29,9 +29,10 @@ export async function dailyReading(
   set: AddictionSlug | "general",
   now = new Date(),
   language = "en",
+  timeZone = "UTC",
 ): Promise<DailyReading | null> {
   if (!databaseConfigured()) return null;
-  const day = dailyReadingDay(now);
+  const day = dailyReadingDay(now, timeZone);
   try {
     const found = await readingCache.getOrLoad(
       `${set}:${language}:${day}`,
@@ -48,7 +49,7 @@ export async function dailyReading(
         return row ? { quote: row.quote, reflection: row.reflection } : null;
       },
     );
-    return found && { ...found, date: now.toISOString().slice(0, 10) };
+    return found && { ...found, date: localDate(now, timeZone) };
   } catch (error) {
     console.error("Daily reading lookup failed", describeDbError(error));
     return null;

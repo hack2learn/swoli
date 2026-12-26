@@ -53,6 +53,12 @@ export {
   type SoberEvent,
 } from "./events.ts";
 export {
+  localDate,
+  localDayNumber,
+  localDayParts,
+  resolveTimeZone,
+} from "./timezone.ts";
+export {
   PASSAGES,
   PASSAGE_SOURCE,
   passageForDay,

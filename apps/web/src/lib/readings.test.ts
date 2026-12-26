@@ -68,6 +68,18 @@ describe("dailyReading", () => {
     expect(result?.date).toBe("2031-03-20");
   });
 
+  it("dates the reading by the requested timezone", async () => {
+    vi.mocked(getDailyReading).mockResolvedValue(row("general"));
+    // 20:00 UTC on the 20th is already the 21st in Tokyo.
+    const result = await dailyReading(
+      "general",
+      new Date("2031-03-20T20:00:00Z"),
+      "en",
+      "Asia/Tokyo",
+    );
+    expect(result?.date).toBe("2031-03-21");
+  });
+
   it("looks up the requested language", async () => {
     vi.mocked(getDailyReading).mockImplementation(async (set, lang) =>
       row(`${set}-${lang}`),

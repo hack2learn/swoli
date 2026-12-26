@@ -58,6 +58,22 @@ const nav = [
   data-text={display.textSize === "default" ? undefined : display.textSize}
 >
   <head>
+    <script is:inline>
+      // Store the device timezone so the server renders today's readings in it; reload once when it changes.
+      try {
+        const z = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const current = document.cookie
+          .split("; ")
+          .find((c) => c.startsWith("tz="));
+        if (z && current !== "tz=" + z) {
+          document.cookie =
+            "tz=" + z + "; path=/; max-age=31536000; SameSite=Lax";
+          location.reload();
+        }
+      } catch {
+        // No zone available: the server keeps UTC.
+      }
+    </script>
     <meta charset="utf-8" />
     <meta
       name="viewport"

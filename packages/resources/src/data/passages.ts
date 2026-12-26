@@ -1,4 +1,5 @@
 import type { LocalizedText } from "../types.ts";
+import { localDayNumber } from "../timezone.ts";
 
 /**
  * Passages from the book Recovery Dharma, shown in full on the Resources page and the home page, one a day.
@@ -360,20 +361,18 @@ export const PASSAGES: Passage[] = [
   },
 ];
 
-/** The UTC day number (days since 1970-01-01). Shared by every daily reading. */
-export function utcDayNumber(date: Date): number {
-  return Math.floor(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) /
-      86_400_000,
-  );
+/** The passage for a day. Everyone in a timezone sees the same one, and it changes at midnight in that timezone (UTC by default). */
+export function passageForDay(
+  date: Date = new Date(),
+  timeZone = "UTC",
+): Passage {
+  return PASSAGES[localDayNumber(date, timeZone) % PASSAGES.length]!;
 }
 
-/** The passage for a day. Everyone sees the same one, and it changes at midnight UTC. */
-export function passageForDay(date: Date = new Date()): Passage {
-  return PASSAGES[utcDayNumber(date) % PASSAGES.length]!;
-}
-
-/** The General reading's day, 1–365. Changes at midnight UTC. */
-export function dailyReadingDay(date: Date = new Date()): number {
-  return (utcDayNumber(date) % 365) + 1;
+/** The General reading's day, 1–365. Changes at midnight in the given timezone (UTC by default). */
+export function dailyReadingDay(
+  date: Date = new Date(),
+  timeZone = "UTC",
+): number {
+  return (localDayNumber(date, timeZone) % 365) + 1;
 }
