@@ -88,7 +88,7 @@ variable "origin_secret" {
 variable "static_path_patterns" {
   description = "Paths served from S3 when lambda_function_url is set."
   type        = list(string)
-  default     = ["/_astro/*", "/favicon.*", "/robots.txt", "/images/*", "/content/*"]
+  default     = ["/_astro/*", "/favicon.*", "/robots.txt", "/sitemap.xml", "/images/*", "/content/*"]
 }
 
 variable "web_acl_arn" {
