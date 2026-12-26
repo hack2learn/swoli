@@ -13,6 +13,7 @@ export type ResourceType =
   | "literature" // books and pamphlets
   | "daily" // a daily reading
   | "tool" // an app, quiz or worksheet
+  | "podcast" // an audio show about addiction and recovery
   | "guide" // information and guides
   | "harm-reduction"; // overdose and safer-use information
 

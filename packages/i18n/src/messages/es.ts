@@ -489,6 +489,9 @@ export const es: Messages = {
     sectionTool: "Herramientas de autoayuda",
     sectionToolText:
       "Aplicaciones y hojas de trabajo de gobiernos, universidades y organizaciones sin fines de lucro.",
+    sectionPodcast: "Podcasts",
+    sectionPodcastText:
+      "Programas de audio gratuitos sobre la adicción y la recuperación, de sus propios anfitriones.",
     sectionGuide: "Guías e información",
     sectionGuideText:
       "Información clara sobre sustancias, tratamiento y recuperación.",

@@ -28,6 +28,24 @@ interface Item {
 const items: Item[] = [
   // ---- Finding treatment ----
   {
+    id: "mindshift-app",
+    type: "tool",
+    name: "Mindshift Recovery app",
+    org: "Mindshift Recovery (nonprofit co-founded by Dr. Jud Brewer)",
+    origin: "nonprofit",
+    url: "https://www.mindshiftrecovery.org/the-mindshift-recovery-app",
+    en: "A free app teaching the Mindshift Method for habits and addiction: short video lessons, daily meditations, a recovery community and live calls.",
+    es: "Una aplicación gratuita que enseña el Método Mindshift para hábitos y adicciones: lecciones en video breves, meditaciones diarias, una comunidad de recuperación y llamadas en vivo.",
+    note: {
+      en: "Free on iPhone, Android and the web. A free account is required to save progress and join the community.",
+      es: "Gratuita en iPhone, Android y la web. Se requiere una cuenta gratuita para guardar el progreso y unirse a la comunidad.",
+    },
+    topics: "all",
+    access: ["free", "app"],
+    languages: ["en"],
+    order: 7,
+  },
+  {
     id: "findtreatment-gov",
     type: "treatment",
     name: "FindTreatment.gov",

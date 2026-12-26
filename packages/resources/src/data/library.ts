@@ -92,6 +92,23 @@ const books: Book[] = [
 
   // ---- Other fellowships ----
   {
+    id: "sober-samurai-book",
+    name: "The Sober Samurai",
+    org: "The Sober Samurai (sold by the author's site)",
+    origin: "independent",
+    url: "https://sobersamurai.com/the-book/",
+    en: "156 short reflections on discipline, courage, humility and the sober path, each a teaching followed by a meditation. Meant to be opened anywhere.",
+    es: "156 reflexiones breves sobre la disciplina, el valor, la humildad y el camino sobrio, cada una una enseñanza seguida de una meditación. Pensado para abrirse en cualquier página.",
+    note: {
+      en: "Paperback, 6 x 9 in, 190 pages, $20.61 on the author's site. The page lists no publisher or ISBN.",
+      es: "Tapa blanda, 6 x 9 pulgadas, 190 páginas, 20,61 $ en el sitio del autor. La página no indica editorial ni ISBN.",
+    },
+    topics: "all",
+    access: ["paid"],
+    languages: ["en"],
+    order: 30,
+  },
+  {
     id: "al-anon-downloads",
     name: "Al-Anon free downloads",
     org: "Al-Anon Family Groups",
