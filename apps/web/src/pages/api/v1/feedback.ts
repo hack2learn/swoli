@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { databaseConfigured } from "@swoli/db";
-import { allowed, json, readBody } from "../../../lib/auth-api.ts";
+import { allowedEntry, json, readBody } from "../../../lib/auth-api.ts";
 import { submitFeedback } from "../../../lib/feedback.ts";
 
 const STATUS = {
@@ -12,7 +12,7 @@ const STATUS = {
 
 export const POST: APIRoute = async ({ request, url, locals }) => {
   // The captcha's single-use claim needs the database.
-  if (!databaseConfigured() || !allowed(request, url))
+  if (!databaseConfigured() || !allowedEntry(request, url))
     return json({ error: "generic" }, 403);
   const body = await readBody(request);
   const mobile = request.headers.get("x-client") === "mobile";
