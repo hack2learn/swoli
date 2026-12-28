@@ -77,8 +77,9 @@ export function splitLocale(pathname: string): {
   return { locale: null, path: pathname || "/" };
 }
 
-/** Builds a URL path in a language: localePath("es", "/about") gives "/es/about". */
+/** Builds a URL path in a language: localePath("es", "/about") gives "/es/about". The default language has no prefix. */
 export function localePath(locale: Locale, path = "/"): string {
   const clean = path.startsWith("/") ? path : `/${path}`;
+  if (locale === DEFAULT_LOCALE) return clean;
   return clean === "/" ? `/${locale}/` : `/${locale}${clean}`;
 }

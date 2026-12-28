@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { defineMiddleware } from "astro:middleware";
 import {
+  DEFAULT_LOCALE,
   LANG_COOKIE,
   localePath,
   negotiateLocale,
@@ -110,21 +111,35 @@ export const onRequest = defineMiddleware(async (context, next) => {
   );
   context.locals.locale = fromPath.locale ?? preferred;
 
-  // Pages without a language prefix (including "/") go to the visitor's language.
   const isPage =
     context.request.method === "GET" || context.request.method === "HEAD";
-  if (isPage && !fromPath.locale && !UNPREFIXED.test(pathname)) {
+
+  // English has no prefix: "/en/..." moves to the bare path so each page has one URL.
+  if (isPage && fromPath.locale === DEFAULT_LOCALE) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: fromPath.path + context.url.search },
+    });
+  }
+
+  // Pages without a prefix go to the visitor's language. Spanish redirects to /es/; English is served
+  // internally from /en/ so the visitor keeps the bare URL.
+  const unprefixedPage =
+    isPage && !fromPath.locale && !UNPREFIXED.test(pathname);
+  if (unprefixedPage && preferred !== DEFAULT_LOCALE) {
     return new Response(null, {
       status: 302,
       headers: {
-        Location: localePath(preferred, fromPath.path) + context.url.search,
+        Location: localePath(preferred, pathname) + context.url.search,
         Vary: "Accept-Language, Cookie",
         "Cache-Control": "private, no-store",
       },
     });
   }
 
-  const response = await next();
+  const response = unprefixedPage
+    ? await next(localePath(DEFAULT_LOCALE, pathname) + context.url.search)
+    : await next();
 
   for (const [name, value] of Object.entries(SECURITY_HEADERS))
     response.headers.set(name, value);
