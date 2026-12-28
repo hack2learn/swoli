@@ -138,7 +138,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const response = unprefixedPage
-    ? await next(localePath(DEFAULT_LOCALE, pathname) + context.url.search)
+    ? await next(`/${DEFAULT_LOCALE}${pathname}` + context.url.search)
     : await next();
 
   for (const [name, value] of Object.entries(SECURITY_HEADERS))
