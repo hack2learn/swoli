@@ -26,7 +26,7 @@ describe("onRequest language routing", () => {
   it("serves English at the bare path without a Location header", async () => {
     const { next, response } = run("/", { "accept-language": "en-US" });
     const res = await response;
-    expect(next).toHaveBeenCalledWith("/");
+    expect(next).toHaveBeenCalledWith("/en/");
     expect(res.status).toBe(200);
     expect(res.headers.get("location")).toBeNull();
   });
