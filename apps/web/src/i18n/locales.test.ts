@@ -72,7 +72,8 @@ describe("splitLocale / localePath", () => {
 
   it("builds localized paths", () => {
     expect(localePath("es", "/about")).toBe("/es/about");
-    expect(localePath("en", "/")).toBe("/en/");
+    expect(localePath("en", "/")).toBe("/");
+    expect(localePath("en", "/about")).toBe("/about");
     expect(localePath("es", "meetings")).toBe("/es/meetings");
   });
 });
