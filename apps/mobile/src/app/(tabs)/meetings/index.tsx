@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { upcomingEvents } from "@swoli/resources";
 import { Heart } from "../../../lib/heart";
 import { Card, Screen } from "../../../lib/ui";
@@ -17,6 +17,7 @@ import {
   DEFAULT_FILTERS,
   FilterSheet,
   activeFilterCount,
+  languageName,
   type MeetingFilters,
 } from "../../../lib/meeting-filters";
 import {
@@ -179,11 +180,31 @@ export default function Meetings() {
   const seg = useSegment("meetings");
   const { setSegment } = useApp();
   const lastSeg = useRef("search");
+  useFocusEffect(
+    useCallback(() => {
+      setSegment("meetings", "search");
+      setQ("");
+      setCoords(null);
+      setFilters(DEFAULT_FILTERS);
+      setSheet(false);
+      setView("list");
+      setResults(null);
+      setTotal(0);
+      setByName(false);
+      setNamed(null);
+      setSearched("");
+      setFound([]);
+      setPage(0);
+      setStatus("");
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
   useEffect(() => {
     if (seg === "filters") {
       setSheet(true);
       return;
     }
+    setSheet(false);
     if (seg === "near" && lastSeg.current !== "near" && !coords) void nearMe();
     lastSeg.current = seg;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -236,7 +257,11 @@ export default function Meetings() {
     <Card
       key={m.id}
       title={m.name}
-      meta={[whenLabel(m, locale), m.fellowshipName]
+      meta={[
+        whenLabel(m, locale),
+        m.fellowshipName,
+        (m.languages ?? []).map((c) => languageName(c, locale)).join(", "),
+      ]
         .filter(Boolean)
         .join(" · ")}
       body={[

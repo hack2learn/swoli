@@ -60,6 +60,9 @@ const TYPE_TAGS: Record<string, MeetingFormat> = {
 
 const TEMPORARILY_CLOSED = "TC";
 const KNOWN_FELLOWSHIPS = new Set<string>(FELLOWSHIPS.map((f) => f.slug));
+const FAMILY_FELLOWSHIPS = new Set<string>(
+  FELLOWSHIPS.filter((f) => f.audience === "family").map((f) => f.slug),
+);
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
@@ -101,6 +104,14 @@ function minutesBetween(start: string, end: string | undefined): number | null {
     Number(e[1]) * 60 + Number(e[2]) - (Number(s[1]) * 60 + Number(s[2]));
   if (diff <= 0) diff += 24 * 60;
   return diff > 0 && diff <= 6 * 60 ? diff : null;
+}
+
+/** Family listings with no language type are English: Reachout family lists are English-only. */
+function languagesOfListing(types: string[], fellowship: string): string[] {
+  const languages = languagesFromTypes(types);
+  if (languages.length === 0 && FAMILY_FELLOWSHIPS.has(fellowship))
+    return ["en"];
+  return languages;
 }
 
 /** Cleans one Reachout listing. Returns null if it cannot be shown or is not a fellowship we list. */
@@ -218,7 +229,7 @@ export function normalizeReachoutMeeting(
     onlinePhone,
     formats,
     sourceFormats: types.slice(0, 20),
-    languages: languagesFromTypes(types),
+    languages: languagesOfListing(types, fellowship),
     notes,
     sourceUrl: httpUrl(raw.url) ?? "https://reachout.kurtrasmussen.com",
     sourceName: text(raw.source),
