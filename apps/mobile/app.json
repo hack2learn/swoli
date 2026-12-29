@@ -39,6 +39,17 @@
       "expo-secure-store",
       "@react-native-community/datetimepicker",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9d773e1d-6a91-4d5d-b19c-8c7084e2aa4d"
+      }
+    },
+    "owner": "pkaddu"
   }
 }
