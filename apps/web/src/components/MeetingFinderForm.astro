@@ -39,13 +39,6 @@ const formatLabel = (fmt: keyof typeof f.formats) =>
 // When a place was typed, it is looked up again on submit. When the position came from the device,
 // it is carried along so changing a filter does not lose it.
 const keepPoint = !query.place && query.lat != null && query.lng != null;
-const hasFilters =
-  query.days.length > 0 ||
-  query.when ||
-  query.venue !== "any" ||
-  query.formats.length > 0 ||
-  query.radiusKm !== 25 ||
-  query.language !== "";
 ---
 
 <form
@@ -97,7 +90,7 @@ const hasFilters =
   </div>
   <p class="finder-status" data-status role="status" hidden></p>
 
-  <details class="finder-filters" open={hasFilters}>
+  <details class="finder-filters">
     <summary>{f.filters}</summary>
     <div class="filter-grid">
       <label>

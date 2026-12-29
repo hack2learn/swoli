@@ -111,4 +111,23 @@ describe("meeting languages", () => {
     })!;
     expect(m.languages).toEqual(["es"]);
   });
+
+  it("defaults family listings with no language type to English", () => {
+    const base = {
+      slug: "r2",
+      name: "Family group",
+      day: 1,
+      time: "19:00",
+      types: [],
+      attendance_option: "in_person" as const,
+      latitude: 40.7,
+      longitude: -74,
+    };
+    expect(
+      normalizeReachoutMeeting({ ...base, fellowship: "AL-ANON" })!.languages,
+    ).toEqual(["en"]);
+    expect(
+      normalizeReachoutMeeting({ ...base, fellowship: "NA" })!.languages,
+    ).toEqual([]);
+  });
 });
